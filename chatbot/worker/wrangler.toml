@@ -1,0 +1,25 @@
+# Cloudflare Worker za chatbot i obrazac: LOKALNI PROTOTIP (nije objavljen; hosting i račun čekaju dogovor,
+# vidi docs/napomene-za-kasnije.md, PRIJE OBJAVE). wrangler nije dio projekta (nije u package.json);
+# logika se testira bez njega: node --test "chatbot/testovi/*.test.mjs"
+name = "buncic-chatbot"
+main = "src/worker.mjs"
+compatibility_date = "2026-11-01"
+
+# Sistemski prompt (.md) uvozi se kao tekst
+[[rules]]
+type = "Text"
+globs = ["**/*.md"]
+fallthrough = true
+
+[vars]
+DOPUSTENI_IZVORI = "http://localhost:4321,http://localhost:4323"
+PRIMATELJ_UPITA = "info@buncic.hr"
+# Cloudflare Turnstile TESTNI tajni ključ (javno dokumentiran, uvijek prolazi). Pravi ključ kao secret.
+TURNSTILE_TAJNI = "1x0000000000000000000000000000000AA"
+# Samo za lokalni rad; u produkciji kao secret (wrangler secret put SOL_IP)
+SOL_IP = "lokalna-sol-samo-za-razvoj"
+
+# Za produkciju: KV za brojače (hash IP adrese, trošak, statistika)
+# [[kv_namespaces]]
+# binding = "POHRANA"
+# id = "<id>"

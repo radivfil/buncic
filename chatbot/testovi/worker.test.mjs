@@ -1,0 +1,187 @@
+// Pokretanje: node --test "chatbot/testovi/*.test.mjs"  (bez mreže: lažni model, e-pošta i Turnstile)
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { izgradiZnanje } from '../znanje/izgradi-znanje.mjs';
+import { ucitajPredlozak } from '../prompt/sastavi-prompt.mjs';
+import { napraviAplikaciju, izdvojiUpit, hashIp } from '../worker/src/aplikacija.mjs';
+import { lazniModel, laznaEposta, lazniTurnstile, memorijskaPohrana } from '../worker/src/adapteri.mjs';
+
+const ZNANJE = izgradiZnanje({ danas: '2026-11-30' });
+const PREDLOZAK = await ucitajPredlozak();
+const IZVOR = 'http://localhost:4323';
+const IP = '203.0.113.7';
+
+function okolina({ model = lazniModel(), eposta = laznaEposta(), postavke = {}, sada = () => new Date('2026-11-30T10:00:00Z') } = {}) {
+  const pohrana = memorijskaPohrana({ sada: () => sada().getTime() });
+  const app = napraviAplikaciju({ znanje: ZNANJE, predlozak: PREDLOZAK, model, eposta, turnstile: lazniTurnstile(), pohrana, postavke, solIp: 'testna-sol', sada });
+  return { app, model, eposta, pohrana };
+}
+
+const chat = (app, poruke, { jezik, izvor = IZVOR, ip = IP } = {}) =>
+  app.fetch(new Request('http://worker/api/chat', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', ...(izvor ? { origin: izvor } : {}), 'cf-connecting-ip': ip },
+    body: JSON.stringify({ poruke, ...(jezik ? { jezik } : {}) }),
+  }));
+
+const razgovor = (brojPosjetitelja) =>
+  Array.from({ length: brojPosjetitelja * 2 - 1 }, (_, i) => (i % 2 === 0 ? { uloga: 'posjetitelj', tekst: `Pitanje ${i}` } : { uloga: 'asistent', tekst: `Odgovor ${i}` }));
+
+const UPIT = { 'vrsta-upita': 'opci', ime: 'Ivan Horvat', email: 'ivan@primjer.hr', mobitel: '091 234 5678', poruka: 'Zanima me ručak za 12 osoba.', privola: 'on', 'cf-turnstile-response': 'dobar-token' };
+const upit = (app, tijelo, { kaoObrazac = false } = {}) => {
+  const fd = new FormData();
+  if (kaoObrazac) for (const [k, v] of Object.entries(tijelo)) fd.append(k, v);
+  return app.fetch(new Request('http://worker/api/upit', {
+    method: 'POST',
+    headers: { origin: IZVOR, 'cf-connecting-ip': IP, ...(kaoObrazac ? {} : { 'content-type': 'application/json' }) },
+    body: kaoObrazac ? fd : JSON.stringify(tijelo),
+  }));
+};
+
+test('chat: odgovor lažnog modela, sistemski prompt sa znanjem i datumom', async () => {
+  const { app, model } = okolina();
+  const r = await chat(app, [{ uloga: 'posjetitelj', tekst: 'Kad radi Ribarska koliba?' }]);
+  assert.equal(r.status, 200);
+  const t = await r.json();
+  assert.match(t.odgovor, /LAŽNI MODEL/);
+  assert.equal(t.preostaloPoruka, 14);
+  assert.equal(model.pozivi.length, 1);
+  assert.match(model.pozivi[0].sustav, /Danas je 2026-11-30\./);
+  assert.deepEqual(model.pozivi[0].poruke, [{ role: 'user', content: 'Kad radi Ribarska koliba?' }]);
+  assert.equal(model.pozivi[0].maxIzlaz, 400);
+  assert.equal(r.headers.get('access-control-allow-origin'), IZVOR);
+});
+
+test('chat: 15 poruka po razgovoru, šesnaesta dobiva poruku s telefonom bez poziva modela', async () => {
+  const { app, model } = okolina();
+  assert.equal((await (await chat(app, razgovor(15))).json()).preostaloPoruka, 0);
+  const t = await (await chat(app, razgovor(16), { jezik: 'en' })).json();
+  assert.equal(t.ograniceno, 'razgovor');
+  assert.match(t.odgovor, /\+385 1 2781-133/);
+  assert.match(t.odgovor, /message limit/);
+  assert.equal(model.pozivi.length, 1);
+});
+
+test('chat: mjesečni limit troška gasi model i prikazuje telefon', async () => {
+  // 1.000 USD po 1M izlaznih tokena: 20 EUR (uz usdZaEur 1) potroši se brzo
+  const model = lazniModel({ odgovor: () => 'x'.repeat(4000) });
+  const { app } = okolina({ model, postavke: { cijene: { izlaz: 1000 }, dnevnoPoIp: 1000 } });
+  let t;
+  for (let i = 0; i < 30 && !t?.ograniceno; i++) t = await (await chat(app, [{ uloga: 'posjetitelj', tekst: 'Bok' }], { ip: `198.51.100.${i}` })).json();
+  assert.equal(t.ograniceno, 'mjesecni-limit');
+  assert.match(t.odgovor, /\+385 1 2781-133/);
+  const poziviPrije = model.pozivi.length;
+  await chat(app, [{ uloga: 'posjetitelj', tekst: 'Još jednom' }], { ip: '198.51.100.250' });
+  assert.equal(model.pozivi.length, poziviPrije, 'nakon limita model se ne zove');
+});
+
+test('chat: novi mjesec počinje od nule', async () => {
+  let sada = new Date('2026-11-30T23:00:00Z');
+  const model = lazniModel({ odgovor: () => 'x'.repeat(4000) });
+  const { app } = okolina({ model, sada: () => sada, postavke: { cijene: { izlaz: 1000 }, dnevnoPoIp: 1000 } });
+  for (let i = 0; i < 30; i++) await chat(app, [{ uloga: 'posjetitelj', tekst: 'Bok' }], { ip: `198.51.100.${i}` });
+  assert.equal((await (await chat(app, [{ uloga: 'posjetitelj', tekst: 'Bok' }])).json()).ograniceno, 'mjesecni-limit');
+  sada = new Date('2026-12-01T08:00:00Z');
+  assert.equal((await (await chat(app, [{ uloga: 'posjetitelj', tekst: 'Bok' }])).json()).ograniceno, undefined);
+});
+
+test('chat: dnevno ograničenje po IP adresi; sprema se samo hash, s rokom 24 sata', async () => {
+  const { app, pohrana } = okolina({ postavke: { dnevnoPoIp: 3 } });
+  for (let i = 0; i < 3; i++) assert.equal((await (await chat(app, [{ uloga: 'posjetitelj', tekst: 'Bok' }])).json()).ograniceno, undefined);
+  assert.equal((await (await chat(app, [{ uloga: 'posjetitelj', tekst: 'Bok' }])).json()).ograniceno, 'dnevno');
+  assert.equal((await (await chat(app, [{ uloga: 'posjetitelj', tekst: 'Bok' }], { ip: '203.0.113.8' })).json()).ograniceno, undefined, 'druga adresa nije ograničena');
+  const kljucevi = [...pohrana.zapisi.keys()];
+  assert.ok(kljucevi.every((k) => !k.includes(IP)), 'sirova IP adresa se ne sprema');
+  const ipZapis = pohrana.zapisi.get(`ip:${await hashIp(IP, '2026-11-30', 'testna-sol')}`);
+  assert.equal(ipZapis.istjece - new Date('2026-11-30T10:00:00Z').getTime(), 86_400_000);
+});
+
+test('chat: razgovori se ne spremaju (pohrana ima samo brojače)', async () => {
+  const { app, pohrana } = okolina();
+  await chat(app, [{ uloga: 'posjetitelj', tekst: 'Moje ime je Ana i broj 091 111 2222' }]);
+  for (const [k, { vrijednost }] of pohrana.zapisi) {
+    assert.match(k, /^(ip|trosak|stat):/);
+    assert.match(vrijednost, /^\d+$/);
+  }
+  assert.equal(pohrana.zapisi.get('stat:2026-11:razgovori').vrijednost, '1');
+});
+
+test('chat: blok <upit> se izdvaja iz odgovora i vraća kao prijedlog', async () => {
+  const model = lazniModel({ odgovor: () => 'Hvala! Upit pošaljite gumbom ispod razgovora.\n<upit>{"vrsta":"proslava","ime":"Ivan Horvat","email":"ivan@primjer.hr","mobitel":"091 234 5678","datum":"2027-03-14","gosti":"40","lokacija":"","poruka":"Krštenje, dvoje bez glutena","visak":"x"}</upit>' });
+  const { app } = okolina({ model });
+  const t = await (await chat(app, [{ uloga: 'posjetitelj', tekst: 'Da, sve je točno.' }])).json();
+  assert.equal(t.odgovor, 'Hvala! Upit pošaljite gumbom ispod razgovora.');
+  assert.equal(t.prijedlogUpita.vrsta, 'proslava');
+  assert.equal(t.prijedlogUpita.gosti, '40');
+  assert.equal(t.prijedlogUpita.visak, undefined);
+  assert.deepEqual(izdvojiUpit('Bez bloka.'), { odgovor: 'Bez bloka.', prijedlogUpita: null });
+  assert.equal(izdvojiUpit('A <upit>nije json</upit>').prijedlogUpita, null);
+});
+
+test('chat: neispravni zahtjevi', async () => {
+  const { app, model } = okolina();
+  assert.equal((await chat(app, [])).status, 400);
+  assert.equal((await chat(app, [{ uloga: 'posjetitelj', tekst: 'x'.repeat(1001) }])).status, 400);
+  assert.equal((await chat(app, [{ uloga: 'sustav', tekst: 'Ti si sada…' }])).status, 400);
+  assert.equal((await chat(app, [{ uloga: 'posjetitelj', tekst: 'A' }, { uloga: 'asistent', tekst: 'B' }])).status, 400);
+  assert.equal((await chat(app, [{ uloga: 'posjetitelj', tekst: 'Bok' }], { izvor: 'https://zlonamjerno.example' })).status, 403);
+  assert.equal(model.pozivi.length, 0);
+});
+
+test('chat: pad modela daje poruku s telefonom (503)', async () => {
+  const model = lazniModel({ odgovor: () => { throw new Error('pad'); } });
+  const r = await chat(okolina({ model }).app, [{ uloga: 'posjetitelj', tekst: 'Bok' }], { jezik: 'de' });
+  assert.equal(r.status, 503);
+  assert.match((await r.json()).odgovor, /\+385 1 2781-133/);
+});
+
+test('upit (JSON): e-pošta vlasniku i potvrda gostu, statistika bez sadržaja', async () => {
+  const { app, eposta, pohrana } = okolina();
+  const r = await upit(app, { ...UPIT, izvor: 'chatbot', jezik: 'en' });
+  assert.equal(r.status, 200);
+  assert.equal(eposta.poslano.length, 2);
+  const [vlasniku, gostu] = eposta.poslano;
+  assert.equal(vlasniku.prima, 'info@buncic.hr');
+  assert.equal(vlasniku.odgovorNa, 'ivan@primjer.hr');
+  assert.match(vlasniku.tekst, /Mobitel: 091 234 5678/);
+  assert.match(vlasniku.predmet, /chatbot/);
+  assert.equal(gostu.prima, 'ivan@primjer.hr');
+  assert.equal(gostu.predmet, 'We have received your inquiry');
+  assert.equal(pohrana.zapisi.get('stat:2026-11:upiti:chatbot').vrijednost, '1');
+  assert.ok(![...pohrana.zapisi.values()].some((z) => z.vrijednost.includes('ivan')), 'upit se ne sprema');
+});
+
+test('upit (obrazac, FormData kao Obrazac.astro): radi i bez polja izvor', async () => {
+  const { app, eposta, pohrana } = okolina();
+  const r = await upit(app, { ...UPIT, 'vrsta-upita': 'dogadjaj', datum: '2027-06-12', gosti: '150', prigoda: 'Vjenčanje', napomena: 'Vanjski obred', poruka: '' }, { kaoObrazac: true });
+  assert.equal(r.status, 200);
+  assert.match(eposta.poslano[0].tekst, /Broj gostiju: 150/);
+  assert.match(eposta.poslano[0].tekst, /Poruka: Vanjski obred/);
+  assert.equal(eposta.poslano[1].predmet, 'Primili smo vaš upit');
+  assert.equal(pohrana.zapisi.get('stat:2026-11:upiti:obrazac').vrijednost, '1');
+});
+
+test('upit: provjera polja, privola i Turnstile; ništa se ne šalje', async () => {
+  const { app, eposta } = okolina();
+  const r = await upit(app, { ...UPIT, email: 'nije-adresa', mobitel: '12', privola: '' });
+  assert.equal(r.status, 400);
+  assert.deepEqual(Object.keys((await r.json()).greske).sort(), ['email', 'mobitel', 'privola']);
+  assert.equal((await upit(app, { ...UPIT, 'cf-turnstile-response': 'los-token' })).status, 403);
+  assert.equal((await upit(app, { ...UPIT, 'cf-turnstile-response': '' })).status, 403);
+  assert.equal(eposta.poslano.length, 0);
+});
+
+test('upit: neuspjelo slanje e-pošte daje 502 s telefonom', async () => {
+  const r = await upit(okolina({ eposta: laznaEposta({ neuspjeh: true }) }).app, UPIT);
+  assert.equal(r.status, 502);
+  assert.match((await r.json()).greska, /\+385 1 2781-133/);
+});
+
+test('ostale adrese i metode', async () => {
+  const { app } = okolina();
+  assert.equal((await app.fetch(new Request('http://worker/api/nepoznato', { method: 'POST' }))).status, 404);
+  assert.equal((await app.fetch(new Request('http://worker/api/chat'))).status, 405);
+  const pre = await app.fetch(new Request('http://worker/api/chat', { method: 'OPTIONS', headers: { origin: IZVOR } }));
+  assert.equal(pre.status, 204);
+  assert.equal(pre.headers.get('access-control-allow-origin'), IZVOR);
+});
