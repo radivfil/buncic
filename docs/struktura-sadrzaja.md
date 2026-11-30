@@ -296,6 +296,9 @@ Napomene za CMS panel (shema kolekcije `novosti` ostaje kakva jest):
 - `karta.upute` u `stranice/kontakt.json` sakriti dok vlasnik ne potvrdi tekst o garaži.
 - Naziv lokacije u `postavke.json` mora biti skriven ili samo za čitanje: Konoba Barba se u podnožju traži po nazivu (`Podnozje.astro`), a Ribarska koliba na svojoj stranici (`ribarska-koliba.astro`), pa bi preimenovanje srušilo build.
 - **Odluka (potvrđeno):** vlasnik u `postavke.json` uređuje samo telefone i radno vrijeme; naziv, adrese, koordinate i pravni podaci (OIB, obrt) nisu vidljivi u panelu.
+- **Hosting još nije odlučen** (opcije: Cloudflare, Vercel Pro, drugo). Vercel Hobby plan ne smije se koristiti za komercijalnu stranicu. GitHub Pages workflow (`.github/workflows/deploy.yml`) treba revidirati prije objave.
+- Prijava u panel (GitHub OAuth ili drugo) rješava se nakon prototipa, zajedno s hostingom.
+- Polje `potvrdeno` u panelu je skriveno (`widget: hidden`): Matko ga ne mijenja, oznake "Primjer" uklanja programer.
 
 ## CMS panel: prototip (grana cms-panel)
 
@@ -331,10 +334,6 @@ Lokacije, kontakti, radno vrijeme, društvene mreže i pravni podaci u podnožju
 - Pravila privatnosti: voditelj obrade (`tvrtka.naziv`, `tvrtka.vlasnica`, `tvrtka.oib`, adresa lokacije s `oznaka: "uprava"`) i e-pošta (`email`) čitaju se iz `postavke.json`; pravni tekst ostaje u kodu.
 
 **Poznato ponavljanje (namjerno ostaje u kodu):** popis lokacija u obrascu (`Obrazac.astro`: "Klet obitelji Bunčić, Šaškovečka ulica 182", "Ribarska koliba, Rugvička 217") ponavlja adrese iz `postavke.json` u drukčijem obliku ("Rugvička 217" umjesto "Rugvička ulica 217"). Izvođenje iz postavki promijenilo bi vidljivi tekst, pa se ne dira; promjena adrese u `postavke.json` ne mijenja obrazac.
-
-- **Hosting još nije odlučen** (opcije: Cloudflare, Vercel Pro, drugo). Vercel Hobby plan ne smije se koristiti za komercijalnu stranicu. GitHub Pages workflow (`.github/workflows/deploy.yml`) treba revidirati prije objave.
-- Prijava u panel (GitHub OAuth ili drugo) rješava se nakon prototipa, zajedno s hostingom.
-- Polje `potvrdeno` u panelu je skriveno (`widget: hidden`): Matko ga ne mijenja, oznake "Primjer" uklanja programer.
 
 ## Još u komponentama (kandidati za panel)
 
