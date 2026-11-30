@@ -1,0 +1,16 @@
+{
+  "opis": "Podaci na stranici koji se ne slažu s upitnikom za chatbot. Dok vlasnik ne odgovori, chatbot ih ne navodi kao činjenicu: kaže da se podatak provjerava i nudi upit ili telefon. Brojevi pitanja odnose se na docs/napomene-za-kasnije.md, 'Pitanja za vlasnika'. Kad vlasnik odgovori: ispraviti sadržaj stranice i ukloniti stavku odavde.",
+  "azurirano": "2026-11-30",
+  "stavke": [
+    { "pitanje": 1, "tema": "Godina osnutka i početak rada (na stranici 1994.; Klet, Konoba Barba i Ribarska koliba otvarane su u različitim godinama)" },
+    { "pitanje": 3, "tema": "Kapacitet Ribarske kolibe za svečanosti (na stranici 80 i 90 osoba; terasa, ostakljeni dio i unutrašnji prostor imaju različite kapacitete)" },
+    { "pitanje": 6, "tema": "Broj soba (na stranici 40 soba)" },
+    { "pitanje": 7, "tema": "Rad Kleti za blagdane (Božić, Uskrs, Nova godina)" },
+    { "pitanje": 8, "tema": "Do kada traje svadba i glazba (na stranici od 7 do 6 sati ujutro)" },
+    { "pitanje": 9, "tema": "Radno vrijeme Konobe Barba i njezine kuhinje" },
+    { "pitanje": 10, "tema": "Dodatni telefonski brojevi (svi osim 01 2781-133 za Klet, 01 2753-393 za Ribarsku kolibu i 01 2753-947 za Konobu Barba)" },
+    { "pitanje": 11, "tema": "Podzemna garaža i nadzor parkirališta" },
+    { "pitanje": 17, "tema": "Poslužuje li se predjelo nedjeljom za stolom ili na švedskom stolu" },
+    { "pitanje": 18, "tema": "Je li igralište kod Ribarske kolibe ograđeno" }
+  ]
+}
