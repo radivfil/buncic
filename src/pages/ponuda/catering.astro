@@ -9,7 +9,9 @@ const unos = (await getEntry('ponuda', 'catering'))!;
 const { Content } = await render(unos);
 const d = unos.data;
 
-const prigode = ['Svadbe', 'Ispraćaji mladenaca', 'Krštenja', 'Rođendani', 'Poslovni događaji', 'Obiteljska slavlja'];
+// Tekstovi stranice (H1, gumb, prigode za pomičnu traku, upit): src/content/stranice/catering.json
+const t = (await getEntry('stranicaCatering', 'catering'))!.data;
+const prigode = t.prigode;
 
 // Stavke sekcije "Meni koji slažete s nama": src/content/sekcije/catering-meni.json
 const meni = (await getEntry('sekcije', 'catering-meni'))!.data;
@@ -22,11 +24,11 @@ const [buffet, slastice, terasa] = d.galerija;
     <div class="grid lg:min-h-[calc(100dvh-5rem)] lg:grid-cols-12">
       <div class="okvir flex flex-col justify-center py-16 lg:col-span-6 lg:py-20 lg:pr-12 xl:pl-[max(2.5rem,calc((100vw-1320px)/2+2.5rem))]" data-hero>
         <h1 class="text-6xl leading-[1.02] tracking-tight md:text-7xl">
-          Catering <em class="block font-normal italic text-zlato">za sve prigode</em>
+          {t.heroNaslov} <em class="block font-normal italic text-zlato">{t.heroNaslovIstaknuto}</em>
         </h1>
         <p class="mt-8 max-w-[44ch] text-lg leading-relaxed text-krem/80">{d.uvod}</p>
         <div class="mt-10 flex flex-wrap gap-3">
-          <a href="#upit" class="gumb-svijetli">Zatražite ponudu</a>
+          <a href="#upit" class="gumb-svijetli">{t.heroGumb}</a>
         </div>
       </div>
       <div class="relative min-h-[360px] lg:col-span-6" data-hero-slika>
@@ -104,8 +106,8 @@ const [buffet, slastice, terasa] = d.galerija;
   </section>
 
   <SekcijaUpit
-    naslov="Zamislite proslavu. Detalje prepustite nama."
-    opis="Opišite događaj, lokaciju i broj gostiju. Pripremit ćemo prijedlog menija i ponudu."
+    naslov={t.upit.naslov}
+    opis={t.upit.opis}
     vrsta="dogadjaj"
     prigoda="Catering na vašoj lokaciji"
     tamno

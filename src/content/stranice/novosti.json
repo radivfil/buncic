@@ -1,0 +1,18 @@
+[
+  {
+    "id": "novosti",
+    "seo": {
+      "naslov": "Novosti i događanja | Obitelj Bunčić",
+      "opis": "Događanja, blagdanski programi, domjenci i novosti s imanja obitelji Bunčić u Dugom Selu."
+    },
+    "heroNaslov": "Novosti i događanja",
+    "heroPodnaslov": "Blagdanski programi, domjenci, glazbene večeri i sve što se događa na imanju.",
+    "popis": {
+      "naslov": "Sve objave"
+    },
+    "objava": {
+      "gumb": "Pošaljite upit",
+      "ostaleNaslov": "Još s imanja"
+    }
+  }
+]

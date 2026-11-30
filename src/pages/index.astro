@@ -47,8 +47,8 @@ const shema = {
 ---
 
 <Osnovni
-  naslov="Obitelj Bunčić | Vjenčanja, restoran i smještaj u Dugom Selu"
-  opis="Obiteljsko imanje Bunčić na Martin bregu od 1994. Vjenčanja, proslave, domaća kuhinja, catering i 40 soba usred vinograda, nadomak Zagreba."
+  naslov={t.seo.naslov}
+  opis={t.seo.opis}
   zaglavljePreko
   shema={shema}
 >
@@ -78,8 +78,8 @@ const shema = {
         {t.hero.podnaslov}
       </p>
       <div class="mt-9 flex flex-wrap gap-3">
-        <a href="/kontakt" class="gumb-svijetli">Pošaljite upit</a>
-        <a href="#ponuda" class="gumb-obrub-svijetli">Pogledajte ponudu</a>
+        <a href="/kontakt" class="gumb-svijetli">{t.hero.gumb}</a>
+        <a href="#ponuda" class="gumb-obrub-svijetli">{t.hero.gumbPonuda}</a>
       </div>
     </div>
   </section>
@@ -135,7 +135,7 @@ const shema = {
   <section id="ponuda" class="bg-pozadina-2/60 py-24 lg:py-32">
     <div class="okvir">
       <h2 class="max-w-[20ch] text-4xl leading-[1.1] tracking-tight md:text-5xl" data-reveal>
-        Sve što trebate za dan koji se pamti
+        {t.ponuda.naslov}
       </h2>
 
       <div class="mt-14 grid grid-cols-1 gap-4 md:grid-cols-6 lg:grid-cols-12 lg:grid-rows-[minmax(300px,auto)_minmax(300px,auto)] lg:auto-rows-[minmax(280px,auto)]" data-reveal-grupa>
@@ -206,15 +206,15 @@ const shema = {
   <section class="na-tamnom bg-bordo-900 text-krem">
     <form action="/ponuda/vjencanja/#dvorane" method="get" class="okvir flex flex-col gap-8 py-14 md:flex-row md:items-end md:justify-between lg:py-16" data-reveal>
       <div>
-        <h2 class="text-3xl leading-tight tracking-tight md:text-4xl">Koliko gostiju očekujete?</h2>
-        <p class="mt-3 max-w-[44ch] text-krem/80">Upišite broj i pokazat ćemo vam dvoranu koja odgovara vašem slavlju.</p>
+        <h2 class="text-3xl leading-tight tracking-tight md:text-4xl">{t.gosti.naslov}</h2>
+        <p class="mt-3 max-w-[44ch] text-krem/80">{t.gosti.podnaslov}</p>
       </div>
       <div class="flex flex-wrap items-end gap-3">
         <label class="flex flex-col gap-2 text-sm text-krem/80">
           Broj gostiju
           <input name="gosti" type="number" min="20" max="650" value="120" inputmode="numeric" class="min-h-12 w-36 border border-krem/40 bg-transparent px-4 font-display text-3xl tabular-nums text-krem" />
         </label>
-        <button type="submit" class="gumb-svijetli">Pronađite dvoranu</button>
+        <button type="submit" class="gumb-svijetli">{t.gosti.tekstGumba}</button>
       </div>
     </form>
   </section>
@@ -273,8 +273,8 @@ const shema = {
   <!-- NOVOSTI: jedna istaknuta + dvije u popisu -->
   <section class="okvir py-24 lg:py-32" aria-labelledby="novosti-naslov">
     <div class="flex flex-wrap items-end justify-between gap-6">
-      <h2 id="novosti-naslov" class="text-4xl leading-[1.1] tracking-tight md:text-5xl" data-reveal>Novosti i događanja</h2>
-      <a href="/novosti" class="poveznica text-naglasak">Sve novosti <Ikona ime="arrow-right" velicina={18} /></a>
+      <h2 id="novosti-naslov" class="text-4xl leading-[1.1] tracking-tight md:text-5xl" data-reveal>{t.novosti.naslov}</h2>
+      <a href="/novosti" class="poveznica text-naglasak">{t.novosti.poveznica} <Ikona ime="arrow-right" velicina={18} /></a>
     </div>
     <div class="mt-12 grid gap-10 lg:grid-cols-12 lg:gap-12" data-reveal-grupa>
       <div class="lg:col-span-7" data-reveal>
@@ -295,7 +295,7 @@ const shema = {
           {t.dolazak.tekst}
         </p>
         <div class="mt-9 flex flex-wrap gap-3">
-          <a href="/kontakt" class="gumb-svijetli">Pošaljite upit</a>
+          <a href="/kontakt" class="gumb-svijetli">{t.dolazak.gumb}</a>
           <a href={telHref(postavke.lokacije[0].telefoni[0])} class="gumb-obrub-svijetli"><Ikona ime="phone" velicina={18} /> <Telefon broj={postavke.lokacije[0].telefoni[0]} /></a>
         </div>
       </div>

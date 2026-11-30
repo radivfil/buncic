@@ -14,7 +14,7 @@ import { z } from 'astro/zod';
   - recenzije/*.json  -> iskustva mladenaca
   - faq/*.json        -> česta pitanja
   - navigacija/*.json -> redoslijed stranica ponude (izbornici i podnožje)
-  - stranice/*.json   -> tekstovi naslovnice i stranice Vjenčanja (hero, uvod, kroz godinu, klizač...)
+  - stranice/*.json   -> tekstovi naslovnice i stranica Vjenčanja, Proslave, Restoran, Smještaj, Catering, Ribarska koliba, Kontakt i Novosti te podnožje (hero, uvod, kroz godinu, klizač, upit...)
   - sekcije/*.json    -> samostalne sekcije stranica (jedna datoteka = jedna sekcija), npr.
                          sobe na Smještaju, "Za obitelji, vrtiće i škole" na Izletima, "Ljubav, žene i vino" na Proslavama
   - slike/slike.json  -> pojedinačne fotografije koje nisu dio nekog drugog unosa (hero naslovnice, fotografije uz
@@ -44,6 +44,7 @@ const ponuda = defineCollection({
       nazivIzbornik: z.string(),
       opisIzbornik: z.string().max(60),
       redoslijed: z.number(),
+      /** SEO polja ne ulaze u CMS panel (samo za programera) */
       seoNaslov: z.string().max(60),
       seoOpis: z.string().max(160),
       naslovnica: image().optional(),
@@ -212,20 +213,37 @@ const navigacija = defineCollection({
 const stranicaPocetna = defineCollection({
   loader: file('./src/content/stranice/pocetna.json'),
   schema: z.object({
-    hero: z.object({ nadnaslov: z.string(), naslov: z.string(), naslovIstaknuto: z.string(), podnaslov: z.string() }),
+    /** SEO polja ne ulaze u CMS panel (samo za programera): title i meta description naslovnice */
+    seo: z.object({ naslov: z.string().max(60), opis: z.string().max(160) }),
+    hero: z.object({
+      nadnaslov: z.string(),
+      naslov: z.string(),
+      naslovIstaknuto: z.string(),
+      podnaslov: z.string(),
+      /** Prvi gumb (na Kontakt) */
+      gumb: z.string(),
+      /** Drugi gumb (na kartice ponude, #ponuda) */
+      gumbPonuda: z.string(),
+    }),
     uvod: z.object({
       naslov: z.string(),
       tekst: z.string(),
       brojke: z.array(z.object({ oznaka: z.string(), vrijednost: z.string() })),
       napomena: z.string().optional(),
     }),
+    /** Naslov iznad kartica ponude */
+    ponuda: z.object({ naslov: z.string() }),
+    /** Blok "Koliko gostiju" (vodi na klizač Vjenčanja); naslov je isti tekst kao odabir.naslov u stranice/vjencanja.json */
+    gosti: z.object({ naslov: z.string(), podnaslov: z.string(), tekstGumba: z.string() }),
     godina: z.object({
       naslov: z.string(),
       podnaslov: z.string(),
       dogadanja: z.array(z.object({ kada: z.string(), naslov: z.string(), opis: z.string() })),
     }),
     priroda: z.object({ naslov: z.string(), tekst: z.string(), poveznica: z.object({ tekst: z.string(), href: z.string() }) }),
-    dolazak: z.object({ naslov: z.string(), tekst: z.string() }),
+    /** Naslov sekcije triju najnovijih objava i tekst poveznice na /novosti */
+    novosti: z.object({ naslov: z.string(), poveznica: z.string() }),
+    dolazak: z.object({ naslov: z.string(), tekst: z.string(), gumb: z.string() }),
   }),
 });
 
@@ -233,11 +251,133 @@ const stranicaVjencanja = defineCollection({
   loader: file('./src/content/stranice/vjencanja.json'),
   schema: z.object({
     heroPodnaslov: z.string(),
+    heroGumb: z.string(),
     ukljuceno: z.object({
       naslov: z.string(),
       skupine: z.array(z.object({ naslov: z.string(), ikona: z.string(), stavke: z.array(z.string()) })),
     }),
     odabir: z.object({ naslov: z.string(), podnaslov: z.string(), oznakaPrimjer: z.string(), napomenaSpajanje: z.string() }),
+    galerija: z.object({ naslov: z.string() }),
+    /** Tekst preko fotografije (FotoTraka); naslovIstaknuto je u kurzivu */
+    manifest: z.object({ naslov: z.string(), naslovIstaknuto: z.string() }),
+    /** Komponenta Paketi (samo na Vjenčanjima) */
+    paketi: z.object({ naslov: z.string(), podnaslov: z.string(), tekstGumba: z.string() }),
+    /** Komponenta Recenzije (samo na Vjenčanjima) */
+    recenzije: z.object({ naslov: z.string() }),
+    /** Komponenta CestaPitanja (samo na Vjenčanjima) */
+    faq: z.object({ naslov: z.string() }),
+    /** Naslov i opis obrasca (SekcijaUpit) */
+    upit: z.object({ naslov: z.string(), opis: z.string() }),
+  }),
+});
+
+const stranicaProslave = defineCollection({
+  loader: file('./src/content/stranice/proslave.json'),
+  schema: z.object({
+    /** H1 = heroNaslov + heroNaslovIstaknuto (kurziv); mijenjati zajedno s naslov u ponuda/proslave.md */
+    heroNaslov: z.string(),
+    heroNaslovIstaknuto: z.string(),
+    heroGumb: z.string(),
+    /** Naslov i opis obrasca (SekcijaUpit) */
+    upit: z.object({ naslov: z.string(), opis: z.string() }),
+  }),
+});
+
+const stranicaRestoran = defineCollection({
+  loader: file('./src/content/stranice/restoran.json'),
+  schema: z.object({
+    /** H1 = heroNaslov + heroNaslovIstaknuto (kurziv, novi redak); mijenjati zajedno s naslov u ponuda/restoran.md */
+    heroNaslov: z.string(),
+    heroNaslovIstaknuto: z.string(),
+    /** Naslov i opis obrasca (SekcijaUpit) */
+    upit: z.object({ naslov: z.string(), opis: z.string() }),
+  }),
+});
+
+const stranicaSmjestaj = defineCollection({
+  loader: file('./src/content/stranice/smjestaj.json'),
+  schema: z.object({
+    heroNaslov: z.string(),
+    /** Sadrži "40 soba": mijenjati zajedno s uvod i seoOpis u ponuda/smjestaj.md i brojkama u stranice/pocetna.json */
+    heroPodnaslov: z.string(),
+    /** Gumb trake za brzi upit u heru */
+    heroGumb: z.string(),
+    galerija: z.object({ naslov: z.string() }),
+    /** Naslov i opis obrasca (SekcijaUpit) */
+    upit: z.object({ naslov: z.string(), opis: z.string() }),
+  }),
+});
+
+const stranicaCatering = defineCollection({
+  loader: file('./src/content/stranice/catering.json'),
+  schema: z.object({
+    /** H1 = heroNaslov + heroNaslovIstaknuto (kurziv, novi redak); heroNaslov mijenjati zajedno s naslov u ponuda/catering.md */
+    heroNaslov: z.string(),
+    heroNaslovIstaknuto: z.string(),
+    heroGumb: z.string(),
+    /** Pomična traka ispod hera; svaka stavka jedan naziv prigode (kod sam udvostručuje popis za neprekidno pomicanje) */
+    prigode: z.array(z.string()).min(1),
+    /** Naslov i opis obrasca (SekcijaUpit) */
+    upit: z.object({ naslov: z.string(), opis: z.string() }),
+  }),
+});
+
+// Kontakt: telefoni, e-pošta, lokacije, karta i podaci o tvrtki su u postavke.json; ovdje su samo tekstovi stranice
+const stranicaKontakt = defineCollection({
+  loader: file('./src/content/stranice/kontakt.json'),
+  schema: z.object({
+    /** SEO polja ne ulaze u CMS panel (samo za programera). opis smije sadržavati {adresa}, {telefon} i {email} (popunjava kontakt.astro iz postavke.json) */
+    seo: z.object({ naslov: z.string().max(60), opis: z.string().max(160) }),
+    heroNaslov: z.string(),
+    heroPodnaslov: z.string(),
+    upit: z.object({
+      naslov: z.string(),
+      /** Nazivi kartica obrasca po vrsti upita (id-jevi i ikone su u kodu) */
+      kartice: z.object({ dogadjaj: z.string(), smjestaj: z.string(), opci: z.string() }),
+    }),
+    lokacije: z.object({ naslov: z.string() }),
+    /** Retci teksta uz kartu Kleti. Druga rečenica (podzemna garaža) je NE DIRATI dok vlasnik ne potvrdi (docs/napomene-za-kasnije.md) */
+    karta: z.object({ upute: z.array(z.string()) }),
+  }),
+});
+
+// Podnožje (sve stranice): opis ispod loga i gumb; lokacije, kontakti i pravni podaci su u postavke.json
+const stranicaPodnozje = defineCollection({
+  loader: file('./src/content/stranice/podnoznje.json'),
+  schema: z.object({
+    /** Opis ispod loga (Podnozje.astro); sadrži "1994.", mijenjati zajedno s ostalim mjestima s tom godinom */
+    opis: z.string(),
+    /** Gumb ispod opisa, vodi na Kontakt */
+    gumb: z.string(),
+  }),
+});
+
+// Tekstovi stranica /novosti i /novosti/<id>; same objave su u kolekciji novosti (shema se ne mijenja)
+const stranicaNovosti = defineCollection({
+  loader: file('./src/content/stranice/novosti.json'),
+  schema: z.object({
+    /** SEO polja ne ulaze u CMS panel (samo /novosti; objave koriste svoj naslov i sažetak) */
+    seo: z.object({ naslov: z.string().max(60), opis: z.string().max(160) }),
+    /** H1 na /novosti i tekst poveznice natrag na svakoj objavi; isti tekst je i u navigacija.json i pocetna.json (novosti.naslov), mijenjati zajedno */
+    heroNaslov: z.string(),
+    heroPodnaslov: z.string(),
+    popis: z.object({ naslov: z.string() }),
+    /** Pojedina objava: gumb ispod teksta i naslov sekcije s ostalim objavama */
+    objava: z.object({ gumb: z.string(), ostaleNaslov: z.string() }),
+  }),
+});
+
+// H1 Ribarske kolibe čita naslov iz ponuda/ribarska-koliba.md, naziv uz kartu lokaciju iz postavke.json
+const stranicaRibarskaKoliba = defineCollection({
+  loader: file('./src/content/stranice/ribarska-koliba.json'),
+  schema: z.object({
+    /** Prvi gumb u heru (tel: link) */
+    heroGumb: z.string(),
+    /** Drugi gumb u heru (vodi na kartu, #lokacija) */
+    heroGumbKarta: z.string(),
+    galerija: z.object({ naslov: z.string() }),
+    /** Naslov i opis obrasca (SekcijaUpit) */
+    upit: z.object({ naslov: z.string(), opis: z.string() }),
   }),
 });
 
@@ -275,4 +415,4 @@ const dokumenti = defineCollection({
   }),
 });
 
-export const collections = { novosti, ponuda, postavke, dvorane, paketi, recenzije, faq, sekcije, stranicaPocetna, stranicaVjencanja, navigacija, dokumenti, slike };
+export const collections = { novosti, ponuda, postavke, dvorane, paketi, recenzije, faq, sekcije, stranicaPocetna, stranicaVjencanja, stranicaProslave, stranicaRestoran, stranicaSmjestaj, stranicaCatering, stranicaRibarskaKoliba, stranicaKontakt, stranicaNovosti, stranicaPodnozje, navigacija, dokumenti, slike };

@@ -17,6 +17,8 @@ const prigode = (await getEntry('sekcije', 'proslave-prigode'))!.data;
 const dvorane = (await getEntry('sekcije', 'proslave-dvorane'))!.data;
 // Jelovnici za preuzimanje: src/content/dokumenti/dokumenti.json (stranica: proslave)
 const dokumenti = await dokumentiStranice('proslave');
+// Tekstovi stranice: src/content/stranice/proslave.json
+const t = (await getEntry('stranicaProslave', 'proslave'))!.data;
 ---
 
 <Osnovni naslov={d.seoNaslov} opis={d.seoOpis} slika={d.naslovnica}>
@@ -24,11 +26,11 @@ const dokumenti = await dokumentiStranice('proslave');
   <section class="okvir pb-12 pt-16 lg:pt-24">
     <div data-hero>
       <h1 class="text-5xl leading-[1.05] tracking-tight md:text-6xl lg:text-7xl">
-        Proslave i <em class="italic text-naglasak">svečanosti</em>
+        {t.heroNaslov} <em class="italic text-naglasak">{t.heroNaslovIstaknuto}</em>
       </h1>
       <p class="mt-6 max-w-[56ch] text-lg leading-relaxed text-tekst-meki">{d.uvod}</p>
       <div class="mt-8 flex flex-wrap gap-3">
-        <a href="#upit" class="gumb-primarni">Pošaljite upit</a>
+        <a href="#upit" class="gumb-primarni">{t.heroGumb}</a>
         {dokumenti.map((dok) => <GumbDokument dokument={dok} />)}
       </div>
     </div>
@@ -75,8 +77,8 @@ const dokumenti = await dokumentiStranice('proslave');
   <OdabirDvorane naslov={dvorane.naslov} podnaslov={dvorane.odlomci[0]} klizac={dvorane.prikaziKlizacGostiju ?? false} />
 
   <SekcijaUpit
-    naslov="Recite nam što slavite"
-    opis="Pošaljite datum i broj gostiju, a mi ćemo predložiti dvoranu i svečani meni."
+    naslov={t.upit.naslov}
+    opis={t.upit.opis}
     vrsta="dogadjaj"
     prigoda="Krštenje"
   />

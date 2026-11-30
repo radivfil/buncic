@@ -4,15 +4,17 @@
   NAMJERNO nema izmišljenih citata: dok klijent ne dostavi stvarne recenzije
   (uz dopuštenje mladenaca), kartice prikazuju vidljiv placeholder.
 */
-import { getCollection } from 'astro:content';
+import { getCollection, getEntry } from 'astro:content';
 import DemoOznaka from './DemoOznaka.astro';
 
 const recenzije = await getCollection('recenzije');
+// Naslov sekcije: recenzije u src/content/stranice/vjencanja.json
+const t = (await getEntry('stranicaVjencanja', 'vjencanja'))!.data.recenzije;
 const [prva, ...ostale] = recenzije;
 ---
 
 <section class="okvir py-24 lg:py-32" aria-labelledby="recenzije-naslov">
-  <h2 id="recenzije-naslov" class="max-w-[20ch] text-4xl leading-[1.1] tracking-tight md:text-5xl" data-reveal>Iskustva mladenaca</h2>
+  <h2 id="recenzije-naslov" class="max-w-[20ch] text-4xl leading-[1.1] tracking-tight md:text-5xl" data-reveal>{t.naslov}</h2>
   <div class="mt-14 grid gap-10 lg:grid-cols-12" data-reveal-grupa>
     {
       prva && (

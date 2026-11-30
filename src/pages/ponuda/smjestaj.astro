@@ -19,6 +19,9 @@ const sobe = (await getEntry('sekcije', 'smjestaj-sobe'))!.data;
 // Podzemna garaža: nepotvrđeno s vlasnikom, ne dirati (docs/napomene-za-kasnije.md)
 const sadrzaji = (await getEntry('sekcije', 'smjestaj-sadrzaji'))!.data;
 
+// Tekstovi stranice: src/content/stranice/smjestaj.json
+const t = (await getEntry('stranicaSmjestaj', 'smjestaj'))!.data;
+
 ---
 
 <Osnovni naslov={d.seoNaslov} opis={d.seoOpis} slika={d.naslovnica} zaglavljePreko>
@@ -38,8 +41,8 @@ const sadrzaji = (await getEntry('sekcije', 'smjestaj-sadrzaji'))!.data;
     </div>
     <div class="absolute inset-0 -z-10 bg-gradient-to-t from-podrum/90 via-podrum/40 to-podrum/30"></div>
     <div class="okvir flex min-h-[78dvh] flex-col justify-end pb-10 pt-32" data-hero>
-      <h1 class="max-w-[14ch] text-5xl leading-[1.05] tracking-tight md:text-7xl">Ostanite dan duže</h1>
-      <p class="mt-6 max-w-[44ch] text-lg leading-relaxed text-krem/90">40 soba na imanju, usred vinograda i voćnjaka, nadomak Zagreba.</p>
+      <h1 class="max-w-[14ch] text-5xl leading-[1.05] tracking-tight md:text-7xl">{t.heroNaslov}</h1>
+      <p class="mt-6 max-w-[44ch] text-lg leading-relaxed text-krem/90">{t.heroPodnaslov}</p>
 
       <form class="mt-10 grid grid-cols-2 gap-px bg-krem/20 text-tekst md:grid-cols-[1fr_1fr_0.7fr_0.7fr] lg:grid-cols-[1fr_1fr_0.7fr_0.7fr_auto]" data-brzi-upit aria-label="Brzi upit za smještaj">
         <label class="flex min-w-0 flex-col gap-1 bg-pozadina px-4 py-3">
@@ -58,7 +61,7 @@ const sadrzaji = (await getEntry('sekcije', 'smjestaj-sadrzaji'))!.data;
           <span class="text-xs font-medium text-tekst-meki">Sobe</span>
           <input type="number" name="sobe" min="1" value="1" inputmode="numeric" class="w-full min-w-0 bg-transparent text-base" />
         </label>
-        <button type="submit" class="gumb-primarni col-span-2 h-full min-h-14 md:col-span-4 lg:col-span-1">Provjerite dostupnost</button>
+        <button type="submit" class="gumb-primarni col-span-2 h-full min-h-14 md:col-span-4 lg:col-span-1">{t.heroGumb}</button>
       </form>
     </div>
   </section>
@@ -116,7 +119,7 @@ const sadrzaji = (await getEntry('sekcije', 'smjestaj-sadrzaji'))!.data;
   <!-- GALERIJA: topla rustika, drveni okviri -->
   <section class="bg-pozadina-2/70 py-24 lg:py-32" aria-labelledby="imanje-naslov">
     <div class="okvir">
-      <h2 id="imanje-naslov" class="max-w-[20ch] text-4xl leading-[1.1] tracking-tight md:text-5xl" data-reveal>Oko vas, imanje</h2>
+      <h2 id="imanje-naslov" class="max-w-[20ch] text-4xl leading-[1.1] tracking-tight md:text-5xl" data-reveal>{t.galerija.naslov}</h2>
       <div class="mt-12">
         <Galerija slike={d.galerija} varijanta="rustik" id="galerija-smjestaj" />
       </div>
@@ -125,8 +128,8 @@ const sadrzaji = (await getEntry('sekcije', 'smjestaj-sadrzaji'))!.data;
 
 
   <SekcijaUpit
-    naslov="Upit za smještaj"
-    opis="Pošaljite datume i broj osoba. Javit ćemo vam se s potvrdom dostupnosti i cijenom."
+    naslov={t.upit.naslov}
+    opis={t.upit.opis}
     vrsta="smjestaj"
   />
 </Osnovni>

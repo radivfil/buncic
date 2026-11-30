@@ -2,6 +2,7 @@
   {
     "id": "vjencanja",
     "heroPodnaslov": "Svečane dvorane, bogata gastronomska ponuda i iskusna organizacija s pažnjom posvećenom svakom detalju. Sve za vaše vjenčanje na jednom mjestu.",
+    "heroGumb": "Provjerite termin",
     "ukljuceno": {
       "naslov": "Sve za vaš dan, na jednom mjestu",
       "skupine": [
@@ -40,6 +41,28 @@
       "podnaslov": "Odaberite broj uzvanika i otkrijte koje dvorane najbolje odgovaraju vašem vjenčanju.",
       "oznakaPrimjer": "Kapaciteti su primjer",
       "napomenaSpajanje": "Postoji mogućnost spajanja dvije dvorane u slučaju većeg broja gostiju."
+    },
+    "galerija": {
+      "naslov": "Vjenčanja na imanju"
+    },
+    "manifest": {
+      "naslov": "Svako vjenčanje je nova priča.",
+      "naslovIstaknuto": "Neka vaša bude jedinstvena."
+    },
+    "paketi": {
+      "naslov": "Okvirni paketi",
+      "podnaslov": "Cijene su okvirne i ovise o datumu, broju gostiju i odabranom meniju. Točnu ponudu šaljemo nakon upita.",
+      "tekstGumba": "Zatražite ponudu"
+    },
+    "recenzije": {
+      "naslov": "Iskustva mladenaca"
+    },
+    "faq": {
+      "naslov": "Česta pitanja"
+    },
+    "upit": {
+      "naslov": "Provjerite slobodan termin",
+      "opis": "Recite nam datum i okviran broj gostiju. Javit ćemo vam se s dostupnim dvoranama i prijedlogom menija."
     }
   }
 ]

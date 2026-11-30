@@ -1,0 +1,28 @@
+[
+  {
+    "id": "kontakt",
+    "seo": {
+      "naslov": "Kontakt | Obitelj Bunčić, Dugo Selo",
+      "opis": "Kontakt Kleti obitelji Bunčić, {adresa}. Telefon {telefon}, {email}. Upiti za vjenčanja, proslave i smještaj."
+    },
+    "heroNaslov": "Kontakt",
+    "heroPodnaslov": "Za sve informacije i rezervacije nazovite nas ili ispunite obrazac. Odgovaramo unutar jednog radnog dana.",
+    "upit": {
+      "naslov": "Pošaljite upit",
+      "kartice": {
+        "dogadjaj": "Vjenčanja i proslave",
+        "smjestaj": "Smještaj",
+        "opci": "Opći upit"
+      }
+    },
+    "lokacije": {
+      "naslov": "Gdje smo"
+    },
+    "karta": {
+      "upute": [
+        "Imanje je na Martin bregu, iznad središta Dugog Sela.",
+        "Parkiralište pod nadzorom i podzemna garaža na imanju."
+      ]
+    }
+  }
+]

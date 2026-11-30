@@ -37,13 +37,15 @@ const shema = {
   },
 };
 const telefon = (await getEntry('postavke', 'opce'))!.data.lokacije[0].telefoni[0];
+// Tekstovi oko objave (poveznica natrag = heroNaslov, gumb, naslov ostalih objava): src/content/stranice/novosti.json
+const t = (await getEntry('stranicaNovosti', 'novosti'))!.data;
 ---
 
 <Osnovni naslov={`${d.naslov} | Obitelj Bunčić`} opis={d.sazetak} slika={d.naslovnica} tipStranice="article" shema={shema}>
   <article class="okvir grid gap-12 pb-24 pt-12 lg:grid-cols-12 lg:gap-16 lg:pb-32 lg:pt-20">
     <div class="lg:col-span-7" data-hero>
       <nav aria-label="Putanja" class="text-sm text-tekst-meki">
-        <a href="/novosti" class="inline-flex items-center gap-2 hover:text-naglasak"><Ikona ime="arrow-left" velicina={16} /> Novosti i događanja</a>
+        <a href="/novosti" class="inline-flex items-center gap-2 hover:text-naglasak"><Ikona ime="arrow-left" velicina={16} /> {t.heroNaslov}</a>
       </nav>
       <p class="mt-8 text-sm text-tekst-meki">
         <span class="font-medium text-naglasak">{d.kategorija}</span>
@@ -55,7 +57,7 @@ const telefon = (await getEntry('postavke', 'opce'))!.data.lokacije[0].telefoni[
         <Content />
       </div>
       <div class="mt-12 flex flex-wrap gap-3 border-t border-rub/15 pt-8">
-        <a href="/kontakt" class="gumb-primarni">Pošaljite upit</a>
+        <a href="/kontakt" class="gumb-primarni">{t.objava.gumb}</a>
         <a href={telHref(telefon)} class="gumb-obrub text-naglasak"><Ikona ime="phone" velicina={18} /> <Telefon broj={telefon} /></a>
       </div>
     </div>
@@ -76,7 +78,7 @@ const telefon = (await getEntry('postavke', 'opce'))!.data.lokacije[0].telefoni[
 
   <section class="bg-pozadina-2/60 py-20" aria-labelledby="jos-naslov">
     <div class="okvir">
-      <h2 id="jos-naslov" class="text-3xl md:text-4xl">Još s imanja</h2>
+      <h2 id="jos-naslov" class="text-3xl md:text-4xl">{t.objava.ostaleNaslov}</h2>
       <div class="mt-10 grid gap-10 md:grid-cols-2" data-reveal-grupa>
         {ostale.map((o) => <div data-reveal><KarticaNovosti objava={o} vodoravna /></div>)}
       </div>

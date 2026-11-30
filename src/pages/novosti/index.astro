@@ -1,5 +1,5 @@
 ---
-import { getCollection } from 'astro:content';
+import { getCollection, getEntry } from 'astro:content';
 import Osnovni from '../../layouts/Osnovni.astro';
 import KarticaNovosti from '../../components/KarticaNovosti.astro';
 
@@ -7,18 +7,20 @@ const objave = (await getCollection('novosti')).sort((a, b) => +b.data.datum - +
 const istaknuta = objave.find((o) => o.data.istaknuto) ?? objave[0];
 const ostale = objave.filter((o) => o.id !== istaknuta.id);
 const kategorije = [...new Set(objave.map((o) => o.data.kategorija))];
+// Tekstovi stranice: src/content/stranice/novosti.json (objave su u src/content/novosti/)
+const t = (await getEntry('stranicaNovosti', 'novosti'))!.data;
 ---
 
 <Osnovni
-  naslov="Novosti i događanja | Obitelj Bunčić"
-  opis="Događanja, blagdanski programi, domjenci i novosti s imanja obitelji Bunčić u Dugom Selu."
+  naslov={t.seo.naslov}
+  opis={t.seo.opis}
   slika={istaknuta.data.naslovnica}
 >
   <section class="okvir pb-10 pt-16 lg:pt-24">
     <div data-hero>
-      <h1 class="text-5xl leading-[1.05] tracking-tight md:text-6xl lg:text-7xl">Novosti i događanja</h1>
+      <h1 class="text-5xl leading-[1.05] tracking-tight md:text-6xl lg:text-7xl">{t.heroNaslov}</h1>
       <p class="mt-6 max-w-[50ch] text-lg leading-relaxed text-tekst-meki">
-        Blagdanski programi, domjenci, glazbene večeri i sve što se događa na imanju.
+        {t.heroPodnaslov}
       </p>
     </div>
   </section>
@@ -33,7 +35,7 @@ const kategorije = [...new Set(objave.map((o) => o.data.kategorija))];
 
   <section class="okvir pb-24 lg:pb-32" aria-labelledby="sve-objave">
     <div class="flex flex-wrap items-center justify-between gap-4 border-t border-rub/15 pt-10">
-      <h2 id="sve-objave" class="text-3xl md:text-4xl">Sve objave</h2>
+      <h2 id="sve-objave" class="text-3xl md:text-4xl">{t.popis.naslov}</h2>
       <div class="flex flex-wrap gap-2" role="group" aria-label="Filtriraj po kategoriji" data-filteri>
         <button type="button" class="filter" aria-pressed="true" data-filter="sve">Sve</button>
         {kategorije.map((k) => <button type="button" class="filter" aria-pressed="false" data-filter={k}>{k}</button>)}

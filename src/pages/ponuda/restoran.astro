@@ -11,6 +11,9 @@ const unos = (await getEntry('ponuda', 'restoran'))!;
 const { Content } = await render(unos);
 const d = unos.data;
 const [kamin, blagovaonica, terasa] = d.galerija;
+// Tekstovi stranice: src/content/stranice/restoran.json
+const t = (await getEntry('stranicaRestoran', 'restoran'))!.data;
+// TODO: potpise riješiti kad stignu fotografije klijenta ("Blagovaonica" i "Terasa u zelenilu" su u kodu, sekcija PROSTOR)
 
 // Izdvojena jela: src/content/sekcije/restoran-jela.json; nedjeljni ručak: restoran-nedjeljni-rucak.json
 const kuhinja = (await getEntry('sekcije', 'restoran-jela'))!.data;
@@ -37,7 +40,7 @@ const klet = (await getEntry('postavke', 'opce'))!.data.lokacije[0];
     <div class="absolute inset-0 -z-10 bg-gradient-to-t from-podrum via-podrum/60 to-podrum/30"></div>
     <div class="okvir grid gap-10 pb-16 pt-32 lg:grid-cols-12 lg:items-end lg:pb-24" data-hero>
       <h1 class="text-6xl leading-[1.02] tracking-tight md:text-7xl lg:col-span-7 lg:text-8xl">
-        À la carte <em class="block font-normal italic text-zlato">restoran</em>
+        {t.heroNaslov} <em class="block font-normal italic text-zlato">{t.heroNaslovIstaknuto}</em>
       </h1>
       <div class="lg:col-span-5">
         <p class="max-w-[42ch] text-lg leading-relaxed text-krem/85">{d.uvod}</p>
@@ -107,8 +110,8 @@ const klet = (await getEntry('postavke', 'opce'))!.data.lokacije[0];
   </section>
 
   <SekcijaUpit
-    naslov="Rezervirajte stol"
-    opis="Za rezervaciju nazovite ili nam pošaljite poruku s datumom, vremenom i brojem osoba."
+    naslov={t.upit.naslov}
+    opis={t.upit.opis}
     vrsta="opci"
     tamno
   />

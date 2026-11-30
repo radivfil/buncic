@@ -1,0 +1,98 @@
+# Napomene za kasnije
+
+Stvari koje čekaju potvrdu vlasnika ili odluku. Ne mijenjati bez dogovora.
+
+## PRIJE OBJAVE (jedinstveni popis)
+
+Sve što se mora riješiti prije merge-a u main, pusha na javni repo, deploya ili puštanja stranice u produkciju. Detalji su u sekcijama niže. Svaka nova otvorena stavka dopisuje se ovdje i commita uz stranicu na koju se odnosi. Riješena stavka se označi s [x] i datumom, ne briše se.
+
+- [ ] **PRIJE OBJAVE: broj 40 i godina 1994. izvan sadržaja.** Meta opis i schema.org (`numberOfRooms`, `foundingDate`) naslovnice, SEO naslov i opis Smještaja, FAQ, tekst podnožja. Uskladiti s vlasnikom i ručno sa `stranice/pocetna.json` (vidi "Brojke na naslovnici").
+- [ ] **PRIJE OBJAVE: nepotvrđeni podaci.** Dodatni retci radnog vremena Kleti, radno vrijeme Ribarske kolibe, kapaciteti dvorana (`potvrdeno: false`), kapacitet svečanosti na Ribarskoj kolibi "do 80 osoba", primjeri FAQ-a, recenzija i paketa s "[UNIJETI STVARNI SADRŽAJ]" (vidi "Ostale nepotvrđene vrijednosti").
+- [ ] **PRIJE OBJAVE: podzemna garaža.** Potvrditi s vlasnikom ili ukloniti na sva tri mjesta (vidi "Garaža").
+- [ ] **PRIJE OBJAVE: Konoba Barba.** Telefon i radno vrijeme 06:00 - 23:00 sa stare stranice, potvrditi s vlasnikom.
+- [ ] **PRIJE OBJAVE: demo oznake i fotografije.** Oznaka "Klijent dostavlja" (fotografije soba), okviri TODO-slika (dvorane Sala Terasa i Nova sala, Izleti u prirodi, Slastičarnica), fotografije označene "ZAMIJENITI PRIJE LAUNCHA", oznake "Primjer". Galerije Restorana i Cateringa vezane su uz tri fiksna položaja; raspored i potpisi ("Blagovaonica", "Terasa u zelenilu" u kodu, TODO) riješiti kad stignu fotografije.
+- [ ] **PRIJE OBJAVE: tekst "svega nadomak Zagreba"** na Smještaju (vidi "Pitanje 8").
+- [ ] **PRIJE OBJAVE: SEO.** `src/siteMode.mjs` je `preview` (noindex, bez sitemapa, canonicala i og:url); za produkciju prebaciti u `production` (`docs/objava-i-povratak.md`). Provjeriti SEO naslove i opise (`ponuda/*.md` te `seo` u `stranice/pocetna.json`, `stranice/kontakt.json` i `stranice/novosti.json`; pojedine objave koriste svoj naslov i sažetak) i Search Console (`PUBLIC_GSC_VERIFIKACIJA` prazan).
+- [ ] **PRIJE OBJAVE: privola za kolačiće.** Traka (`Kolacici.astro`) nudi analitičke kolačiće (Google Analytics), a `Analitika.astro` je placeholder bez `PUBLIC_GA_ID`. Odlučiti: uključiti GA4 ili ukloniti analitičku opciju; uskladiti s Pravilima privatnosti.
+- [ ] **PRIJE OBJAVE: schema.org ponavlja podatke iz `postavke.json`.** Ribarska koliba: naziv "Ribarska koliba Bunčić", ulica i poštanski broj upisani u `ribarska-koliba.astro` (i adrese u schema.org naslovnice, `index.astro`). Provjeriti da se slažu s `postavke.json`; kasnije izvesti iz postavki.
+- [ ] **PRIJE OBJAVE: granice broja gostiju.** Granice broja gostiju na naslovnici (min 20, max 650) ne poklapaju se s klizačem na Vjenčanjima (10 do najvećeg kapaciteta). Odlučiti točne vrijednosti i po mogućnosti čitati iz postavke.json. (Naslovnica: `index.astro`, polje `gosti`; Vjenčanja: `OdabirDvorane.astro`, min 10 i početno 120 u kodu, max = najveći `kapacitet` u `dvorane.json`, trenutno 320.) Na naslovnici se može upisati npr. 400 gostiju, ali Vjenčanja to tiho srežu na najveći kapacitet (trenutno 320, Sala Terasa) bez poruke. Popravak: min i početnu vrijednost držati na jednom mjestu, a max iz dvorane.json u obje komponente.
+- [ ] **PRIJE OBJAVE: SEO polja skrivena u CMS panelu.** Pri postavljanju CMS panela sakriti sva SEO polja (seo.naslov, seo.opis na naslovnici te seoNaslov i seoOpis u ponuda/*.md); Matko ih ne smije uređivati. Isto vrijedi za `seo.naslov` i `seo.opis` u `stranice/kontakt.json` i `stranice/novosti.json`.
+- [ ] **PRIJE OBJAVE: karta.upute (garaža) sakriti u CMS panelu dok vlasnik ne potvrdi tekst.** `stranice/kontakt.json`, polje `karta.upute` (druga rečenica spominje podzemnu garažu; vidi "Garaža").
+- [ ] **PRIJE OBJAVE: broj 40 u obrascu.** `Obrazac.astro`: poruka "Upišite broj soba (1 do 40)." i `max="40"` na polju broja soba. Uskladiti s brojem soba (vidi "Brojke na naslovnici").
+- [ ] **PRIJE OBJAVE: marketinški kolačići bez stvarnog mjerenja.** Traka kolačića (`Kolacici.astro`) i Pravila privatnosti nude marketinške kolačiće ("Mjerenje oglasa na društvenim mrežama"), a na stranici nema nikakvog marketinškog mjerenja. Ukloniti opciju ili uvesti mjerenje.
+- [ ] **PRIJE OBJAVE: chatbot "Odgovara odmah, 0-24" dok je maketa.** `Chatbot.astro` obećava trenutne odgovore, a odgovara "Asistent je trenutno u pripremi". Sakriti ili dovršiti prije objave.
+- [ ] **PRIJE OBJAVE: obećanje "unutar jednog radnog dana".** `Obrazac.astro` ("Javit ćemo se unutar jednog radnog dana.") i `stranice/kontakt.json` (`heroPodnaslov`): vlasnik treba potvrditi.
+- [ ] **PRIJE OBJAVE: pravni pregled Pravila privatnosti.** U `pravila-privatnosti.astro` stoji DEMO napomena: tekst je predložak i prije objave ga treba pregledati pravni savjetnik klijenta.
+- [ ] **PRIJE OBJAVE: obrazac za upit.** Slanje je samo simulacija (`Obrazac.astro`), ruta `/api/upit` ne postoji; upiti se nikamo ne šalju. Spojiti na stvarnu obradu (funkcija ili servis) i testirati.
+
+## Garaža (NE DIRATI)
+
+Podaci o podzemnoj garaži nisu potvrđeni s vlasnikom i ostaju kakvi jesu, na svim mjestima:
+
+- Smještaj, popis sadržaja soba: "Podzemna garaža" (`src/content/sekcije/smjestaj-sadrzaji.json`);
+- Česta pitanja, parking: "… parkiralište pod nadzorom i podzemna garaža …" (`src/content/faq/faq.json`);
+- Kontakt, upute uz kartu Kleti: "Parkiralište pod nadzorom i podzemna garaža na imanju." (`src/content/stranice/kontakt.json`, `karta.upute`, druga rečenica; premješteno iz `kontakt.astro` bez izmjene teksta, NE DIRATI).
+
+Matko je u fazi 1d s popisa sadržaja Smještaja uklonio "Mini bar", a "Parking pod nadzorom" zamijenio s "Parking". Garaža na njegovoj snimci nije bila vidljiva.
+
+## Pitanje 8: "svega nadomak Zagreba" (čeka objašnjenje)
+
+- Stranica: Smještaj, sekcija "Noćenje u našoj Kleti", drugi odlomak.
+- Na Matkinoj fotografiji (`MatkoPrepravke/WhatsApp Image 2026-10-27 at 10.47.02 (4).jpeg`) piše: "Okruženi zelenilom i vinogradima Martin brega, pružamo mirno okruženje za boravak, **svega** nadomak Zagreba."
+- Isto je danas na stranici (`src/content/ponuda/smjestaj.md`), prepisano doslovno.
+- Nejasno: riječ "svega" u ovoj rečenici zvuči kao tipfeler. Vjerojatno je trebalo pisati "**sve** nadomak Zagreba" (u smislu "a sve to nadomak Zagreba").
+- Pitanje za vlasnika: treba li "svega" zamijeniti sa "sve"? Prijedlog: da. Dok ne odgovori, tekst ostaje kakav jest.
+
+## PDF-ovi u izvornoj veličini (ocijeniti kompresiju)
+
+Odluka vlasnika (faza 1d): jelovnici i brošure postavljeni su ORIGINALNI, bez kompresije i bez izmjene sadržaja. Samo su povezani (gumb otvara PDF u novoj kartici), ne ugrađuju se i ne učitavaju unaprijed, pa ne utječu na brzinu stranice. Kompresiju ocijeniti kasnije (cilj oko 3 MB po datoteci, uz provjeru čitljivosti skeniranih stranica).
+
+| Datoteka (`public/dokumenti/`) | Izvor (`Jelovnici/`) | Veličina | Stranica |
+|---|---|---|---|
+| `vjencanja-brosura.pdf` | Vjenčanja.pdf | 16,2 MB | Vjenčanja (gumb "Brošura (PDF)") |
+| `jelovnici-za-svecane-prigode.pdf` | Jelovnici za svečane prigode.pdf | 10,7 MB | Proslave i svečanosti (gumb "Preuzmite jelovnike (PDF)") |
+| `a-la-carte-jelovnik.pdf` | BUNCIC-klet-menu2024.pdf | 5,6 MB | À la carte restoran (odmah ispod četiri izdvojena jela) |
+| `ribarska-koliba-jelovnik.pdf` | RIBARSKA-KOLIBA-menu_2026.pdf | 5,2 MB | Ribarska koliba (ispod jela, na mjestu nekadašnjeg natpisa "Jelovnik iz 2015.") |
+| `arhiva/dokumenti/brosura-vjencanja.pdf` | stara brošura (do faze 1d) | 5,4 MB | nigdje, ne objavljuje se (vidi "Stara brošura" niže) |
+
+Ukupno 43,1 MB, sve datoteke ispod GitHubove preporuke od 50 MB po datoteci. Nakon kompresije ažurirati polje `velicina` u `src/content/dokumenti/dokumenti.json` (build upozorava ako se ne slaže s datotekom).
+
+## Stara brošura Vjenčanja (možda će kasnije trebati)
+
+- Datoteka: `arhiva/dokumenti/brosura-vjencanja.pdf` (5,4 MB), brošura korištena do faze 1d. Premještena iz `public/dokumenti/` prije prve objave preview verzije, pa se više ne kopira u build.
+- Odluka vlasnika (faza 1d, dio 3): ostaje u repozitoriju, NE briše se, ali nije povezana ni s jednom stranicom.
+- Ako zatreba na stranici: vratiti je u `public/dokumenti/` i dodati unos u `src/content/dokumenti/dokumenti.json`.
+
+## Brojke na naslovnici (vlasnik će ih mijenjati kasnije)
+
+Tri brojke u uvodu naslovnice ostaju kakve jesu (odluka vlasnika, faza 1d, dio 3): **Otvoreno od 1994.**, **Soba za goste 40**, **Lokacije 2**.
+
+- Čitaju se iz podatkovne datoteke `src/content/stranice/pocetna.json`, polje `uvod.brojke` (niz `{ oznaka, vrijednost }`); `src/pages/index.astro` ih samo ispisuje petljom. Promjena = izmjena JSON-a (kasnije preko panela), bez diranja komponente.
+- `vrijednost` je tekst (npr. "1994." s točkom), pa se može upisati i "30+" ili slično.
+- PAZITI: iste vrijednosti ponavljaju se u tekstovima koji NE čitaju `uvod.brojke`. Ako vlasnik promijeni brojku, treba ručno uskladiti i ova mjesta:
+
+| Vrijednost | Mjesto | Datoteka |
+|---|---|---|
+| 1994 | schema.org `foundingDate` naslovnice | `src/pages/index.astro` |
+| 1994., 40 soba | meta opis naslovnice | `src/content/stranice/pocetna.json` (`seo.opis`) |
+| 1994. | tekst u podnožju "Gostima otvoreno od 1994." | `src/content/stranice/podnoznje.json` (`opis`) |
+| 1994. | slogan | `src/content/postavke/postavke.json` |
+| 40 | schema.org `numberOfRooms` naslovnice | `src/pages/index.astro` |
+| 40 soba | hero Smještaja "40 soba na imanju, …" | `src/content/stranice/smjestaj.json` (`heroPodnaslov`) |
+| 40 soba | SEO naslov i opis Smještaja | `src/content/ponuda/smjestaj.md` |
+| 40 soba | Česta pitanja (smještaj gostiju) | `src/content/faq/faq.json` |
+
+Meta opis naslovnice, tekst podnožja i hero rečenica Smještaja već su u podatkovnim datotekama (izdvajanje tekstova); prijedlog za fazu panela: schema.org vrijednosti izvesti iz `uvod.brojke`.
+
+## Ostale nepotvrđene vrijednosti i TODO-ovi
+
+| Što | Gdje | Stanje |
+|---|---|---|
+| Radno vrijeme Kleti "Ponedjeljak - nedjelja 8-22h" | `postavke.json`, lokacija Klet | odredio vlasnik (faza 1c); retci "Tijekom svadbenih svečanosti 7 - 6 h" i "Recepcija (sobe) 0 - 24 h" preuzeti sa stare stranice, nisu ponovno potvrđeni |
+| Radno vrijeme Ribarske kolibe (Pon - sub 7 - 22 h, Ned 7 - 21 h) | `postavke.json` | sa stare stranice, nije ponovno potvrđeno |
+| Konoba Barba: telefon +385 1 2753-947 i radno vrijeme 06:00 - 23:00, nedjelja zatvoreno | `postavke.json` (`napomena`), `Podnozje.astro` | TODO: potvrditi s vlasnikom (podaci sa stare stranice) |
+| Kapaciteti dvorana (oznaka "Kapaciteti su primjer") | `dvorane/dvorane.json` | `potvrdeno: false`, oznaka namjerno ostaje |
+| Fotografije Sale Terase i Nove sale | `dvorane/dvorane.json` | TODO-slika, nisu dostavljene |
+| Kapacitet svečanosti na Ribarskoj kolibi "do 80 osoba" | `sekcije/ribarska-uvod.json` | oznaka "Potvrditi kapacitet" |
+| Česta pitanja, recenzije, paketi s "[UNIJETI STVARNI SADRŽAJ]" | `faq.json`, `recenzije.json`, `paketi.json` | primjeri, čekaju stvarni sadržaj |
+| Izleti u prirodi i Slastičarnica: naslovnica, galerija i ostatak sadržaja | `ponuda/*.md`, stranice | TODO-slika i TODO tekst |

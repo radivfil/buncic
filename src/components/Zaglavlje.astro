@@ -17,7 +17,10 @@ const aktivno = (href: string) => (href === '/' ? put === '/' : put.startsWith(h
 // Redoslijed iz navigacija.json; Ribarska koliba je zasebna stavka glavne navigacije, nije u izborniku "Ponuda"
 const nav = await navigacija();
 const izbornik = nav.stranice;
-const telefon = (await getEntry('postavke', 'opce'))!.data.lokacije[0].telefoni[0];
+const postavke = (await getEntry('postavke', 'opce'))!.data;
+const telefon = postavke.lokacije[0].telefoni[0];
+// Naziv uz logo i u mobilnom izborniku: postavke.json (naziv); "Klet, Dugo Selo" i aria-label ostaju ovdje
+const naziv = postavke.naziv;
 const telefonPrikaz = formatTelefona(telefon, { nbsp: false });
 const uPonudi = izbornik.some((p) => aktivno(`/ponuda/${p.id}`));
 ---
@@ -40,7 +43,7 @@ const uPonudi = izbornik.some((p) => aktivno(`/ponuda/${p.id}`));
     <a href="/" class="flex shrink-0 items-center gap-3" aria-label="Obitelj Bunčić, početna stranica">
       <img src="/logo.svg" alt="" width="49" height="56" class="h-12 w-auto lg:h-14" />
       <span class="hidden whitespace-nowrap font-display text-lg leading-tight tracking-tight sm:block" translate="no">
-        Obitelj Bunčić
+        {naziv}
         <span class="block font-sans text-[0.8125rem] tracking-normal opacity-80">Klet, Dugo Selo</span>
       </span>
     </a>
@@ -159,7 +162,7 @@ const uPonudi = izbornik.some((p) => aktivno(`/ponuda/${p.id}`));
   <div class="okvir flex h-[72px] shrink-0 items-center justify-between">
     <a href="/" class="flex items-center gap-3" aria-label="Obitelj Bunčić, početna stranica">
       <img src="/logo.svg" alt="" width="42" height="48" class="h-12 w-auto" />
-      <span class="font-display text-lg">Obitelj Bunčić</span>
+      <span class="font-display text-lg">{naziv}</span>
     </a>
     <button
       type="button"

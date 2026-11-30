@@ -1,0 +1,15 @@
+[
+  {
+    "id": "smjestaj",
+    "heroNaslov": "Ostanite dan duže",
+    "heroPodnaslov": "40 soba na imanju, usred vinograda i voćnjaka, nadomak Zagreba.",
+    "heroGumb": "Provjerite dostupnost",
+    "galerija": {
+      "naslov": "Oko vas, imanje"
+    },
+    "upit": {
+      "naslov": "Upit za smještaj",
+      "opis": "Pošaljite datume i broj osoba. Javit ćemo vam se s potvrdom dostupnosti i cijenom."
+    }
+  }
+]

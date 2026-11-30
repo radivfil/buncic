@@ -6,6 +6,7 @@ import Kolacici from '../components/Kolacici.astro';
 import Chatbot from '../components/Chatbot.astro';
 import Analitika from '../components/Analitika.astro';
 import { getImage } from 'astro:assets';
+import { getEntry } from 'astro:content';
 import { preview } from '../siteMode.mjs';
 import { slika as slikaMjesta } from '../lib/slike';
 import displayUrl from '@fontsource-variable/brygada-1918/files/brygada-1918-latin-wght-normal.woff2?url';
@@ -39,6 +40,8 @@ const kanonski = new URL(Astro.url.pathname, Astro.site);
 // Bez vlastite slike stranica dijeli zadanu (slike.json, id zadana-og)
 const ogSlika = await getImage({ src: slika ?? (await slikaMjesta('zadana-og')).slika, width: 1200, height: 630, fit: 'cover', format: 'jpg' });
 const ogUrl = new URL(ogSlika.src, Astro.site);
+// og:site_name = naziv iz postavke.json
+const nazivStranice = (await getEntry('postavke', 'opce'))!.data.naziv;
 ---
 
 <!doctype html>
@@ -80,7 +83,7 @@ const ogUrl = new URL(ogSlika.src, Astro.site);
 
     <meta property="og:type" content={tipStranice} />
     <meta property="og:locale" content="hr_HR" />
-    <meta property="og:site_name" content="Obitelj Bunčić" />
+    <meta property="og:site_name" content={nazivStranice} />
     <meta property="og:title" content={naslov} />
     <meta property="og:description" content={opis} />
     {!preview && <meta property="og:url" content={kanonski} />}

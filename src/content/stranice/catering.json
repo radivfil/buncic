@@ -1,0 +1,20 @@
+[
+  {
+    "id": "catering",
+    "heroNaslov": "Catering",
+    "heroNaslovIstaknuto": "za sve prigode",
+    "heroGumb": "Zatražite ponudu",
+    "prigode": [
+      "Svadbe",
+      "Ispraćaji mladenaca",
+      "Krštenja",
+      "Rođendani",
+      "Poslovni događaji",
+      "Obiteljska slavlja"
+    ],
+    "upit": {
+      "naslov": "Zamislite proslavu. Detalje prepustite nama.",
+      "opis": "Opišite događaj, lokaciju i broj gostiju. Pripremit ćemo prijedlog menija i ponudu."
+    }
+  }
+]

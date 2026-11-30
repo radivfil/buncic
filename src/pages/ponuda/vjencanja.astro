@@ -44,12 +44,12 @@ const brosure = await dokumentiStranice('vjencanja');
     </div>
     <div class="absolute inset-0 -z-10 bg-gradient-to-t from-podrum/85 via-podrum/25 to-podrum/20"></div>
     <div class="okvir pb-16 pt-32 lg:pb-24" data-hero>
-      <h1 class="text-6xl leading-none tracking-tight md:text-7xl lg:text-8xl">Vjenčanja</h1>
+      <h1 class="text-6xl leading-none tracking-tight md:text-7xl lg:text-8xl">{d.naslov}</h1>
       <p class="mt-6 max-w-[44ch] text-lg leading-relaxed text-krem/90 md:text-xl">
         {t.heroPodnaslov}
       </p>
       <div class="mt-9 flex flex-wrap gap-3">
-        <a href="#upit" class="gumb-svijetli">Provjerite termin</a>
+        <a href="#upit" class="gumb-svijetli">{t.heroGumb}</a>
         {brosure.map((dok) => <GumbDokument dokument={dok} varijanta="obrub-svijetli" />)}
       </div>
     </div>
@@ -128,7 +128,7 @@ const brosure = await dokumentiStranice('vjencanja');
 
   <!-- GALERIJA -->
   <section class="okvir py-24 lg:py-32" aria-labelledby="galerija-naslov">
-    <h2 id="galerija-naslov" class="max-w-[18ch] text-4xl leading-[1.1] tracking-tight md:text-5xl" data-reveal>Vjenčanja na imanju</h2>
+    <h2 id="galerija-naslov" class="max-w-[18ch] text-4xl leading-[1.1] tracking-tight md:text-5xl" data-reveal>{t.galerija.naslov}</h2>
     <div class="mt-12">
       <Galerija slike={d.galerija} id="galerija-vjencanja" />
     </div>
@@ -137,7 +137,7 @@ const brosure = await dokumentiStranice('vjencanja');
   <!-- MANIFEST: fotografija preko cijele širine s tekstom (mijenja ritam stranice) -->
   <FotoTraka slika={dvoranaSvijece.slika} alt={dvoranaSvijece.alt} poravnanje="sredina" visina="min-h-[60dvh]">
     <p class="font-display text-4xl leading-snug md:text-6xl">
-      Svako vjenčanje je nova priča. <em class="italic text-zlato-300">Neka vaša bude jedinstvena.</em>
+      {t.manifest.naslov} <em class="italic text-zlato-300">{t.manifest.naslovIstaknuto}</em>
     </p>
   </FotoTraka>
 
@@ -148,8 +148,8 @@ const brosure = await dokumentiStranice('vjencanja');
   <CestaPitanja />
 
   <SekcijaUpit
-    naslov="Provjerite slobodan termin"
-    opis="Recite nam datum i okviran broj gostiju. Javit ćemo vam se s dostupnim dvoranama i prijedlogom menija."
+    naslov={t.upit.naslov}
+    opis={t.upit.opis}
     vrsta="dogadjaj"
     prigoda="Vjenčanje"
   />

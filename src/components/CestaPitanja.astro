@@ -3,10 +3,12 @@
   FAQ kao nativni <details>/<summary> (radi bez JS-a, tipkovnicom i čitačem ekrana).
   Dodaje FAQPage strukturirane podatke samo za potvrđene odgovore.
 */
-import { getCollection } from 'astro:content';
+import { getCollection, getEntry } from 'astro:content';
 import Ikona from './Ikona.astro';
 import DemoOznaka from './DemoOznaka.astro';
 
+// Naslov sekcije: faq u src/content/stranice/vjencanja.json
+const t = (await getEntry('stranicaVjencanja', 'vjencanja'))!.data.faq;
 const pitanja = (await getCollection('faq')).sort((a, b) => a.data.redoslijed - b.data.redoslijed);
 const pola = Math.ceil(pitanja.length / 2);
 const stupci = [pitanja.slice(0, pola), pitanja.slice(pola)];
@@ -21,7 +23,7 @@ const shema = {
 
 <section class="bg-pozadina-2/60 py-24 lg:py-32" aria-labelledby="faq-naslov">
   <div class="okvir">
-    <h2 id="faq-naslov" class="text-4xl leading-[1.1] tracking-tight md:text-5xl" data-reveal>Česta pitanja</h2>
+    <h2 id="faq-naslov" class="text-4xl leading-[1.1] tracking-tight md:text-5xl" data-reveal>{t.naslov}</h2>
     <div class="mt-12 grid gap-x-12 lg:grid-cols-2">
       {
         stupci.map((stupac) => (

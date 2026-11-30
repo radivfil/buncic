@@ -1,0 +1,12 @@
+[
+  {
+    "id": "proslave",
+    "heroNaslov": "Proslave i",
+    "heroNaslovIstaknuto": "svečanosti",
+    "heroGumb": "Pošaljite upit",
+    "upit": {
+      "naslov": "Recite nam što slavite",
+      "opis": "Pošaljite datum i broj gostiju, a mi ćemo predložiti dvoranu i svečani meni."
+    }
+  }
+]

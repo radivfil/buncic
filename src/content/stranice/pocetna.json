@@ -1,11 +1,17 @@
 [
   {
     "id": "pocetna",
+    "seo": {
+      "naslov": "Obitelj Bunčić | Vjenčanja, restoran i smještaj u Dugom Selu",
+      "opis": "Obiteljsko imanje Bunčić na Martin bregu od 1994. Vjenčanja, proslave, domaća kuhinja, catering i 40 soba usred vinograda, nadomak Zagreba."
+    },
     "hero": {
       "nadnaslov": "Klet obitelji Bunčić, Dugo Selo",
       "naslov": "Za vaše najvažnije trenutke,",
       "naslovIstaknuto": "već generacijama.",
-      "podnaslov": "Vjenčanja, proslave i domaća kuhinja na obiteljskom imanju usred vinograda Martin brega, nadomak Zagreba."
+      "podnaslov": "Vjenčanja, proslave i domaća kuhinja na obiteljskom imanju usred vinograda Martin brega, nadomak Zagreba.",
+      "gumb": "Pošaljite upit",
+      "gumbPonuda": "Pogledajte ponudu"
     },
     "uvod": {
       "naslov": "Dobro došli u Klet obitelji Bunčić!",
@@ -25,6 +31,14 @@
         }
       ],
       "napomena": "TODO: vlasnik još nije odlučio o brojkama (Otvoreno od / Soba za goste / Lokacije); vrijednosti namjerno nisu mijenjane"
+    },
+    "ponuda": {
+      "naslov": "Sve što trebate za dan koji se pamti"
+    },
+    "gosti": {
+      "naslov": "Koliko gostiju očekujete?",
+      "podnaslov": "Upišite broj i pokazat ćemo vam dvoranu koja odgovara vašem slavlju.",
+      "tekstGumba": "Pronađite dvoranu"
     },
     "godina": {
       "naslov": "Klet kroz godinu",
@@ -70,9 +84,14 @@
         "href": "/ponuda/izleti-u-prirodi"
       }
     },
+    "novosti": {
+      "naslov": "Novosti i događanja",
+      "poveznica": "Sve novosti"
+    },
     "dolazak": {
       "naslov": "Dođite nas upoznati",
-      "tekst": "Za sve informacije, dogovore i rezervacije stojimo vam na raspolaganju. Veselimo se vašem dolasku!"
+      "tekst": "Za sve informacije, dogovore i rezervacije stojimo vam na raspolaganju. Veselimo se vašem dolasku!",
+      "gumb": "Pošaljite upit"
     }
   }
 ]

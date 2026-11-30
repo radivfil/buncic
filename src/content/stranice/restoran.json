@@ -1,0 +1,11 @@
+[
+  {
+    "id": "restoran",
+    "heroNaslov": "À la carte",
+    "heroNaslovIstaknuto": "restoran",
+    "upit": {
+      "naslov": "Rezervirajte stol",
+      "opis": "Za rezervaciju nazovite ili nam pošaljite poruku s datumom, vremenom i brojem osoba."
+    }
+  }
+]

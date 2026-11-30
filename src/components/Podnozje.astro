@@ -8,6 +8,8 @@ import { kartaAria, kartaHref, telHref } from '../lib/kontakt';
 import Telefon from './Telefon.astro';
 
 const postavke = (await getEntry('postavke', 'opce'))!.data;
+// Opis ispod loga i gumb: src/content/stranice/podnoznje.json
+const t = (await getEntry('stranicaPodnozje', 'podnoznje'))!.data;
 const nav = await navigacija();
 // Dva stupca puna odozgo prema dolje (grid-flow-col, broj redaka = pola stavki zaokruženo naviše): 7 = 4 + 3.
 // Jedan stupac na sm (uski stupac podnožja) i od lg naviše.
@@ -26,12 +28,12 @@ const godina = new Date().getFullYear();
     <div class="sm:col-span-2 lg:col-span-4 xl:col-span-1">
       <a href="/" class="inline-flex items-center gap-4" aria-label="Obitelj Bunčić, početna stranica">
         <img src="/logo.svg" alt="" width="70" height="80" class="h-20 w-auto" loading="lazy" />
-        <span class="font-display text-2xl leading-tight text-krem" translate="no">Obitelj Bunčić</span>
+        <span class="font-display text-2xl leading-tight text-krem" translate="no">{postavke.naziv}</span>
       </a>
       <p class="mt-6 max-w-[34ch] leading-relaxed">
-        Obiteljsko imanje usred vinograda i voćnjaka Martin brega, nadomak Zagreba. Gostima otvoreno od 1994.
+        {t.opis}
       </p>
-      <a href="/kontakt" class="gumb-svijetli mt-8">Pošaljite upit</a>
+      <a href="/kontakt" class="gumb-svijetli mt-8">{t.gumb}</a>
     </div>
 
     <!-- Društvene mreže (jedna instanca, raspored samo CSS-om):
@@ -142,7 +144,7 @@ const godina = new Date().getFullYear();
       <div class="flex flex-wrap items-center gap-x-6 gap-y-2">
         <a href="/pravila-privatnosti" class="inline-flex min-h-11 items-center hover:text-krem">Pravila privatnosti</a>
         <button type="button" class="inline-flex min-h-11 items-center hover:text-krem" data-kolacici-postavke>Postavke kolačića</button>
-        <span>&copy; {godina} Obitelj Bunčić</span>
+        <span>&copy; {godina} {postavke.naziv}</span>
       </div>
     </div>
   </div>
