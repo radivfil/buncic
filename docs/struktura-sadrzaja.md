@@ -315,7 +315,12 @@ Sveltia CMS (konfiguracija kompatibilna s Decapom): `public/admin/index.html` (v
 - Panel zapisuje LF prijelome redaka i dvije razmaka uvlake u JSON-u; git ih pri commitu normalizira.
 - `/admin/` je dio builda (`dist/admin/`); postojećih 18 stranica ostaje identično.
 
-**Otvoreno za sljedeće korake:** sučelje panela je na engleskom (`locale` nije podržan u ovoj verziji); brisanje objava je dopušteno (zadano); nove verzije Sveltie (5.x) nisu provjerene.
+**Odluke (30. 11. 2026.):**
+- **Brisanje:** stvaranje i brisanje stavki dopušteno je samo u kolekciji Novosti. Sve ostale kolekcije (stranice, ponuda, sekcije, dvorane, paketi, recenzije, FAQ) su fiksne datoteke: u panelu isključiti stvaranje i brisanje (`create: false`, `delete: false`), jer bi brisanje srušilo build.
+- **Obrisana objava = izgubljena adresa.** Brisanjem objave nestaje i njezina adresa `/novosti/<naziv-datoteke>/`, pa poveznice na nju (društvene mreže, tražilice, poslane poruke) vode na 404. Isto vrijedi ako se promijeni naziv datoteke. Objava se može vratiti iz gita.
+- **Jezik:** sučelje panela ostaje na engleskom (`locale: hr` nije podržan u verziji 0.266.0). Nazivi polja (`label`) i pomoćni tekstovi (`hint`) u konfiguraciji pišu se na hrvatskom. Upute za Matka na hrvatskom pripremaju se kad panel bude gotov.
+- **Verzija:** ostaje Sveltia 0.266.0. Verzija 5.x provjerava se na kopiji tek kad se panel proširi, prije puštanja.
+- **Proširenje panela** čeka da vlasnik projekta isproba prototip; do tada se konfiguracija ne mijenja.
 
 ## Podnožje
 
