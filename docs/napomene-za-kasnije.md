@@ -23,6 +23,7 @@ Sve što se mora riješiti prije merge-a u main, pusha na javni repo, deploya il
 - [ ] **PRIJE OBJAVE: chatbot "Odgovara odmah, 0-24" dok je maketa.** `Chatbot.astro` obećava trenutne odgovore, a odgovara "Asistent je trenutno u pripremi". Sakriti ili dovršiti prije objave.
 - [ ] **PRIJE OBJAVE: obećanje "unutar jednog radnog dana".** `Obrazac.astro` ("Javit ćemo se unutar jednog radnog dana.") i `stranice/kontakt.json` (`heroPodnaslov`): vlasnik treba potvrditi.
 - [ ] **PRIJE OBJAVE: pravni pregled Pravila privatnosti.** U `pravila-privatnosti.astro` stoji DEMO napomena: tekst je predložak i prije objave ga treba pregledati pravni savjetnik klijenta.
+- [ ] **PRIJE OBJAVE: CMS panel u buildu.** `/admin/` (`public/admin/`) ulazi u build i objavio bi se uz stranicu. Prije objave riješiti prijavu (OAuth) i hosting ili panel isključiti iz builda; zasad radi samo u lokalnom načinu.
 - [ ] **PRIJE OBJAVE: obrazac za upit.** Slanje je samo simulacija (`Obrazac.astro`), ruta `/api/upit` ne postoji; upiti se nikamo ne šalju. Spojiti na stvarnu obradu (funkcija ili servis) i testirati.
 
 ## Garaža (NE DIRATI)

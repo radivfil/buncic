@@ -297,6 +297,23 @@ Napomene za CMS panel (shema kolekcije `novosti` ostaje kakva jest):
 - Naziv lokacije u `postavke.json` mora biti skriven ili samo za čitanje: Konoba Barba se u podnožju traži po nazivu (`Podnozje.astro`), a Ribarska koliba na svojoj stranici (`ribarska-koliba.astro`), pa bi preimenovanje srušilo build.
 - **Odluka (potvrđeno):** vlasnik u `postavke.json` uređuje samo telefone i radno vrijeme; naziv, adrese, koordinate i pravni podaci (OIB, obrt) nisu vidljivi u panelu.
 
+## CMS panel: prototip (grana cms-panel)
+
+Sveltia CMS (konfiguracija kompatibilna s Decapom): `public/admin/index.html` (verzija 0.266.0 zaključana u adresi skripte, `noindex`) i `public/admin/config.yml`. Prototip sadrži samo kolekciju **Novosti**.
+
+**Pokretanje (lokalni način):** pokrenuti dev server, otvoriti `http://localhost:<port>/admin/index.html` u Chromeu ili Edgeu, kliknuti "Work with Local Repository" i odabrati korijen projekta (mapa s `.git`). Panel izravno zapisuje datoteke i ne radi commit; commit se radi ručno. Firefox i Safari ne podržavaju lokalni način.
+
+**Rezultati provjere (30. 11. 2026., na kopiji datoteka u pregledniku, stvarni repozitorij nije diran):**
+- Nova objava napravljena u panelu daje ispravan `.md`: polja istim redom kao u postojećim objavama, `datum: 2026-12-01`, slika s relativnom putanjom `../../assets/images/novosti/<datoteka>` (slika se sprema u `src/assets/images/novosti/`), naziv datoteke bez dijakritika ("Probna objava: Čćšđž provjera" -> `probna-objava-ccsdz-provjera.md`). Build s tom objavom prolazi i objava je na `/novosti/<naziv-datoteke>/`. Probna objava je uklonjena.
+- Objava bez naslovne fotografije ne može se spremiti ("This field is required"), pa ne može srušiti build.
+- Uređivanje postojeće objave mijenja samo uređeno polje; panel dopisuje `istaknuto: false` (zadana vrijednost u shemi) ako ga nema. Tekst objave ostaje nepromijenjen. Navodnici oko teksta s dvotočkom dodaju se automatski.
+- **Rizik 1, JSON s nizom na korijenu:** riješen bez promjene formata. Datoteka se u panelu opisuje jednim poljem `list` s `root: true`; nakon spremanja ostaje niz na korijenu. Provjereno na `stranice/novosti.json` i `faq/faq.json`.
+- **Rizik 2, skrivena polja:** polja koja nisu u konfiguraciji (npr. `seo`, `napomena`) ostaju sačuvana pri spremanju (`seo` se premješta na kraj objekta, što ne utječe na stranicu). Polje sa skrivenim widgetom (`potvrdeno`, `widget: hidden`) ostaje netaknuto u svim zapisima.
+- Panel zapisuje LF prijelome redaka i dvije razmaka uvlake u JSON-u; git ih pri commitu normalizira.
+- `/admin/` je dio builda (`dist/admin/`); postojećih 18 stranica ostaje identično.
+
+**Otvoreno za sljedeće korake:** sučelje panela je na engleskom (`locale` nije podržan u ovoj verziji); brisanje objava je dopušteno (zadano); nove verzije Sveltie (5.x) nisu provjerene.
+
 ## Podnožje
 
 `src/content/stranice/podnoznje.json`
@@ -314,6 +331,10 @@ Lokacije, kontakti, radno vrijeme, društvene mreže i pravni podaci u podnožju
 - Pravila privatnosti: voditelj obrade (`tvrtka.naziv`, `tvrtka.vlasnica`, `tvrtka.oib`, adresa lokacije s `oznaka: "uprava"`) i e-pošta (`email`) čitaju se iz `postavke.json`; pravni tekst ostaje u kodu.
 
 **Poznato ponavljanje (namjerno ostaje u kodu):** popis lokacija u obrascu (`Obrazac.astro`: "Klet obitelji Bunčić, Šaškovečka ulica 182", "Ribarska koliba, Rugvička 217") ponavlja adrese iz `postavke.json` u drukčijem obliku ("Rugvička 217" umjesto "Rugvička ulica 217"). Izvođenje iz postavki promijenilo bi vidljivi tekst, pa se ne dira; promjena adrese u `postavke.json` ne mijenja obrazac.
+
+- **Hosting još nije odlučen** (opcije: Cloudflare, Vercel Pro, drugo). Vercel Hobby plan ne smije se koristiti za komercijalnu stranicu. GitHub Pages workflow (`.github/workflows/deploy.yml`) treba revidirati prije objave.
+- Prijava u panel (GitHub OAuth ili drugo) rješava se nakon prototipa, zajedno s hostingom.
+- Polje `potvrdeno` u panelu je skriveno (`widget: hidden`): Matko ga ne mijenja, oznake "Primjer" uklanja programer.
 
 ## Još u komponentama (kandidati za panel)
 
