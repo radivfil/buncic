@@ -6,7 +6,7 @@ Stranica je sada u **preview** načinu (`src/siteMode.mjs`): svaka stranica ima 
 
 Važno:
 - `git push --force` i `git reset --hard` na `main` nikad se ne koriste.
-- Repozitorij je **privatan** (provjereno 30. 11. 2026., `gh repo view`). Interne bilješke (`docs/*`, osim ove datoteke), `Jelovnici/`, `MatkoPrepravke/` i `.docx` namjerno su u `.gitignore` i ostaju samo na ovom računalu.
+- Repozitorij je **privatan** (provjereno 30. 11. 2026., `gh repo view`). Interne bilješke (`docs/*`), `Jelovnici/`, `MatkoPrepravke/` i `.docx` namjerno su u `.gitignore` i ostaju samo na ovom računalu. Iznimke u `docs/` su u gitu: ova datoteka (iznimka `!docs/objava-i-povratak.md` u `.gitignore`) te `napomene-za-kasnije.md` i `struktura-sadrzaja.md` (dodane prisilno, `git add -f`, bez izmjene `.gitignore`).
 
 ## 1. Kako objaviti nove izmjene (5 naredbi)
 
