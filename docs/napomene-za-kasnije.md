@@ -134,3 +134,32 @@ Domena buncic.hr i DNS su kod Kuhadija; tamo je i e-pošta. **Nameservere i MX z
 - Zapisi za poštu (MX i hostovi koji pokazuju na poštanski poslužitelj, npr. mail, smtp, imap, pop, autodiscover) moraju ostati točno isti, a na Cloudflareu moraju biti **DNS only** (siva ikona, bez proxyja).
 - Dan prije prelaska spustiti TTL zapisa.
 - Servis za slanje e-pošte (potvrde, upiti) traži vlastite DNS zapise (SPF, DKIM, DMARC). SPF zapis smije biti samo jedan: novi servis se dodaje u postojeći SPF, ne kao drugi zapis.
+
+## Pitanja za vlasnika: stranica nasuprot upitniku za chatbot (30. 11. 2026.)
+
+Usporedba sadržaja stranice s ispunjenim upitnikom `Buncic_AI_chatbot_baza_znanja_za_ispunjavanje.docx`. Ništa nije ispravljeno; dok vlasnik ne odgovori, chatbot ne smije koristiti sporne podatke. Za svako pitanje zapisati odgovor i datum.
+
+| # | Pitanje za vlasnika | Na stranici | U upitniku |
+|---|---|---|---|
+| 1 | Koju godinu navoditi kao početak? | "1994." (brojka "Otvoreno od", slogan u `postavke.json`, podnožje, meta opis i schema.org naslovnice) | Konoba Barba 1984., Klet 1995., Ribarska 2000-ih; "tradicija preko 30 godina", naglasak na Kleti |
+| 2 | Koliko lokacija navoditi na naslovnici? | brojka "Lokacije: 2" | tri objekta (Klet, Konoba Barba, Ribarska koliba) |
+| 3 | Koji je kapacitet Ribarske kolibe za svečanosti? | "Svečanosti do 80 osoba" (`sekcije/ribarska-uvod.json`, oznaka "Potvrditi"); kartica dvorane 90 (`dvorane.json`) | terasa do 100, ostakljena do 25, unutra 90 |
+| 4 | Ostaje li Ribarska koliba kao šesta kartica uz pet sala Kleti? | 6 kartica dvorana | pet sala (u Kleti) |
+| 5 | Mogu li se kapaciteti sala označiti kao potvrđeni? Naziv "Sala Terasa" ili "Terasa"? | Stara 130, Vinoteka 300, Plava 80, Sala Terasa 320, Nova 200, uz oznaku "Primjer" (`potvrdeno: false`) | iste brojke; naziv "Terasa" |
+| 6 | Koliko je soba? | "40 soba" (naslovnica, Smještaj, FAQ) | broj soba nije naveden; "do 80 gostiju", sobe od jednokrevetnih do četverokrevetnih |
+| 7 | Treba li na stranicu dodati da je Klet zatvorena za Božić, Uskrs i 1. 1.? | pon–ned 8–22 h, bez iznimki | restoran svaki dan 08–22 h, osim Božića, Uskrsa i Nove godine (1. 1.) |
+| 8 | Vrijedi li "tijekom svadbi radimo od 7 do 6 sati ujutro"? | FAQ i radno vrijeme u `postavke.json`: 7–6 h | "sve individualno po dogovoru" |
+| 9 | Koje je radno vrijeme Konobe Barba? | pon–sub 06:00–23:00, nedjelja zatvoreno (sa stare stranice) | pon–sub 06–21 h, kuhinja 08–14 h; ne radi nedjeljom, praznicima i blagdanima |
+| 10 | Vrijede li dodatni brojevi sa stranice? | Klet i 2781-132 i 091 4450-654; Ribarska i 091 4450-659; Uprava 2754-938 | samo Klet 2781-133, Ribarska 2753-393, Barba 2753-947 (ti se slažu sa stranicom) |
+| 11 | Postoji li podzemna garaža i je li parkiralište pod nadzorom? | FAQ, Kontakt (`karta.upute`), Smještaj: "parkiralište pod nadzorom i podzemna garaža" | Klet: parking za oko 350 automobila i autobuse; Ribarska oko 40; garaža i nadzor se ne spominju (vidi "Garaža") |
+| 12 | Može li tekst o pristupačnosti u FAQ glasiti kao u upitniku? | FAQ "[UNIJETI STVARNI SADRŽAJ]" | "objekti su pogodni za osobe smanjene pokretljivosti" |
+| 13 | Može li FAQ o rezervaciji navesti akontaciju i rok promjene broja gostiju? | FAQ "[UNIJETI]… uvjete akontacije potvrditi" | akontacija 1.000 EUR; broj gostiju može se mijenjati do tjedan dana prije |
+| 14 | Može li FAQ o piću preuzeti tekst iz upitnika? | FAQ "[UNIJETI] neograničeno domaće piće" | svadbe: neograničena konzumacija pića; proslave: 6 sati od dolaska (popis pića), nakon toga i žestoko piće po potrošnji |
+| 15 | Smiju li gosti donijeti vlastitu tortu ili kolače? | FAQ "[UNIJETI] pravilo za vlastite torte" | izravno ne odgovara; za proslave se torta i kolači naručuju posebno, desert (jedan kolač) je u svakom meniju |
+| 16 | Može li FAQ o vanjskim izvođačima preuzeti tekst iz upitnika? | FAQ "[UNIJETI]" | vanjske izvođače mogu organizirati, ali to nije uvjet |
+| 17 | Poslužuje li se predjelo nedjeljom za stolom ili na švedskom stolu? | "predjelo, juhu i desert poslužujemo za stolom, glavna jela i priloge birate" | oko 30 jela (predjela, prilozi, glavna jela, slastice); s pićem ili bez; djeca od 3 do 10 godina pola cijene |
+| 18 | Je li igralište kod Ribarske kolibe ograđeno? | "Ograđeno igralište" | "mali parkić gdje se djeca mogu igrati" |
+| 19 | Ostaje li "Od kotla do stola" (siječanj) u "Klet kroz godinu"? Treba li dodati reprizu dočeka? | "Od kotla do stola" na naslovnici | ne spominje ga; dodaje reprizu dočeka |
+| 20 | Smiju li se podaci o smještaju dodati na stranicu? | nema ih | check-in od 12 h, check-out do 11 h, plaćanje na licu mjesta, turistička pristojba uključena, obroci uz nadoplatu |
+
+Popis "Uključeno" na Vjenčanjima nije uspoređen stavku po stavku s upitnikom (3.2).
