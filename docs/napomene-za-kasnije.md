@@ -25,6 +25,9 @@ Sve što se mora riješiti prije merge-a u main, pusha na GitHub, deploya ili pu
 - [ ] **PRIJE OBJAVE: pravni pregled Pravila privatnosti.** U `pravila-privatnosti.astro` stoji DEMO napomena: tekst je predložak i prije objave ga treba pregledati pravni savjetnik klijenta.
 - [ ] **PRIJE OBJAVE: CMS panel u buildu.** `/admin/` (`public/admin/`) ulazi u build i objavio bi se uz stranicu. Prije objave riješiti prijavu (Sveltia CMS Additions na Cloudflare Workeru, vidi `docs/struktura-sadrzaja.md`, "CMS panel: prijava za vlasnika") ili panel isključiti iz builda; zasad radi samo u lokalnom načinu. Sveltia je zaključana na 0.266.0; kad se panel proširi, a prije puštanja, provjeriti verziju 5.x na kopiji (vidi `docs/struktura-sadrzaja.md`, "CMS panel: prototip").
 - [ ] **PRIJE OBJAVE: obrazac za upit.** Slanje je samo simulacija (`Obrazac.astro`), ruta `/api/upit` ne postoji; upiti se nikamo ne šalju. Spojiti na stvarnu obradu (funkcija ili servis) i testirati.
+- [ ] **PRIJE OBJAVE: pisani dogovor s vlasnikom o hostingu i trošku AI-ja.** Cloudflare račun je razvojnog programera; hosting je na njemu do isplate, zatim se predaje vlasniku (čl. 8). Dogovoriti pisano: predaju računa i trošak AI-ja (API ključ na vlasnikovom računu ili refakturiranje u ugovoru o održavanju). Vidi "AI chatbot i obrazac za upit: odluke".
+- [ ] **PRIJE OBJAVE: sporazum o obradi osobnih podataka (čl. 10).** Worker na računu razvojnog programera obrađuje podatke gostiju (upiti, razgovori s chatbotom), pa s vlasnikom (voditelj obrade) treba kratak sporazum o obradi.
+- [ ] **PRIJE OBJAVE: DNS i domena (Kuhada).** Dobiti od Kuhadija izvoz svih DNS zapisa i podatke o e-pošti; odlučiti između selidbe nameservera na Cloudflare i varijante samo s www; dan prije prelaska spustiti TTL. Nameservere i MX zapise ne mijenjati bez toga. Vidi "DNS i domena".
 
 ## Garaža (NE DIRATI)
 
@@ -113,3 +116,21 @@ Izvor: odgovori vlasnika projekta i ispunjeni upitnik `Buncic_AI_chatbot_baza_zn
 5. **Razgovori se ne spremaju u cijelosti.** Šalje se samo predani upit na e-poštu; statistika (broj razgovora i upita) broji se bez sadržaja. **Pravila privatnosti treba dopuniti** (AI usluga kao izvršitelj obrade, upit kroz chatbot); odluka je vlasnikova kao voditelja obrade.
 6. **Jezici:** HR, EN, DE. Baza znanja ostaje na hrvatskom; kvalitetu odgovora na EN i DE testirati.
 7. **Redoslijed:** obrazac i chatbot zajedno, nakon proširenja CMS panela.
+8. **Cloudflare račun** je razvojnog programera; hosting je na njemu do isplate, zatim se predaje vlasniku (čl. 8). Pisani dogovor o predaji i trošku AI-ja te sporazum o obradi osobnih podataka (čl. 10) su na popisu PRIJE OBJAVE.
+9. **Znanje chatbota je zaključano.** Kolekcija `src/content/chatbot/` i pravila razgovora nisu u CMS panelu. Vlasnik mijenja samo sadržaj stranice (novosti, događanja, stranice), koji ulazi u bazu znanja. Oznaku `potvrdeno` u `chatbot/` postavlja razvojni programer nakon što vlasnik e-poštom potvrdi tekst.
+   - **Neusklađeno s upitnikom:** predložak upitnika (dio B, redak "Ažuriranje") obećava da vlasnik sam ažurira cijene, radno vrijeme, menije, događaje i pravila. Vlasniku pisano objasniti: cijene, radno vrijeme, menije i događaje mijenja na stranici (panel), a pravila razgovora mijenja razvojni programer kroz održavanje.
+10. **Model:** testirati Claude Haiku i Claude Sonnet na istim scenarijima (upitnik, dio C, i dodatna pitanja na HR, EN, DE) i uzeti najjeftiniji koji prođe. Prije nego se ijedna cijena navede vlasniku, provjeriti je na službenoj stranici pružatelja i zapisati datum provjere.
+11. **Potvrda gostu:** automatska e-pošta "primili smo vaš upit" i za obrazac i za chatbot.
+12. **Servis za e-poštu:** nije odlučen (usporedba opcija u razgovoru 30. 11. 2026.; cijene provjeriti ponovno prije odluke).
+13. **Zaštita od spama:** Cloudflare Turnstile. Dopuniti Pravila privatnosti.
+14. **Ograničenja:** najviše 15 poruka po razgovoru. Dnevno ograničenje po IP adresi je samo meka zaštita: sprema se samo hash IP adrese, s rokom od 24 sata. Posjetitelja se ne može pouzdano prepoznati (zajednička mreža, VPN). Prava zaštita je ukupni mjesečni limit od 20 EUR, i kod pružatelja i u Workeru; kad je dosegnut, chatbot prikazuje poruku s telefonom.
+
+## DNS i domena (Kuhada)
+
+Domena buncic.hr i DNS su kod Kuhadija; tamo je i e-pošta. **Nameservere i MX zapise ne mijenjati** bez odluke i izvoza zapisa.
+
+- Glavna adresa (buncic.hr, bez www) na Cloudflare Pagesu traži Cloudflare nameservere. Ako DNS ostane kod Kuhadija, radi samo www preko CNAME zapisa; glavna adresa tada traži ALIAS/ANAME zapis (ako ga Kuhada podržava) ili preusmjeravanje na www.
+- **Preporuka:** selidba nameservera na Cloudflare tek nakon što se prepišu SVI zapisi iz izvoza Kuhadija i usporede s onim što je Cloudflare sam pronašao pri dodavanju domene.
+- Zapisi za poštu (MX i hostovi koji pokazuju na poštanski poslužitelj, npr. mail, smtp, imap, pop, autodiscover) moraju ostati točno isti, a na Cloudflareu moraju biti **DNS only** (siva ikona, bez proxyja).
+- Dan prije prelaska spustiti TTL zapisa.
+- Servis za slanje e-pošte (potvrde, upiti) traži vlastite DNS zapise (SPF, DKIM, DMARC). SPF zapis smije biti samo jedan: novi servis se dodaje u postojeći SPF, ne kao drugi zapis.
