@@ -20,6 +20,9 @@ import { z } from 'astro/zod';
   - slike/slike.json  -> pojedinačne fotografije koje nisu dio nekog drugog unosa (hero naslovnice, fotografije uz
                          tekst, zadana slika za dijeljenje); zamjena = nova datoteka u src/assets/images/ + putanja ovdje
   Popis svih mjesta za fotografije: docs/popis-slika.md
+  - chatbot/*.md      -> znanje chatbota koje nije na stranici (akontacija, check-in...). ZAKLJUČANO: ne ulazi
+                         u CMS panel; potvrdeno postavlja programer nakon pisane potvrde vlasnika. Ne prikazuje
+                         se na stranici; čita ga chatbot/znanje/izgradi-znanje.mjs
 */
 
 const novosti = defineCollection({
@@ -415,4 +418,36 @@ const dokumenti = defineCollection({
   }),
 });
 
-export const collections = { novosti, ponuda, postavke, dvorane, paketi, recenzije, faq, sekcije, stranicaPocetna, stranicaVjencanja, stranicaProslave, stranicaRestoran, stranicaSmjestaj, stranicaCatering, stranicaRibarskaKoliba, stranicaKontakt, stranicaNovosti, stranicaPodnozje, navigacija, dokumenti, slike };
+// Znanje chatbota: podaci kojih nema na stranici (jedna datoteka = jedna tema, tekst u tijelu).
+// Zaključano: nije u CMS panelu. U bazu znanja ulaze samo zapisi s potvrdeno: true kojima nije istekao vrijediDo.
+const chatbot = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/chatbot' }),
+  schema: z.object({
+    naslov: z.string(),
+    kategorija: z.enum([
+      'Vjenčanja',
+      'Proslave',
+      'Catering',
+      'Restoran',
+      'Ribarska koliba',
+      'Konoba Barba',
+      'Smještaj',
+      'Slastičarnica',
+      'Događanja',
+      'Opće',
+    ]),
+    lokacija: z.enum(['Klet', 'Ribarska koliba', 'Konoba Barba', 'sve']).optional(),
+    /** cinjenica = podatak; pravilo = uputa chatbotu (npr. kome proslijediti reklamaciju) */
+    vrsta: z.enum(['cinjenica', 'pravilo']).default('cinjenica'),
+    /** Kad je podatak zadnji put provjeren s vlasnikom */
+    azurirano: z.coerce.date(),
+    /** Nakon tog datuma zapis automatski izlazi iz baze znanja (npr. sezonska ponuda) */
+    vrijediDo: z.coerce.date().optional(),
+    /** Postavlja programer nakon pisane potvrde vlasnika; false = ne ulazi u bazu znanja */
+    potvrdeno: z.boolean().default(false),
+    /** Odakle je podatak, npr. "Upitnik za chatbot, listopad 2026." */
+    izvor: z.string().optional(),
+  }),
+});
+
+export const collections = { novosti, ponuda, postavke, dvorane, paketi, recenzije, faq, sekcije, stranicaPocetna, stranicaVjencanja, stranicaProslave, stranicaRestoran, stranicaSmjestaj, stranicaCatering, stranicaRibarskaKoliba, stranicaKontakt, stranicaNovosti, stranicaPodnozje, navigacija, dokumenti, slike, chatbot };
