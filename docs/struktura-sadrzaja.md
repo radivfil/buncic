@@ -6,7 +6,7 @@ Slike se navode relativnom putanjom do `src/assets/images/...` (iz `src/content/
 
 Stanje na kraju faze dizajna (1d): `docs/stanje-zavrsetka-dizajna.md`. Nepotvrđeni podaci i TODO-ovi: `docs/napomene-za-kasnije.md`.
 
-**Prije merge-a u main, pusha na javni repo ili puštanja stranice u produkciju:** (1) proći popis PRIJE OBJAVE u `docs/napomene-za-kasnije.md`, (2) provjeriti sadržaj `docs/` (interne bilješke).
+**Prije merge-a u main, pusha na GitHub ili puštanja stranice u produkciju:** (1) proći popis PRIJE OBJAVE u `docs/napomene-za-kasnije.md`, (2) provjeriti sadržaj `docs/` (interne bilješke).
 
 ## Lokacije, kontakt i radno vrijeme
 
@@ -296,8 +296,8 @@ Napomene za CMS panel (shema kolekcije `novosti` ostaje kakva jest):
 - `karta.upute` u `stranice/kontakt.json` sakriti dok vlasnik ne potvrdi tekst o garaži.
 - Naziv lokacije u `postavke.json` mora biti skriven ili samo za čitanje: Konoba Barba se u podnožju traži po nazivu (`Podnozje.astro`), a Ribarska koliba na svojoj stranici (`ribarska-koliba.astro`), pa bi preimenovanje srušilo build.
 - **Odluka (potvrđeno):** vlasnik u `postavke.json` uređuje samo telefone i radno vrijeme; naziv, adrese, koordinate i pravni podaci (OIB, obrt) nisu vidljivi u panelu.
-- **Hosting još nije odlučen** (opcije: Cloudflare, Vercel Pro, drugo). Vercel Hobby plan ne smije se koristiti za komercijalnu stranicu. GitHub Pages workflow (`.github/workflows/deploy.yml`) treba revidirati prije objave.
-- Prijava u panel (GitHub OAuth ili drugo) rješava se nakon prototipa, zajedno s hostingom.
+- **Hosting: Cloudflare** (odluka 30. 11. 2026.; ranije razmatrani Vercel Pro i drugo, Vercel Hobby plan ne smije se koristiti za komercijalnu stranicu). GitHub Pages workflow (`.github/workflows/deploy.yml`) treba revidirati prije objave.
+- Prijava u panel: vidi "CMS panel: prijava za vlasnika".
 - Polje `potvrdeno` u panelu je skriveno (`widget: hidden`): Matko ga ne mijenja, oznake "Primjer" uklanja programer.
 
 ## CMS panel: prototip (grana cms-panel)
@@ -320,7 +320,37 @@ Sveltia CMS (konfiguracija kompatibilna s Decapom): `public/admin/index.html` (v
 - **Obrisana objava = izgubljena adresa.** Brisanjem objave nestaje i njezina adresa `/novosti/<naziv-datoteke>/`, pa poveznice na nju (društvene mreže, tražilice, poslane poruke) vode na 404. Isto vrijedi ako se promijeni naziv datoteke. Objava se može vratiti iz gita.
 - **Jezik:** sučelje panela ostaje na engleskom (`locale: hr` nije podržan u verziji 0.266.0). Nazivi polja (`label`) i pomoćni tekstovi (`hint`) u konfiguraciji pišu se na hrvatskom. Upute za Matka na hrvatskom pripremaju se kad panel bude gotov.
 - **Verzija:** ostaje Sveltia 0.266.0. Verzija 5.x provjerava se na kopiji tek kad se panel proširi, prije puštanja.
-- **Proširenje panela** čeka da vlasnik projekta isproba prototip; do tada se konfiguracija ne mijenja.
+- **Proširenje panela** radi se kad vlasnik pošalje što želi uređivati; do tada se konfiguracija ne mijenja. Odluke za proširenje su u sljedećoj sekciji.
+
+## CMS panel: odluke za proširenje (30. 11. 2026.)
+
+Zapisano unaprijed; konfiguracija panela i shema još nisu mijenjane.
+
+**Opća pravila:** sve kolekcije osim Novosti imaju `create: false` i `delete: false`, a svaka datoteka je zasebna stavka (`files:`). Polja koja Matko ne smije uređivati ne navode se u konfiguraciji (čuvaju se pri spremanju): `seo`, `seoNaslov`, `seoOpis`, `napomena`, `id`, `izvor`, `karta.upute`, `ikona`, `oznaka` (sekcije), `prikaziKlizacGostiju`. `potvrdeno` je `widget: hidden`. `alt` je obavezan uz svaku sliku. Nazivi polja i pomoćni tekstovi na hrvatskom.
+
+1. **Dodavanje i brisanje unutar popisa:**
+   - DA: FAQ, paketi, recenzije.
+   - NE (`allow_add: false`, `allow_remove: false`, `allow_reorder: false`): stavke u sekcijama, popisi u `stranice/*.json` (brojke, "Klet kroz godinu", skupine "Uključeno"), dvorane, lokacije, slike (`slike.json`), galerije Restorana i Cateringa, dokumenti.
+   - Prije puštanja provjeriti da raspored paketa, recenzija i FAQ-a izdrži jednu i osam stavki.
+   - **Za uputu vlasniku:** recenzije moraju biti stvarne (stvarni gosti, stvarni citati); izmišljene recenzije nisu dopuštene.
+2. **Dvorane, slike:** najviše 5 po dvorani (`min: 1, max: 5` u panelu; `src` nije obavezan jer element bez slike prikazuje okvir TODO-slika). Pri proširenju dodati `.max(5)` na `images` u `src/content.config.ts`; HTML svih stranica mora ostati identičan. **Broj 5 potvrditi s vlasnikom.**
+3. **Dvorane:** šest fiksnih, nove se ne dodaju. Uređuju se `naziv`, `opis`, `oznakaKapaciteta`, `images`; skriveni su `kapacitet` (određuje klizač gostiju, vidi PRIJE OBJAVE "granice broja gostiju"), `redoslijed`, `id`, `potvrdeno`.
+4. **Dokumenti:** Matko smije mijenjati zapise i zamjenjivati PDF-ove (widget `file`, `media_folder: /public/dokumenti`, `public_folder: /dokumenti`); `stranica` samo izbor između Vjenčanja, Proslava, Restorana i Ribarske kolibe (jedine stranice koje prikazuju dokumente). `velicina` (računa se iz datoteke), `izvor` i `id` izvan panela. Dodavanje novih dokumenata odlučuje se kad vlasnik pošalje što ima. Provjeriti: što panel radi pri učitavanju PDF-a istog naziva; PDF koji zapis koristi ne smije se obrisati (build pada, `statSync` u `lib/dokumenti.ts`).
+5. **Poveznice na PDF unutar teksta** (ponuda, objave): zasad NE.
+6. **Mapa za nove slike:** jedna zajednička, `src/assets/images/uploads/` (Novosti i dalje u `src/assets/images/novosti/`). Putanje u JSON-u i frontmatteru relativne su na datoteku (npr. `../../assets/images/uploads/<datoteka>`).
+7. **Ograničenja učitavanja (prijedlog):** slika do 5 MB, PDF do 10 MB, automatsko smanjivanje slika pri učitavanju ako ga 0.266.0 podržava. Izvedivost provjeriti pri proširenju i zapisati ovdje.
+8. **Radno vrijeme** (`postavke.json`): Matko mijenja samo tekst; strukturirani dio (`shema`: dani, od, do za schema.org) ostaje izvan panela i usklađuje ga programer. Iz postavki u panelu su samo telefoni i tekst radnog vremena po lokaciji (lokacije bez dodavanja i brisanja; naziv kao naslov zapisa, ne uređuje se). Provjeriti da se polja izvan konfiguracije čuvaju i **unutar elemenata popisa** (adresa, koordinate u lokaciji); prototip je to provjerio samo na vrhu objekta.
+9. **Ponuda** (`ponuda/*.md`, svaka datoteka zasebno navedena da galerije mogu imati različita ograničenja): `opisIzbornik` DA (najviše 60 znakova); `nazivIzbornik` i `redoslijed` NE (izvan panela). Galerije Restorana i Cateringa točno 3 (`min: 3, max: 3`, kod čita po položaju).
+10. **Najveći broj slika u ostalim galerijama:** 12 (ponuda, `smjestaj-sobe.json`).
+11. **Navigacija** (`navigacija.json`) ne ulazi u panel.
+
+## CMS panel: prijava za vlasnika (odluka 30. 11. 2026.)
+
+- Hosting na Cloudflareu; prijava preko **Sveltia CMS Additions** na Cloudflare Workeru.
+- Vlasnik je korisnik s ulogom **urednika** i nema GitHub račun; administrator je programer (vlasnik projekta).
+- **Prije puštanja:**
+  1. Provjeriti podržava li Sveltia 0.266.0 `auth_type: additions`. Ako ne, podignuti Sveltiu na noviju verziju na kopiji (zajedno s provjerom 5.x), uz provjeru da panel i dalje čuva skrivena polja i polja izvan konfiguracije te da je build identičan.
+  2. Isprobati prijavu na probnoj kopiji prije stvarne upotrebe.
 
 ## Podnožje
 

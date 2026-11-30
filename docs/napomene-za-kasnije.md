@@ -4,7 +4,7 @@ Stvari koje čekaju potvrdu vlasnika ili odluku. Ne mijenjati bez dogovora.
 
 ## PRIJE OBJAVE (jedinstveni popis)
 
-Sve što se mora riješiti prije merge-a u main, pusha na javni repo, deploya ili puštanja stranice u produkciju. Detalji su u sekcijama niže. Svaka nova otvorena stavka dopisuje se ovdje i commita uz stranicu na koju se odnosi. Riješena stavka se označi s [x] i datumom, ne briše se.
+Sve što se mora riješiti prije merge-a u main, pusha na GitHub, deploya ili puštanja stranice u produkciju. Detalji su u sekcijama niže. Svaka nova otvorena stavka dopisuje se ovdje i commita uz stranicu na koju se odnosi. Riješena stavka se označi s [x] i datumom, ne briše se.
 
 - [ ] **PRIJE OBJAVE: broj 40 i godina 1994. izvan sadržaja.** Meta opis i schema.org (`numberOfRooms`, `foundingDate`) naslovnice, SEO naslov i opis Smještaja, FAQ, tekst podnožja. Uskladiti s vlasnikom i ručno sa `stranice/pocetna.json` (vidi "Brojke na naslovnici").
 - [ ] **PRIJE OBJAVE: nepotvrđeni podaci.** Dodatni retci radnog vremena Kleti, radno vrijeme Ribarske kolibe, kapaciteti dvorana (`potvrdeno: false`), kapacitet svečanosti na Ribarskoj kolibi "do 80 osoba", primjeri FAQ-a, recenzija i paketa s "[UNIJETI STVARNI SADRŽAJ]" (vidi "Ostale nepotvrđene vrijednosti").
@@ -23,7 +23,7 @@ Sve što se mora riješiti prije merge-a u main, pusha na javni repo, deploya il
 - [ ] **PRIJE OBJAVE: chatbot "Odgovara odmah, 0-24" dok je maketa.** `Chatbot.astro` obećava trenutne odgovore, a odgovara "Asistent je trenutno u pripremi". Sakriti ili dovršiti prije objave.
 - [ ] **PRIJE OBJAVE: obećanje "unutar jednog radnog dana".** `Obrazac.astro` ("Javit ćemo se unutar jednog radnog dana.") i `stranice/kontakt.json` (`heroPodnaslov`): vlasnik treba potvrditi.
 - [ ] **PRIJE OBJAVE: pravni pregled Pravila privatnosti.** U `pravila-privatnosti.astro` stoji DEMO napomena: tekst je predložak i prije objave ga treba pregledati pravni savjetnik klijenta.
-- [ ] **PRIJE OBJAVE: CMS panel u buildu.** `/admin/` (`public/admin/`) ulazi u build i objavio bi se uz stranicu. Prije objave riješiti prijavu (OAuth) i hosting ili panel isključiti iz builda; zasad radi samo u lokalnom načinu. Sveltia je zaključana na 0.266.0; kad se panel proširi, a prije puštanja, provjeriti verziju 5.x na kopiji (vidi `docs/struktura-sadrzaja.md`, "CMS panel: prototip").
+- [ ] **PRIJE OBJAVE: CMS panel u buildu.** `/admin/` (`public/admin/`) ulazi u build i objavio bi se uz stranicu. Prije objave riješiti prijavu (Sveltia CMS Additions na Cloudflare Workeru, vidi `docs/struktura-sadrzaja.md`, "CMS panel: prijava za vlasnika") ili panel isključiti iz builda; zasad radi samo u lokalnom načinu. Sveltia je zaključana na 0.266.0; kad se panel proširi, a prije puštanja, provjeriti verziju 5.x na kopiji (vidi `docs/struktura-sadrzaja.md`, "CMS panel: prototip").
 - [ ] **PRIJE OBJAVE: obrazac za upit.** Slanje je samo simulacija (`Obrazac.astro`), ruta `/api/upit` ne postoji; upiti se nikamo ne šalju. Spojiti na stvarnu obradu (funkcija ili servis) i testirati.
 
 ## Garaža (NE DIRATI)
