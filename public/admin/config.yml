@@ -1,0 +1,72 @@
+# Sveltia CMS: PROTOTIP (grana cms-panel), samo Novosti.
+# Lokalni način: http://localhost:<port>/admin/index.html -> "Work with Local Repository" -> odabrati korijen projekta.
+# Backend se u lokalnom načinu ne kontaktira (repo služi samo za odvajanje pohrane u pregledniku).
+# Prijava (GitHub OAuth) i hosting još nisu odlučeni: docs/struktura-sadrzaja.md, "CMS panel (za kasnije)".
+# Pravila: SEO polja i polje potvrdeno ne ulaze u panel; vidi docs/napomene-za-kasnije.md (PRIJE OBJAVE).
+
+backend:
+  name: github
+  repo: radivfil/buncic
+  branch: main
+
+# Zadano za cijeli panel; kolekcije postavljaju vlastite mape slika
+media_folder: /src/assets/images
+public_folder: /src/assets/images
+
+# Nazivi datoteka (= adresa objave) bez dijakritika: "Doček Nove 2026." -> docek-nove-2026
+slug:
+  encoding: ascii
+  clean_accents: true
+  sanitize_replacement: '-'
+
+collections:
+  # Shema: src/content.config.ts (novosti). Pravila za panel: docs/struktura-sadrzaja.md, "Novosti i događanja".
+  - name: novosti
+    label: Novosti i događanja
+    label_singular: Objava
+    description: Objave na stranici /novosti. Naziv datoteke nastaje iz naslova i postaje adresa objave.
+    folder: src/content/novosti
+    extension: md
+    format: frontmatter
+    create: true
+    slug: '{{naslov}}'
+    identifier_field: naslov
+    summary: '{{datum}} · {{naslov}}'
+    sortable_fields: [datum, naslov]
+    media_folder: /src/assets/images/novosti
+    public_folder: ../../assets/images/novosti
+    fields:
+      - name: naslov
+        label: Naslov
+        widget: string
+      - name: datum
+        label: Datum
+        widget: datetime
+        time_format: false
+        format: YYYY-MM-DD
+      - name: sazetak
+        label: Sažetak
+        widget: text
+        maxlength: 200
+        hint: Najviše 200 znakova. Prikazuje se na kartici objave i kao opis u tražilicama.
+      - name: naslovnica
+        label: Naslovna fotografija
+        widget: image
+        hint: Obavezna. Objava bez fotografije ne može se objaviti.
+      - name: naslovnicaAlt
+        label: Opis fotografije
+        widget: string
+        hint: Kratko opišite što je na fotografiji (za slabovidne i tražilice).
+      - name: kategorija
+        label: Kategorija
+        widget: select
+        options: [Vjenčanja, Catering, Događanja, Blagdani]
+      - name: istaknuto
+        label: Istaknuta objava
+        widget: boolean
+        default: false
+        required: false
+        hint: Istaknuta objava prikazuje se velika na vrhu stranice Novosti.
+      - name: body
+        label: Tekst objave
+        widget: markdown
