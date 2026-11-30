@@ -97,3 +97,19 @@ Meta opis naslovnice, tekst podnožja i hero rečenica Smještaja već su u poda
 | Kapacitet svečanosti na Ribarskoj kolibi "do 80 osoba" | `sekcije/ribarska-uvod.json` | oznaka "Potvrditi kapacitet" |
 | Česta pitanja, recenzije, paketi s "[UNIJETI STVARNI SADRŽAJ]" | `faq.json`, `recenzije.json`, `paketi.json` | primjeri, čekaju stvarni sadržaj |
 | Izleti u prirodi i Slastičarnica: naslovnica, galerija i ostatak sadržaja | `ponuda/*.md`, stranice | TODO-slika i TODO tekst |
+
+## Demo na GitHub Pages nakon prelaska repozitorija u privatan (provjeriti)
+
+Repozitorij `radivfil/buncic` je privatan (`gh repo view`, 30. 11. 2026.). GitHub Pages iz privatnog repozitorija radi samo na plaćenom planu (GitHub Pro ili više), pa provjeriti radi li još demo na https://radivfil.github.io/buncic/. Hosting prelazi na Cloudflare (`docs/struktura-sadrzaja.md`, "CMS panel (za kasnije)"); do tada odlučiti treba li demo i dalje biti dostupan i gdje.
+
+## AI chatbot i obrazac za upit: odluke (30. 11. 2026.)
+
+Izvor: odgovori vlasnika projekta i ispunjeni upitnik `Buncic_AI_chatbot_baza_znanja_za_ispunjavanje.docx` (korijen projekta, nije u gitu).
+
+1. **Ugovor:** chatbot je u opsegu (čl. 2e). Trošak AI usluge snosi naručitelj; izvršitelj ga unaprijed obavještava prije aktivacije (čl. 8).
+2. **Trošak:** mjesečni limit 20 EUR; račun i API ključ na ime vlasnika. Model još nije odabran. Tvrdi limit i kod pružatelja (limit potrošnje) i u Workeru (ograničenje poruka po posjetitelju, najveća duljina odgovora). Kad je limit dosegnut, chatbot prikazuje poruku s telefonom.
+3. **Cijene:** samo one objavljene na stranici. Paketi su "Primjer", pa dotad "javite se za ponudu". Kao podaci vlasnika smiju se reći: akontacija 1.000 EUR; djeca do 3 godine besplatno, od 3 do 10 godina 50 % popusta.
+4. **Prikupljanje kontakta** (ime, e-pošta, telefon, poruka): da, preko stvarnog obrasca (`/api/upit`) sa slanjem e-pošte na info@buncic.hr. Obrazac i chatbot rade zajedno. U razgovoru se traži privola prije slanja.
+5. **Razgovori se ne spremaju u cijelosti.** Šalje se samo predani upit na e-poštu; statistika (broj razgovora i upita) broji se bez sadržaja. **Pravila privatnosti treba dopuniti** (AI usluga kao izvršitelj obrade, upit kroz chatbot); odluka je vlasnikova kao voditelja obrade.
+6. **Jezici:** HR, EN, DE. Baza znanja ostaje na hrvatskom; kvalitetu odgovora na EN i DE testirati.
+7. **Redoslijed:** obrazac i chatbot zajedno, nakon proširenja CMS panela.
