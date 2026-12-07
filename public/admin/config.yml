@@ -13,6 +13,13 @@ backend:
 media_folder: /src/assets/images
 public_folder: /src/assets/images
 
+# Učitavanje: najviše 10 MB po datoteci, nazivi datoteka bez razmaka i dijakritika
+media_libraries:
+  default:
+    config:
+      max_file_size: 10000000
+      slugify_filename: true
+
 # Nazivi datoteka (= adresa objave) bez dijakritika: "Doček Nove 2026." -> docek-nove-2026
 slug:
   encoding: ascii
@@ -506,3 +513,40 @@ collections:
             fields:
               - { name: opis, label: Tekst ispod loga, widget: text, maxlength: 200, hint: 'Godina otvaranja piše i na drugim mjestima na stranici; prije promjene godine javite se programeru.' }
               - { name: gumb, label: 'Gumb (vodi na Kontakt)', widget: string, maxlength: 30 }
+
+  # Pojedinačne fotografije: src/content/slike/slike.json (id = mjesto na stranici, čita lib/slike.ts).
+  # Mjesta su fiksna: mijenja se samo fotografija i opis. Izvan panela (čuva se pri spremanju): id, napomena.
+  - name: slike
+    label: Fotografije na stranicama
+    description: Deset stalnih mjesta za fotografije. Fotografija se zamjenjuje, mjesto se ne može dodati ni obrisati.
+    media_folder: /src/assets/images/uploads
+    public_folder: ../../assets/images/uploads
+    files:
+      - name: slike
+        label: Fotografije po mjestima
+        file: src/content/slike/slike.json
+        fields:
+          - name: zapisi
+            label: Mjesta za fotografije
+            label_singular: Mjesto
+            widget: list
+            root: true
+            min: 10
+            max: 10
+            allow_add: false
+            allow_remove: false
+            allow_reorder: false
+            summary: '{{fields.stranica}}: {{fields.mjesto}}'
+            fields:
+              - { name: stranica, label: Stranica, widget: string, readonly: true, hint: 'Samo za snalaženje, ne mijenja se.' }
+              - { name: mjesto, label: Mjesto na stranici, widget: string, readonly: true, hint: 'Samo za snalaženje, ne mijenja se.' }
+              - name: slika
+                label: Fotografija
+                widget: image
+                hint: Obavezna. JPG, po mogućnosti širine barem 2000 piksela i do 5 MB. Glavni motiv neka bude u sredini jer se rubovi režu.
+              - name: alt
+                label: Opis fotografije
+                widget: string
+                maxlength: 150
+                pattern: ['^.{10,150}$', 'Opišite fotografiju jednom rečenicom (od 10 do 150 znakova).']
+                hint: Obavezno. Kad zamijenite fotografiju, promijenite i opis.
