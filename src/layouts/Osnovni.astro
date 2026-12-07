@@ -50,6 +50,8 @@ const ogAlt = slika ? slikaAlt : zadana.alt;
 const ogUrl = new URL(ogSlika.src, Astro.site);
 // og:site_name = naziv iz postavke.json
 const nazivStranice = (await getEntry('postavke', 'opce'))!.data.naziv;
+// U produkciji nema asistenta "U pripremi": prikazuje se tek kad je spojen (PUBLIC_CHATBOT_URL)
+const prikaziChatbot = preview || Boolean(import.meta.env.PUBLIC_CHATBOT_URL);
 ---
 
 <!doctype html>
@@ -113,7 +115,7 @@ const nazivStranice = (await getEntry('postavke', 'opce'))!.data.naziv;
       <slot />
     </main>
     <Podnozje />
-    <Chatbot />
+    {prikaziChatbot && <Chatbot />}
     <Kolacici />
     <script>
       import '../scripts/animacije.ts';
