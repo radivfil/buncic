@@ -3,7 +3,7 @@ naslov: Catering
 nazivIzbornik: Catering
 opisIzbornik: Naša kuhinja na vašoj lokaciji
 redoslijed: 2
-seoNaslov: Catering za sve prigode | Obitelj Bunčić
+seoNaslov: Catering na vašoj lokaciji | Obitelj Bunčić, Dugo Selo
 seoOpis: Catering obitelji Bunčić za svadbe, krštenja, rođendane i poslovne događaje. Finger food, buffet ili topla jela uz kompletan inventar i osoblje.
 naslovnica: ../../assets/images/catering/finger-food.jpg
 naslovnicaAlt: Pladnjevi s mini burgerima, kanapeima i desertima u čašicama
