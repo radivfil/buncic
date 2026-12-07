@@ -128,8 +128,8 @@ const dvorane = defineCollection({
       kapacitet: z.number().int().positive(),
       /** Oznaka iznad kapaciteta, npr. "Kapacitet s okruglim stolovima"; bez nje se prikazuje samo "do N osoba" */
       oznakaKapaciteta: z.string().optional(),
-      /** Fotografije za karticu i preglednik; prva je naslovna. Element bez src je placeholder (TODO-slika). */
-      images: z.array(z.object({ src: image().optional(), alt: z.string() })).min(1),
+      /** Fotografije za karticu i preglednik, najviše 5 (isto u public/admin/config.yml); prva je naslovna. Element bez src je placeholder (TODO-slika). */
+      images: z.array(z.object({ src: image().optional(), alt: z.string() })).min(1).max(5),
       redoslijed: z.number(),
       ...potvrda,
     }),

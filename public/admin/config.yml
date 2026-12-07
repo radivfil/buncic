@@ -20,6 +20,10 @@ media_libraries:
       max_file_size: 10000000
       slugify_filename: true
 
+# Prazna neobavezna polja se ne zapisuju (npr. dvorana bez fotografije ostaje bez src)
+output:
+  omit_empty_optional_fields: true
+
 # Nazivi datoteka (= adresa objave) bez dijakritika: "Doček Nove 2026." -> docek-nove-2026
 slug:
   encoding: ascii
@@ -550,3 +554,52 @@ collections:
                 maxlength: 150
                 pattern: ['^.{10,150}$', 'Opišite fotografiju jednom rečenicom (od 10 do 150 znakova).']
                 hint: Obavezno. Kad zamijenite fotografiju, promijenite i opis.
+
+  # Dvorane: src/content/dvorane/dvorane.json. Šest fiksnih dvorana, najviše 5 fotografija po dvorani (isto u shemi).
+  # Izvan panela (čuva se pri spremanju): id, kapacitet (određuje klizač gostiju), redoslijed, potvrdeno, napomena.
+  - name: dvorane
+    label: Dvorane
+    description: Naziv, opis i fotografije dvorana na stranicama Vjenčanja i Proslave. Za promjenu kapaciteta javite se programeru.
+    media_folder: /src/assets/images/uploads
+    public_folder: ../../assets/images/uploads
+    files:
+      - name: dvorane
+        label: Sve dvorane
+        file: src/content/dvorane/dvorane.json
+        fields:
+          - name: zapisi
+            label: Dvorane
+            label_singular: Dvorana
+            widget: list
+            root: true
+            min: 6
+            max: 6
+            allow_add: false
+            allow_remove: false
+            allow_reorder: false
+            summary: '{{fields.naziv}}'
+            fields:
+              - { name: naziv, label: Naziv, widget: string, maxlength: 40 }
+              - { name: opis, label: Opis, widget: text, maxlength: 200, hint: 'Jedna do dvije rečenice, najviše 200 znakova.' }
+              - { name: oznakaKapaciteta, label: Napomena uz kapacitet, widget: string, required: false, maxlength: 60, hint: 'Nije obavezno. Npr. Kapacitet s okruglim stolovima.' }
+              - name: images
+                label: Fotografije
+                label_singular: Fotografija
+                widget: list
+                min: 1
+                max: 5
+                summary: '{{fields.alt}}'
+                hint: Od 1 do 5 fotografija. Prva je na kartici dvorane, ostale se vide nakon klika na nju.
+                fields:
+                  - name: src
+                    label: Fotografija
+                    widget: image
+                    # Nije obavezna: dvorana bez dostavljene fotografije prikazuje okvir TODO-slika
+                    required: false
+                    hint: JPG, vodoravna, širine barem 1600 piksela i do 5 MB. Prazno samo dok dvorana nema nijednu fotografiju.
+                  - name: alt
+                    label: Opis fotografije
+                    widget: string
+                    maxlength: 150
+                    pattern: ['^.{10,150}$', 'Opišite fotografiju jednom rečenicom (od 10 do 150 znakova).']
+                    hint: Obavezno. Ako piše "TODO-slika", uz novu fotografiju upišite pravi opis.
