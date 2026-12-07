@@ -41,7 +41,7 @@ const telefon = (await getEntry('postavke', 'opce'))!.data.lokacije[0].telefoni[
 const t = (await getEntry('stranicaNovosti', 'novosti'))!.data;
 ---
 
-<Osnovni naslov={`${d.naslov} | Obitelj Bunčić`} opis={d.sazetak} slika={d.naslovnica} tipStranice="article" shema={shema}>
+<Osnovni naslov={`${d.naslov} | Obitelj Bunčić`} opis={d.sazetak} slika={d.naslovnica} slikaAlt={d.naslovnicaAlt} tipStranice="article" shema={shema}>
   <article class="okvir grid gap-12 pb-24 pt-12 lg:grid-cols-12 lg:gap-16 lg:pb-32 lg:pt-20">
     <div class="lg:col-span-7" data-hero>
       <nav aria-label="Putanja" class="text-sm text-tekst-meki">

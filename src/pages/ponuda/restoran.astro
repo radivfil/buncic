@@ -22,7 +22,7 @@ import { glavnoRadnoVrijeme } from '../../lib/radnoVrijeme';
 const klet = (await getEntry('postavke', 'opce'))!.data.lokacije[0];
 ---
 
-<Osnovni naslov={d.seoNaslov} opis={d.seoOpis} slika={d.naslovnica} tema="podrum" zaglavljePreko>
+<Osnovni naslov={d.seoNaslov} opis={d.seoOpis} slika={d.naslovnica} slikaAlt={d.naslovnicaAlt} tema="podrum" zaglavljePreko>
   <!-- HERO: Stara sala sa svodovima, tamno i toplo (ref. Lumier / Goma) -->
   <section class="relative isolate flex min-h-[92dvh] items-end overflow-hidden">
     <div class="absolute inset-0 -z-10" data-hero-slika>

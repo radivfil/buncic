@@ -18,7 +18,7 @@ const meni = (await getEntry('sekcije', 'catering-meni'))!.data;
 const [buffet, slastice, terasa] = d.galerija;
 ---
 
-<Osnovni naslov={d.seoNaslov} opis={d.seoOpis} slika={d.naslovnica} tema="podrum">
+<Osnovni naslov={d.seoNaslov} opis={d.seoOpis} slika={d.naslovnica} slikaAlt={d.naslovnicaAlt} tema="podrum">
   <!-- HERO: tamna podloga, krupna fotografija hrane (ref. Lumier / Goma) -->
   <section class="relative overflow-hidden">
     <div class="grid lg:min-h-[calc(100dvh-5rem)] lg:grid-cols-12">

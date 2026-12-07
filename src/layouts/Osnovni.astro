@@ -18,6 +18,8 @@ interface Props {
   naslov: string;
   opis: string;
   slika?: ImageMetadata;
+  /** Opis slike za dijeljenje (og:image:alt); uz slika */
+  slikaAlt?: string;
   /** Zaglavlje preko hero fotografije */
   zaglavljePreko?: boolean;
   /** "podrum" = tamna tema za gastro stranice (catering, restoran) */
@@ -30,6 +32,7 @@ const {
   naslov,
   opis,
   slika,
+  slikaAlt,
   zaglavljePreko = false,
   tema = 'svijetla',
   shema,
@@ -38,7 +41,9 @@ const {
 
 const kanonski = new URL(Astro.url.pathname, Astro.site);
 // Bez vlastite slike stranica dijeli zadanu (slike.json, id zadana-og)
-const ogSlika = await getImage({ src: slika ?? (await slikaMjesta('zadana-og')).slika, width: 1200, height: 630, fit: 'cover', format: 'jpg' });
+const zadana = await slikaMjesta('zadana-og');
+const ogSlika = await getImage({ src: slika ?? zadana.slika, width: 1200, height: 630, fit: 'cover', format: 'jpg' });
+const ogAlt = slika ? slikaAlt : zadana.alt;
 const ogUrl = new URL(ogSlika.src, Astro.site);
 // og:site_name = naziv iz postavke.json
 const nazivStranice = (await getEntry('postavke', 'opce'))!.data.naziv;
@@ -90,6 +95,7 @@ const nazivStranice = (await getEntry('postavke', 'opce'))!.data.naziv;
     <meta property="og:image" content={ogUrl} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
+    {ogAlt && <meta property="og:image:alt" content={ogAlt} />}
     <meta name="twitter:card" content="summary_large_image" />
 
     <Analitika />

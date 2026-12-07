@@ -27,7 +27,7 @@ const t = (await getEntry('stranicaVjencanja', 'vjencanja'))!.data;
 const brosure = await dokumentiStranice('vjencanja');
 ---
 
-<Osnovni naslov={d.seoNaslov} opis={d.seoOpis} slika={d.naslovnica} zaglavljePreko>
+<Osnovni naslov={d.seoNaslov} opis={d.seoOpis} slika={d.naslovnica} slikaAlt={d.naslovnicaAlt} zaglavljePreko>
   <!-- HERO: emotivna fotografija preko cijelog ekrana (ref. Sundance Estate) -->
   <section class="relative isolate flex min-h-[88dvh] items-end overflow-hidden bg-podrum text-krem">
     <div class="absolute inset-0 -z-10" data-hero-slika>

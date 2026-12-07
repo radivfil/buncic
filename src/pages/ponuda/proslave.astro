@@ -21,7 +21,7 @@ const dokumenti = await dokumentiStranice('proslave');
 const t = (await getEntry('stranicaProslave', 'proslave'))!.data;
 ---
 
-<Osnovni naslov={d.seoNaslov} opis={d.seoOpis} slika={d.naslovnica}>
+<Osnovni naslov={d.seoNaslov} opis={d.seoOpis} slika={d.naslovnica} slikaAlt={d.naslovnicaAlt}>
   <!-- UVOD: naslov iznad, široka fotografija ispod -->
   <section class="okvir pb-12 pt-16 lg:pt-24">
     <div data-hero>

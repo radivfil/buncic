@@ -10,7 +10,7 @@ const unos = (await getEntry('ponuda', 'izleti-u-prirodi'))!;
 const d = unos.data;
 ---
 
-<Osnovni naslov={d.seoNaslov} opis={d.seoOpis} slika={d.naslovnica}>
+<Osnovni naslov={d.seoNaslov} opis={d.seoOpis} slika={d.naslovnica} slikaAlt={d.naslovnicaAlt}>
   <!-- UVOD: naslov i tekst, po obrascu stranice Proslave -->
   <section class="okvir pb-12 pt-16 lg:pt-24">
     <div data-hero>

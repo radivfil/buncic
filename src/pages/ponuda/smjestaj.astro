@@ -24,7 +24,7 @@ const t = (await getEntry('stranicaSmjestaj', 'smjestaj'))!.data;
 
 ---
 
-<Osnovni naslov={d.seoNaslov} opis={d.seoOpis} slika={d.naslovnica} zaglavljePreko>
+<Osnovni naslov={d.seoNaslov} opis={d.seoOpis} slika={d.naslovnica} slikaAlt={d.naslovnicaAlt} zaglavljePreko>
   <!-- HERO: fotografija preko cijele širine s trakom za upit (ref. rustikalni boutique hotel) -->
   <section class="relative isolate overflow-hidden bg-podrum text-krem">
     <div class="absolute inset-0 -z-10" data-hero-slika>
