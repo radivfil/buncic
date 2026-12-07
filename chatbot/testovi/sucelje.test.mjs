@@ -1,0 +1,154 @@
+// Pokretanje: npm test  (klijent sučelja protiv prave logike Workera; bez vanjske mreže)
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { once } from 'node:events';
+import { izgradiZnanje } from '../znanje/izgradi-znanje.mjs';
+import { ucitajPredlozak } from '../prompt/sastavi-prompt.mjs';
+import { napraviAplikaciju, ZADANE_POSTAVKE } from '../worker/src/aplikacija.mjs';
+import { lazniModel, laznaEposta, lazniTurnstile, memorijskaPohrana } from '../worker/src/adapteri.mjs';
+import { napraviLokalniPosluzitelj, probniOdgovor } from '../worker/lokalno.mjs';
+import { MAX_ZNAKOVA, napraviRazgovor, posaljiUpit } from '../../src/lib/chatbot-klijent.mjs';
+
+const ZNANJE = izgradiZnanje({ danas: '2026-12-07' });
+const PREDLOZAK = await ucitajPredlozak();
+const TELEFON = '+385 1 2781-133';
+const IZVOR = 'http://localhost:4321';
+const URL_WORKERA = 'http://worker/';
+
+function okolina({ odgovor = probniOdgovor(ZNANJE), postavke } = {}) {
+  const model = lazniModel({ odgovor });
+  const eposta = laznaEposta();
+  const app = napraviAplikaciju({ znanje: ZNANJE, predlozak: PREDLOZAK, model, eposta, turnstile: lazniTurnstile(), pohrana: memorijskaPohrana(), solIp: 'testna-sol', postavke });
+  let poziva = 0;
+  const dohvati = (url, opcije) => (poziva++, app.fetch(new Request(url, { ...opcije, headers: { ...opcije.headers, origin: IZVOR } })));
+  return { model, eposta, dohvati, pozivi: () => poziva, razgovor: napraviRazgovor({ url: URL_WORKERA, telefon: TELEFON, dohvati }) };
+}
+
+const UPIT = { vrsta: 'proslava', ime: 'Ana Primjer', email: 'ana@primjer.hr', mobitel: '091 234 5678', datum: '', gosti: '30', lokacija: '', poruka: 'Krštenje' };
+
+test('razgovor: povijest raste i šalje se Workeru, odgovor javlja preostale poruke', async () => {
+  const { razgovor, model } = okolina();
+  const prvi = await razgovor.posalji('  Koja je adresa Kleti?  ');
+  assert.equal(prvi.vrsta, 'odgovor');
+  assert.match(prvi.tekst, /Šaškovečka ulica 182/);
+  assert.equal(prvi.preostalo, 14);
+  await razgovor.posalji('Kad radi Ribarska koliba?');
+  assert.equal(razgovor.povijest.length, 4);
+  assert.deepEqual(model.pozivi[1].poruke.map((p) => p.role), ['user', 'assistant', 'user']);
+});
+
+test('razgovor: bez potvrđenog znanja odbija i upućuje na telefon', async () => {
+  const { razgovor, model } = okolina();
+  for (const pitanje of ['Kolika je akontacija za vjenčanje?', 'Koliko imate soba?', 'Kad radi Konoba Barba?', 'Ima li popusta za djecu?']) {
+    const r = await razgovor.posalji(pitanje);
+    assert.match(r.tekst, /nemam potvrđen podatak/, pitanje);
+    assert.ok(r.tekst.includes(TELEFON));
+    assert.doesNotMatch(r.tekst, /1\.000|50 %|40 soba|23:00/);
+  }
+  assert.equal(ZNANJE.znanje.length, 0, 'nijedan zapis iz src/content/chatbot nije potvrđen');
+  assert.ok(!model.pozivi[0].sustav.includes('1.000 EUR'), 'nepotvrđeno znanje ne ide modelu');
+});
+
+test('razgovor: prazan odgovor modela postaje odbijanje i razgovor se može nastaviti', async () => {
+  const { razgovor } = okolina({ odgovor: () => '  ' });
+  assert.match((await razgovor.posalji('Pitanje')).tekst, /nemam potvrđen podatak/);
+  assert.equal((await razgovor.posalji('Drugo pitanje')).vrsta, 'odgovor');
+  const samoUpit = okolina({ odgovor: () => '<upit>{"vrsta":"opci","ime":"Ana"}</upit>' });
+  const r = await samoUpit.razgovor.posalji('Da');
+  assert.match(r.tekst, /Upit je spreman/);
+  assert.equal(r.prijedlogUpita.ime, 'Ana');
+});
+
+test('razgovor: nakon 15 poruka završava bez novih zahtjeva', async () => {
+  const { razgovor, pozivi } = okolina();
+  let r;
+  for (let i = 0; i < 15; i++) r = await razgovor.posalji(`Pitanje ${i}`);
+  assert.equal(r.preostalo, 0);
+  assert.equal(razgovor.zavrsen, true);
+  assert.equal(await razgovor.posalji('Šesnaesta'), null);
+  assert.equal(pozivi(), 15);
+});
+
+test('razgovor: dnevno ograničenje završava razgovor porukom s telefonom', async () => {
+  const { razgovor } = okolina({ postavke: { dnevnoPoIp: 1 } });
+  await razgovor.posalji('Prva');
+  const r = await razgovor.posalji('Druga');
+  assert.equal(r.vrsta, 'ograniceno');
+  assert.ok(r.tekst.includes(TELEFON));
+  assert.equal(razgovor.zavrsen, true);
+});
+
+test('razgovor: prazna i predugačka poruka te dvostruko slanje ne idu na mrežu', async () => {
+  const { razgovor, pozivi } = okolina();
+  assert.equal(MAX_ZNAKOVA, ZADANE_POSTAVKE.maxZnakovaPoruke);
+  assert.equal(await razgovor.posalji('   '), null);
+  assert.equal(await razgovor.posalji('x'.repeat(MAX_ZNAKOVA + 1)), null);
+  const [a, b] = await Promise.all([razgovor.posalji('Jedan'), razgovor.posalji('Dva')]);
+  assert.equal(a.vrsta, 'odgovor');
+  assert.equal(b, null);
+  assert.equal(pozivi(), 1);
+});
+
+test('razgovor: pad modela i mreže ne kvare povijest', async () => {
+  let pada = true;
+  const { razgovor } = okolina({ odgovor: () => { if (pada) throw new Error('pad'); return 'Evo odgovora.'; } });
+  const r = await razgovor.posalji('Pitanje');
+  assert.equal(r.vrsta, 'greska');
+  assert.ok(r.tekst.includes(TELEFON));
+  assert.equal(razgovor.povijest.length, 0);
+  pada = false;
+  assert.equal((await razgovor.posalji('Pitanje')).vrsta, 'odgovor');
+  const bezMreze = napraviRazgovor({ url: URL_WORKERA, telefon: TELEFON, dohvati: async () => { throw new TypeError('mreža'); } });
+  assert.equal((await bezMreze.posalji('Pitanje')).vrsta, 'greska');
+});
+
+test('upit iz chatbota: bez privole i bez Turnstilea ništa ne odlazi', async () => {
+  const { dohvati, pozivi, eposta } = okolina();
+  const osnova = { url: URL_WORKERA, telefon: TELEFON, podaci: UPIT, dohvati };
+  assert.ok((await posaljiUpit({ ...osnova, privola: false, token: 't' })).greske.privola);
+  assert.ok((await posaljiUpit({ ...osnova, privola: true, token: '' })).greska);
+  assert.equal(pozivi(), 0);
+  assert.match((await posaljiUpit({ ...osnova, privola: true, token: 'los-token' })).greska, /neželjenih poruka/);
+  assert.equal(eposta.poslano.length, 0);
+});
+
+test('upit iz chatbota: greške po poljima, zatim uspjeh s potvrdom gostu', async () => {
+  const { dohvati, eposta } = okolina();
+  const osnova = { url: URL_WORKERA, telefon: TELEFON, privola: true, token: 't', dohvati };
+  const r = await posaljiUpit({ ...osnova, podaci: { ...UPIT, ime: '', email: 'x' } });
+  assert.deepEqual(Object.keys(r.greske).sort(), ['email', 'ime']);
+  // Nepoznata vrsta iz modela ne smije zaustaviti gosta
+  assert.deepEqual(await posaljiUpit({ ...osnova, podaci: { ...UPIT, vrsta: 'izmišljeno' } }), { ok: true });
+  assert.deepEqual(eposta.poslano.map((e) => e.prima), ['info@buncic.hr', 'ana@primjer.hr']);
+  assert.match(eposta.poslano[0].predmet, /opci, chatbot/);
+});
+
+test('pravi model bez upisanih cijena ne može se pokrenuti (limit ne bi radio)', () => {
+  const pravi = { odgovori: async () => ({ tekst: 'x' }) };
+  const napravi = (postavke) => napraviAplikaciju({ znanje: ZNANJE, predlozak: PREDLOZAK, model: pravi, eposta: laznaEposta(), turnstile: lazniTurnstile(), pohrana: memorijskaPohrana(), solIp: 's', postavke });
+  assert.throws(() => napravi(), /cijene/);
+  assert.doesNotThrow(() => napravi({ cijene: { ulaz: 1, izlaz: 1 } }));
+});
+
+test('lokalni poslužitelj: razgovor preko HTTP-a, CORS i prevelik zahtjev', async (t) => {
+  const posluzitelj = await napraviLokalniPosluzitelj();
+  posluzitelj.listen(0, '127.0.0.1');
+  await once(posluzitelj, 'listening');
+  t.after(() => (posluzitelj.closeAllConnections(), posluzitelj.close()));
+  const adresa = `http://127.0.0.1:${posluzitelj.address().port}`;
+  const post = (body, origin = IZVOR) => fetch(`${adresa}/api/chat`, { method: 'POST', headers: { 'content-type': 'application/json', origin }, body });
+  const tijelo = JSON.stringify({ poruke: [{ uloga: 'posjetitelj', tekst: 'Radno vrijeme Kleti?' }] });
+  const r = await post(tijelo);
+  assert.equal(r.headers.get('access-control-allow-origin'), IZVOR);
+  assert.match((await r.json()).odgovor, /8-22h/);
+  assert.equal((await post(tijelo, 'https://zlonamjerno.example')).status, 403);
+  assert.equal((await post('x'.repeat(200_001))).status, 413);
+});
+
+test('komponenta: jedina vanjska adresa je Turnstile, odgovori se ne umeću kao HTML', () => {
+  const izvor = readFileSync(new URL('../../src/components/Chatbot.astro', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  const vanjske = [...izvor.matchAll(/https?:\/\/([^/'"`\s]+)/g)].map((m) => m[1]);
+  assert.deepEqual([...new Set(vanjske)], ['challenges.cloudflare.com']);
+  assert.doesNotMatch(izvor, /innerHTML|insertAdjacentHTML|set:html/);
+});

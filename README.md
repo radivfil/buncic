@@ -16,7 +16,7 @@ npm run preview   # pregled builda
 
 - Build naredba: `npm run build`
 - Izlazna mapa: `dist`
-- Varijable okruženja (vidi `.env.example`): `PUBLIC_GA_ID`, `PUBLIC_GSC_VERIFIKACIJA`, `PUBLIC_DEMO_OZNAKE`
+- Varijable okruženja (vidi `.env.example`): `PUBLIC_GA_ID`, `PUBLIC_GSC_VERIFIKACIJA`, `PUBLIC_DEMO_OZNAKE`, `PUBLIC_CHATBOT_URL`, `PUBLIC_TURNSTILE_KLJUC`
 
 ## Sadržaj (spremno za Decap / Keystatic)
 
@@ -38,7 +38,7 @@ Sheme su u `src/content.config.ts`.
 ## Placeholderi za produkciju
 
 - Obrasci (`src/components/Obrazac.astro`): slanje je simulirano, spojiti na Cloudflare Pages Function ili Formspree.
-- Chatbot (`src/components/Chatbot.astro`): sučelje gotovo, funkcija `posaljiPoruku()` čeka backend.
+- Chatbot (`src/components/Chatbot.astro`): bez `PUBLIC_CHATBOT_URL` prikazuje "U pripremi". Lokalna proba s lažnim modelom: `npm run chatbot`, `PUBLIC_CHATBOT_URL=http://localhost:8787` u `.env`, `npm run dev` (port 4321 ili 4323). Testovi: `npm test`.
 - Analitika (`src/components/Analitika.astro`): GA4 s Consent Mode v2, učitava se tek nakon privole.
 
 ## Lighthouse

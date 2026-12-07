@@ -1,19 +1,42 @@
 ---
 /*
-  Vizualni placeholder za AI chatbot. Sučelje je gotovo; za spajanje na backend
-  zamijeni funkciju posaljiPoruku() u skripti ispod (npr. fetch na /api/chat).
+  Sučelje AI asistenta. Razgovara s Workerom (chatbot/worker) preko src/lib/chatbot-klijent.mjs.
+  - PUBLIC_CHATBOT_URL prazan (zadano, i preview): asistent je "u pripremi", nema zahtjeva ni Turnstilea.
+  - PUBLIC_CHATBOT_URL zadan: pravi razgovor i upit s privolom. Lokalno: npm run chatbot, zatim
+    PUBLIC_CHATBOT_URL=http://localhost:8787 u .env i npm run dev (lažni model, ništa se ne šalje).
+  Jedina vanjska skripta je Turnstile (zaštita od neželjenih poruka), a učitava se tek kad gost otvori upit.
 */
 import { getEntry } from 'astro:content';
 import Ikona from './Ikona.astro';
-import { formatTelefona } from '../lib/kontakt';
+import { formatTelefona, telHref } from '../lib/kontakt';
+import { MAX_ZNAKOVA } from '../lib/chatbot-klijent.mjs';
+import { preview } from '../siteMode.mjs';
 
-// Broj u poruci asistenta: glavni broj Kleti iz postavke.json, u jedinstvenom obliku
-const telefon = formatTelefona((await getEntry('postavke', 'opce'))!.data.lokacije[0].telefoni[0]);
+// Glavni broj Kleti iz postavke.json, u jedinstvenom obliku
+const broj = (await getEntry('postavke', 'opce'))!.data.lokacije[0].telefoni[0];
+const telefon = formatTelefona(broj);
 
-const brzaPitanja = ['Imate li slobodan termin za vjenčanje?', 'Kolika je cijena noćenja?', 'Radno vrijeme restorana'];
+const url = import.meta.env.PUBLIC_CHATBOT_URL || undefined;
+// Cloudflareov javni TESTNI ključ (uvijek prolazi); za produkciju je obavezan pravi
+const TESTNI_KLJUC = '1x00000000000000000000AA';
+const turnstile = import.meta.env.PUBLIC_TURNSTILE_KLJUC || TESTNI_KLJUC;
+if (url && !preview && turnstile === TESTNI_KLJUC) throw new Error('Chatbot u produkciji traži pravi PUBLIC_TURNSTILE_KLJUC.');
+
+const brzaPitanja = url
+  ? ['Radno vrijeme restorana', 'Kakve dvorane imate za vjenčanje?', 'Želim poslati upit']
+  : ['Imate li slobodan termin za vjenčanje?', 'Kolika je cijena noćenja?', 'Radno vrijeme restorana'];
+
+const polja = [
+  { ime: 'ime', naziv: 'Ime i prezime', tip: 'text', autocomplete: 'name', obavezno: true },
+  { ime: 'email', naziv: 'E-mail', tip: 'email', autocomplete: 'email', obavezno: true },
+  { ime: 'mobitel', naziv: 'Broj mobitela', tip: 'tel', autocomplete: 'tel', obavezno: true },
+  { ime: 'datum', naziv: 'Željeni datum', tip: 'text', autocomplete: 'off', obavezno: false },
+  { ime: 'gosti', naziv: 'Broj gostiju', tip: 'text', autocomplete: 'off', obavezno: false },
+  { ime: 'lokacija', naziv: 'Lokacija', tip: 'text', autocomplete: 'off', obavezno: false },
+] as const;
 ---
 
-<div id="chatbot" class="chatbot fixed bottom-4 right-4 z-[44] sm:bottom-6 sm:right-6" data-telefon={telefon}>
+<div id="chatbot" class="chatbot fixed bottom-4 right-4 z-[44] sm:bottom-6 sm:right-6" data-telefon={telefon} data-url={url} data-turnstile={url && turnstile}>
   <div
     id="chat-prozor"
     class="absolute bottom-[4.5rem] right-0 flex h-[min(560px,calc(100dvh-7rem))] w-[min(380px,calc(100vw-2rem))] origin-bottom-right flex-col border border-rub/15 bg-pozadina text-tekst shadow-[0_30px_80px_-24px_rgba(61,28,18,0.5)]"
@@ -21,47 +44,114 @@ const brzaPitanja = ['Imate li slobodan termin za vjenčanje?', 'Kolika je cijen
     aria-label="Razgovor s asistentom"
     hidden
   >
-    <div class="flex items-center gap-3 bg-bordo-900 px-4 py-3 text-krem">
+    <div class="na-tamnom flex items-center gap-3 bg-bordo-900 px-4 py-3 text-krem">
       <img src="/logo.svg" alt="" width="28" height="32" class="h-8 w-auto" />
       <div class="min-w-0 flex-1">
         <p class="font-display text-base leading-tight">Asistent imanja Bunčić</p>
-        <p class="text-xs text-krem/75">Odgovara odmah, 0-24</p>
+        <p class="text-xs text-krem/75">{url ? 'AI asistent, može pogriješiti' : 'U pripremi'}</p>
       </div>
       <button type="button" class="inline-flex h-11 w-11 items-center justify-center" aria-label="Zatvori razgovor" data-chat-zatvori>
         <Ikona ime="x" velicina={22} />
       </button>
     </div>
 
-    <div class="flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-5" id="chat-poruke" aria-live="polite">
-      <div class="max-w-[85%] bg-pozadina-2 px-4 py-3 text-[0.9375rem] leading-relaxed">
-        Dobar dan! Mogu vam pomoći oko termina za vjenčanje, smještaja, jelovnika ili radnog vremena. Što vas zanima?
+    <div class="flex min-h-0 flex-1 flex-col" data-chat-razgovor>
+      <div class="flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-5" id="chat-poruke" role="log" aria-label="Poruke" tabindex="0">
+        <div class="max-w-[85%] bg-pozadina-2 px-4 py-3 text-[0.9375rem] leading-relaxed">
+          {
+            url
+              ? 'Dobar dan! Ja sam AI asistent, ne osoba. Mogu odgovoriti na pitanja o ponudi i pripremiti upit. Termine i rezervacije potvrđuje osoblje.'
+              : 'Dobar dan! Mogu vam pomoći oko termina za vjenčanje, smještaja, jelovnika ili radnog vremena. Što vas zanima?'
+          }
+        </div>
+        {
+          url && (
+            <p class="text-sm leading-relaxed text-tekst-meki">
+              Poruke obrađuje AI usluga, a razgovor ne spremamo. Ne upisujte osjetljive podatke.{' '}
+              <a href="/pravila-privatnosti" class="underline underline-offset-4">Pravila privatnosti</a>
+            </p>
+          )
+        }
       </div>
-    </div>
 
-    <div class="flex gap-2 overflow-x-auto px-4 pb-3" data-chat-brza>
+      <p class="px-4 pb-2 text-sm text-tekst-meki empty:hidden" role="status" data-chat-status></p>
+
+      <div class="flex shrink-0 gap-2 overflow-x-auto px-4 pb-3 pt-1" data-chat-brza>
+        {
+          brzaPitanja.map((p) => (
+            <button type="button" class="min-h-11 shrink-0 border border-naglasak/40 px-3 py-2 text-left text-sm text-naglasak transition-colors hover:bg-bordo hover:text-krem">
+              {p}
+            </button>
+          ))
+        }
+      </div>
+
       {
-        brzaPitanja.map((p) => (
-          <button type="button" class="shrink-0 border border-naglasak/40 px-3 py-2 text-left text-sm text-naglasak transition-colors hover:bg-bordo hover:text-krem">
-            {p}
-          </button>
-        ))
+        url && (
+          <div class="flex shrink-0 flex-wrap gap-x-5 border-t border-rub/10 px-4 text-sm text-naglasak">
+            <button type="button" class="poveznica min-h-11" data-chat-otvori-upit>Pošaljite upit</button>
+            <a href={telHref(broj)} class="poveznica min-h-11"><Ikona ime="phone" velicina={16} /> {telefon}</a>
+          </div>
+        )
       }
+
+      <form class="flex shrink-0 items-center gap-2 border-t border-rub/10 p-3" data-chat-forma>
+        <label for="chat-unos" class="sr-only">Vaša poruka</label>
+        <input
+          id="chat-unos"
+          name="poruka"
+          type="text"
+          autocomplete="off"
+          maxlength={MAX_ZNAKOVA}
+          placeholder="Npr. slobodan termin u lipnju…"
+          class="min-h-11 min-w-0 flex-1 border border-rub/25 bg-povrsina px-3 text-base placeholder:text-tekst-meki/80 focus:border-naglasak disabled:opacity-60"
+        />
+        <button type="submit" class="inline-flex h-11 w-11 shrink-0 items-center justify-center bg-bordo text-krem hover:bg-bordo-700 disabled:opacity-60 aria-disabled:opacity-60" aria-label="Pošalji poruku">
+          <Ikona ime="paper-plane-right" velicina={20} />
+        </button>
+      </form>
     </div>
 
-    <form class="flex items-center gap-2 border-t border-rub/10 p-3" data-chat-forma>
-      <label for="chat-unos" class="sr-only">Vaša poruka</label>
-      <input
-        id="chat-unos"
-        name="poruka"
-        type="text"
-        autocomplete="off"
-        placeholder="Npr. slobodan termin u lipnju…"
-        class="min-h-11 flex-1 border border-rub/25 bg-povrsina px-3 text-[0.9375rem] placeholder:text-tekst-meki/80 focus:border-naglasak"
-      />
-      <button type="submit" class="inline-flex h-11 w-11 shrink-0 items-center justify-center bg-bordo text-krem hover:bg-bordo-700" aria-label="Pošalji poruku">
-        <Ikona ime="paper-plane-right" velicina={20} />
-      </button>
-    </form>
+    {
+      url && (
+        <form class="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain px-4 py-5" aria-labelledby="chat-upit-naslov" novalidate hidden data-chat-upit>
+          <button type="button" class="poveznica min-h-11 text-sm text-naglasak" data-chat-natrag>
+            <Ikona ime="arrow-left" velicina={16} /> Natrag na razgovor
+          </button>
+          <div>
+            <h2 id="chat-upit-naslov" class="font-display text-2xl" tabindex="-1">Pošaljite upit</h2>
+            <p class="mt-1 text-sm text-tekst-meki">Upit nije rezervacija; termin potvrđuje osoblje.</p>
+          </div>
+          <input type="hidden" name="vrsta" value="opci" />
+          {
+            polja.map((p) => (
+              <div class="polje">
+                <label for={`chat-${p.ime}`}>
+                  {p.naziv} {!p.obavezno && <span class="font-normal text-tekst-meki">(neobavezno)</span>}
+                </label>
+                <input id={`chat-${p.ime}`} name={p.ime} type={p.tip} autocomplete={p.autocomplete} maxlength="200" required={p.obavezno} aria-describedby={`chat-${p.ime}-greska`} />
+                <p class="greska" id={`chat-${p.ime}-greska`} />
+              </div>
+            ))
+          }
+          <div class="polje">
+            <label for="chat-poruka">Poruka <span class="font-normal text-tekst-meki">(neobavezno)</span></label>
+            <textarea id="chat-poruka" name="poruka" rows="3" maxlength="2000" aria-describedby="chat-poruka-greska"></textarea>
+            <p class="greska" id="chat-poruka-greska"></p>
+          </div>
+          <div class="polje">
+            <label class="flex items-start gap-3 font-normal">
+              <input type="checkbox" name="privola" required class="mt-0.5 h-6 min-h-0 w-6 shrink-0 accent-naglasak" aria-describedby="chat-privola-greska" />
+              <span class="text-sm">Pristajem da se moji podaci koriste isključivo za odgovor na ovaj upit. <a href="/pravila-privatnosti" class="underline underline-offset-4">Pravila privatnosti</a></span>
+            </label>
+            <p class="greska" id="chat-privola-greska"></p>
+          </div>
+          <div data-chat-turnstile></div>
+          <p class="text-sm font-medium text-greska empty:hidden" role="alert" data-chat-upit-greska></p>
+          <button type="submit" class="gumb-primarni w-full aria-disabled:opacity-60">Pošaljite upit</button>
+        </form>
+      )
+    }
   </div>
 
   <button
@@ -94,30 +184,41 @@ const brzaPitanja = ['Imate li slobodan termin za vjenčanje?', 'Kolika je cijen
 
 <script>
   import { animate } from 'motion';
+  import { napraviRazgovor, posaljiUpit } from '../lib/chatbot-klijent.mjs';
 
   const smanjeno = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const gumb = document.querySelector<HTMLButtonElement>('[data-chat-gumb]')!;
+  const korijen = document.getElementById('chatbot')!;
+  const telefon = korijen.dataset.telefon!;
+  const url = korijen.dataset.url;
+  const gumb = korijen.querySelector<HTMLButtonElement>('[data-chat-gumb]')!;
   const prozor = document.getElementById('chat-prozor')!;
   const poruke = document.getElementById('chat-poruke')!;
-  const forma = document.querySelector<HTMLFormElement>('[data-chat-forma]')!;
+  const status = korijen.querySelector<HTMLElement>('[data-chat-status]')!;
+  const brza = korijen.querySelector<HTMLElement>('[data-chat-brza]')!;
+  const forma = korijen.querySelector<HTMLFormElement>('[data-chat-forma]')!;
+  const posaljiGumb = forma.querySelector<HTMLButtonElement>('button')!;
   const unos = document.getElementById('chat-unos') as HTMLInputElement;
+  const upit = korijen.querySelector<HTMLFormElement>('[data-chat-upit]');
+  const otvoriUpitGumb = korijen.querySelector<HTMLButtonElement>('[data-chat-otvori-upit]');
 
   const otvori = () => {
     prozor.hidden = false;
     gumb.setAttribute('aria-expanded', 'true');
     gumb.setAttribute('aria-label', 'Zatvori razgovor s asistentom');
     if (!smanjeno) animate(prozor, { opacity: [0, 1], scale: [0.94, 1], y: [12, 0] }, { type: 'spring', stiffness: 260, damping: 26 });
-    unos.focus();
+    if (upit && !upit.hidden) document.getElementById('chat-upit-naslov')!.focus();
+    else (unos.disabled ? poruke : unos).focus();
   };
   const zatvori = async () => {
     gumb.setAttribute('aria-expanded', 'false');
     gumb.setAttribute('aria-label', 'Otvori razgovor s asistentom');
     if (!smanjeno) await animate(prozor, { opacity: 0, scale: 0.96, y: 8 }, { duration: 0.18 });
-    prozor.hidden = true;
+    // Ako je gost u međuvremenu ponovno otvorio prozor, ostaje otvoren
+    if (gumb.getAttribute('aria-expanded') === 'false') prozor.hidden = true;
   };
 
-  gumb.addEventListener('click', () => (prozor.hidden ? otvori() : zatvori()));
-  document.querySelector('[data-chat-zatvori]')!.addEventListener('click', () => {
+  gumb.addEventListener('click', () => (gumb.getAttribute('aria-expanded') === 'true' ? zatvori() : otvori()));
+  korijen.querySelector('[data-chat-zatvori]')!.addEventListener('click', () => {
     zatvori();
     gumb.focus();
   });
@@ -132,32 +233,180 @@ const brzaPitanja = ['Imate li slobodan termin za vjenčanje?', 'Kolika je cijen
     const el = document.createElement('div');
     el.className =
       od === 'gost'
-        ? 'ml-auto max-w-[85%] bg-bordo px-4 py-3 text-[0.9375rem] leading-relaxed text-krem'
-        : 'max-w-[85%] bg-pozadina-2 px-4 py-3 text-[0.9375rem] leading-relaxed';
-    el.textContent = tekst;
+        ? 'ml-auto max-w-[85%] whitespace-pre-line break-words bg-bordo px-4 py-3 text-[0.9375rem] leading-relaxed text-krem'
+        : 'max-w-[85%] whitespace-pre-line break-words bg-pozadina-2 px-4 py-3 text-[0.9375rem] leading-relaxed';
+    const tko = document.createElement('span');
+    tko.className = 'sr-only';
+    tko.textContent = od === 'gost' ? 'Vi: ' : 'Asistent: ';
+    // Samo tekst: odgovor modela nikad se ne tumači kao HTML
+    el.append(tko, tekst);
     poruke.appendChild(el);
     if (!smanjeno) animate(el, { opacity: [0, 1], y: [8, 0] }, { duration: 0.3 });
     poruke.scrollTop = poruke.scrollHeight;
   };
 
-  // PLACEHOLDER: ovdje se spaja pravi AI backend
+  const razgovor = url ? napraviRazgovor({ url, telefon }) : null;
+  let prijedlog: Record<string, string> | undefined;
+  let ceka = false;
+
+  const zavrsi = () => {
+    const imaFokus = prozor.contains(document.activeElement) && !upit?.contains(document.activeElement);
+    unos.disabled = posaljiGumb.disabled = true;
+    unos.placeholder = 'Razgovor je završen';
+    brza.hidden = true;
+    status.textContent = 'Razgovor je završen. Pošaljite upit ili nas nazovite.';
+    // Fokus ne smije ostati na isključenom polju
+    if (imaFokus) otvoriUpitGumb?.focus();
+  };
+
   const posaljiPoruku = async (tekst: string) => {
+    if (ceka || razgovor?.zavrsen) return;
+    ceka = true;
+    // aria-disabled umjesto disabled: fokus ostaje na mjestu dok se čeka odgovor
+    posaljiGumb.setAttribute('aria-disabled', 'true');
+    unos.value = '';
     dodaj(tekst, 'gost');
-    await new Promise((r) => setTimeout(r, 700));
-    dodaj(
-      `Asistent je trenutno u pripremi. Za brzi odgovor nazovite nas na ${document.getElementById('chatbot')!.dataset.telefon} ili pošaljite upit preko stranice Kontakt.`,
-      'bot',
-    );
+    if (!razgovor) {
+      await new Promise((r) => setTimeout(r, 700));
+      dodaj(`Asistent je trenutno u pripremi. Za brzi odgovor nazovite nas na ${telefon} ili pošaljite upit preko stranice Kontakt.`, 'bot');
+    } else {
+      status.textContent = 'Asistent piše…';
+      const ishod = await razgovor.posalji(tekst);
+      status.textContent = '';
+      if (ishod) {
+        dodaj(ishod.tekst, 'bot');
+        // Neuspjela poruka vraća se u polje, da je gost ne mora ponovno pisati
+        if (ishod.vrsta === 'greska' && !unos.value) unos.value = tekst;
+        if (ishod.prijedlogUpita) {
+          prijedlog = ishod.prijedlogUpita;
+          otvoriUpitGumb!.textContent = 'Pregledajte i pošaljite upit';
+        }
+        const n = ishod.preostalo;
+        if (n !== undefined && n > 0 && n <= 3) status.textContent = `Preostalo poruka u ovom razgovoru: ${n}.`;
+      }
+      if (razgovor.zavrsen) zavrsi();
+    }
+    posaljiGumb.removeAttribute('aria-disabled');
+    ceka = false;
   };
 
   forma.addEventListener('submit', (e) => {
     e.preventDefault();
     const tekst = unos.value.trim();
-    if (!tekst) return;
-    unos.value = '';
-    posaljiPoruku(tekst);
+    if (tekst) posaljiPoruku(tekst);
   });
-  document.querySelectorAll<HTMLButtonElement>('[data-chat-brza] button').forEach((b) =>
-    b.addEventListener('click', () => posaljiPoruku(b.textContent!.trim())),
-  );
+  brza.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => posaljiPoruku(b.textContent!.trim())));
+
+  if (url && upit) {
+    type Turnstile = { render: (el: HTMLElement, o: Record<string, unknown>) => string; reset: (id: string) => void };
+    const naslov = document.getElementById('chat-upit-naslov')!;
+    const pogled = korijen.querySelector<HTMLElement>('[data-chat-razgovor]')!;
+    const greska = upit.querySelector<HTMLElement>('[data-chat-upit-greska]')!;
+    const slanje = upit.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+    const polje = (ime: string) => upit.elements.namedItem(ime) as HTMLInputElement | HTMLTextAreaElement | null;
+    let token = '';
+    let widget: string | undefined;
+    let ucitava = false;
+    let salje = false;
+
+    const ucitajTurnstile = () => {
+      if (widget || ucitava) return;
+      ucitava = true;
+      const neuspjeh = () => {
+        token = '';
+        greska.textContent = `Provjera protiv neželjenih poruka nije se učitala. Pokušajte ponovno ili nas nazovite na ${telefon}.`;
+      };
+      const s = document.createElement('script');
+      s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+      s.onload = () => {
+        ucitava = false;
+        const t = (window as unknown as { turnstile: Turnstile }).turnstile;
+        widget = t.render(upit.querySelector<HTMLElement>('[data-chat-turnstile]')!, {
+          sitekey: korijen.dataset.turnstile,
+          language: 'hr',
+          size: 'flexible',
+          theme: document.documentElement.dataset.tema === 'tamna' ? 'dark' : 'light',
+          callback: (v: string) => {
+            token = v;
+            greska.textContent = '';
+          },
+          'expired-callback': () => (token = ''),
+          'error-callback': neuspjeh,
+        });
+      };
+      s.onerror = () => {
+        ucitava = false;
+        s.remove();
+        neuspjeh();
+      };
+      document.head.appendChild(s);
+    };
+    const novaProvjera = () => {
+      token = '';
+      if (widget) (window as unknown as { turnstile: Turnstile }).turnstile.reset(widget);
+    };
+
+    const pokaziGreske = (greske: Record<string, string>) => {
+      let prvo: HTMLElement | null = null;
+      upit.querySelectorAll<HTMLInputElement>('.polje input, .polje textarea').forEach((p) => {
+        const poruka = greske[p.name];
+        p.closest('.polje')!.toggleAttribute('data-neispravno', !!poruka);
+        p.setAttribute('aria-invalid', String(!!poruka));
+        document.getElementById(`chat-${p.name}-greska`)!.textContent = poruka ?? '';
+        if (poruka) prvo ??= p;
+      });
+      (prvo as HTMLElement | null)?.focus();
+    };
+
+    otvoriUpitGumb!.addEventListener('click', () => {
+      for (const [ime, v] of Object.entries(prijedlog ?? {})) {
+        const p = polje(ime);
+        if (p && v) p.value = v;
+      }
+      prijedlog = undefined;
+      pogled.hidden = true;
+      upit.hidden = false;
+      upit.scrollTop = 0;
+      naslov.focus();
+      ucitajTurnstile();
+    });
+    const natrag = () => {
+      upit.hidden = true;
+      pogled.hidden = false;
+      otvoriUpitGumb!.focus();
+    };
+    upit.querySelector('[data-chat-natrag]')!.addEventListener('click', natrag);
+
+    upit.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (salje) return;
+      greska.textContent = '';
+      // Provjera se nije učitala: novi pokušaj slanja pokušava je učitati ponovno
+      ucitajTurnstile();
+      salje = true;
+      slanje.setAttribute('aria-disabled', 'true');
+      slanje.textContent = 'Šaljem…';
+      const f = new FormData(upit);
+      const podaci = Object.fromEntries([...f].map(([k, v]) => [k, String(v)]));
+      const ishod = await posaljiUpit({ url, telefon, podaci, privola: f.has('privola'), token });
+      salje = false;
+      slanje.removeAttribute('aria-disabled');
+      slanje.textContent = 'Pošaljite upit';
+      pokaziGreske(ishod.greske ?? {});
+      if (ishod.ok) {
+        upit.reset();
+        // reset() ne vraća skrivena polja
+        polje('vrsta')!.value = 'opci';
+        novaProvjera();
+        otvoriUpitGumb!.textContent = 'Pošaljite upit';
+        const jeOtvoren = !upit.hidden;
+        if (jeOtvoren) natrag();
+        dodaj('Hvala, primili smo vaš upit. Upit nije rezervacija; javit ćemo vam se.', 'bot');
+      } else if (ishod.greska) {
+        greska.textContent = ishod.greska;
+        // Token vrijedi samo jednom
+        if (token) novaProvjera();
+      }
+    });
+  }
 </script>
