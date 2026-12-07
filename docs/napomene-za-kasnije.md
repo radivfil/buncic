@@ -20,7 +20,7 @@ Sve što se mora riješiti prije merge-a u main, pusha na GitHub, deploya ili pu
 - [x] (7. 12. 2026., grana `faza-1-panel`: polje nije u konfiguraciji panela; sam tekst o garaži i dalje čeka vlasnika) **PRIJE OBJAVE: karta.upute (garaža) sakriti u CMS panelu dok vlasnik ne potvrdi tekst.** `stranice/kontakt.json`, polje `karta.upute` (druga rečenica spominje podzemnu garažu; vidi "Garaža").
 - [ ] **PRIJE OBJAVE: broj 40 u obrascu.** `Obrazac.astro`: poruka "Upišite broj soba (1 do 40)." i `max="40"` na polju broja soba. Uskladiti s brojem soba (vidi "Brojke na naslovnici").
 - [ ] **PRIJE OBJAVE: marketinški kolačići bez stvarnog mjerenja.** Traka kolačića (`Kolacici.astro`) i Pravila privatnosti nude marketinške kolačiće ("Mjerenje oglasa na društvenim mrežama"), a na stranici nema nikakvog marketinškog mjerenja. Ukloniti opciju ili uvesti mjerenje.
-- [ ] **PRIJE OBJAVE: chatbot "Odgovara odmah, 0-24" dok je maketa.** `Chatbot.astro` obećava trenutne odgovore, a odgovara "Asistent je trenutno u pripremi". Sakriti ili dovršiti prije objave.
+- [ ] **PRIJE OBJAVE: chatbot sakriti ili uključiti.** Natpis "Odgovara odmah, 0-24" zamijenjen je 7. 12. 2026. s "U pripremi" (grana `faza-3-chatbot`). Bez `PUBLIC_CHATBOT_URL` asistent i dalje samo upućuje na telefon i Kontakt. Prije objave odlučiti: uključiti ga (uvjeti u "Chatbot, faza 3") ili sakriti.
 - [ ] **PRIJE OBJAVE: obećanje "unutar jednog radnog dana".** `Obrazac.astro` ("Javit ćemo se unutar jednog radnog dana.") i `stranice/kontakt.json` (`heroPodnaslov`): vlasnik treba potvrditi.
 - [ ] **PRIJE OBJAVE: pravni pregled Pravila privatnosti.** U `pravila-privatnosti.astro` stoji DEMO napomena: tekst je predložak i prije objave ga treba pregledati pravni savjetnik klijenta.
 - [ ] **PRIJE OBJAVE: CMS panel u buildu.** `/admin/` (`public/admin/`) ulazi u build i objavio bi se uz stranicu. Prije objave riješiti prijavu (Sveltia CMS Additions na Cloudflare Workeru, vidi `docs/struktura-sadrzaja.md`, "CMS panel: prijava za vlasnika") ili panel isključiti iz builda; zasad radi samo u lokalnom načinu. Sveltia je zaključana na 0.266.0; kad se panel proširi, a prije puštanja, provjeriti verziju 5.x na kopiji (vidi `docs/struktura-sadrzaja.md`, "CMS panel: prototip").
@@ -154,6 +154,25 @@ U panelu su: novosti i događanja (ista kolekcija), tekstovi stranica (`stranice
 5. Što se događa pri učitavanju PDF-a istog naziva. Uputa zasad traži novi naziv.
 6. Poruke o pogrešnom unosu i nazivi gumba odgovaraju onima u `docs/uputa-cms.md`.
 
+## Chatbot, faza 3 (7. 12. 2026., grana `faza-3-chatbot`)
+
+Sučelje (`Chatbot.astro`, logika u `src/lib/chatbot-klijent.mjs`) razgovara s Workerom. Worker radi lokalno s lažnim modelom, e-poštom i Turnstileom (`npm run chatbot`). Testovi: `npm test`. Uputa za vlasnika: `docs/chatbot-uputa-vlasniku.md`.
+
+- Chatbot je u zajedničkom predlošku, dakle na svih 18 stranica. Bez `PUBLIC_CHATBOT_URL` (zadano, i preview) nema mrežnih zahtjeva ni Turnstilea.
+- Razgovor živi samo u memoriji stranice i nestaje pri prelasku na drugu stranicu.
+- Turnstile se učitava tek kad gost otvori upit. U produkciji build pada ako je chatbot uključen s testnim ključem.
+- Obrazac na stranicama (`Obrazac.astro`) nije diran; slanje je i dalje simulacija.
+- Zapisi u `src/content/chatbot/` ostaju `potvrdeno: false`.
+
+**Provjeriti u pregledniku** (u ovoj fazi preglednik nije bio dostupan; logika je pokrivena testovima, a prikaz nije):
+
+1. Tipkovnica: otvaranje, Esc, povratak fokusa, fokus nakon završetka razgovora i pri prelasku na upit i natrag.
+2. Čitač ekrana: čitaju li se nove poruke, "Asistent piše…" i greške u upitu.
+3. Mobitel od 320 px: prozor uz otvorenu tipkovnicu, pomicanje poruka i upita, obje teme.
+4. Turnstile s testnim ključem: prikaz i uspješno slanje upita.
+
+**Uvjeti za uključivanje:** potvrde vlasnika, odabran model s upisanim cijenama i test na scenarijima, servis za e-poštu, dopunjena Pravila privatnosti, pravi Turnstile ključevi, trajna pohrana brojača i limit potrošnje kod pružatelja.
+
 ## Pitanja za Filipa
 
 | # | Pitanje | Stanje i preporuka |
@@ -169,6 +188,12 @@ U panelu su: novosti i događanja (ista kolekcija), tekstovi stranica (`stranice
 | 9 | Treba li internim linkovima dodati završnu kosu crtu (`/kontakt/` umjesto `/kontakt`)? | Linkovi rade, ali statički hosting obično dodaje jedno preusmjeravanje. Preporuka: uskladiti kad se potvrdi hosting. |
 | 10 | Treba li na `/novosti/` ispraviti preskočenu razinu naslova (iza H1 slijedi H3 istaknute objave)? | Sitnica za pristupačnost. Preporuka: u fazi testiranja. |
 | 11 | Je li konačna adresa `buncic.hr` ili `www.buncic.hr`? | Canonical, sitemap i schema.org koriste `https://buncic.hr`. Ovisi o odluci u "DNS i domena". |
+| 12 | Chatbot: je li 60 poruka dnevno po IP adresi dobra granica? | Ostaje 60 (`dnevnoPoIp`). Meka zaštita: gosti na istoj mreži, npr. hotelski Wi-Fi, dijele granicu. Preporuka: zadržati i provjeriti nakon prvog mjeseca. |
+| 13 | Chatbot: koji tečaj koristiti za limit od 20 EUR? | Ostaje 1 USD = 1 EUR (`usdZaEur: 1`). Oprezno je dok EUR vrijedi više od USD, jer se bot tada gasi prije 20 EUR. Preporuka: zadržati i provjeriti tečaj pri aktivaciji. |
+| 14 | Chatbot: koje su cijene modela? | Ostaju 0 jer model nije odabran. Uz cijenu 0 limit ne bi radio, pa se Worker s pravim modelom ne pokreće dok cijene ulaza i izlaza nisu upisane. Cijene provjeriti na službenoj stranici pri odabiru, uključujući cache ako se koristi. |
+| 15 | Chatbot: treba li Turnstile i na `/api/chat`? | Sada štiti samo slanje upita. Razgovor štite limit poruka, dnevna granica po IP-u i mjesečni limit, ali skripta bi mogla potrošiti mjesečni limit. Preporuka: uključiti prije javnog puštanja; tada se Turnstile učitava već pri prvoj poruci. |
+| 16 | Chatbot: smiju li akontacija (1.000 EUR) i popusti za djecu dobiti `potvrdeno: true`? | Ostaje `false`, pa ih bot ne zna. Odluka 3 iz "AI chatbot i obrazac za upit" dopušta te podatke, ali nema zapisane pisane potvrde točnog teksta. Preporuka: poslati vlasniku tekstove iz `docs/chatbot-uputa-vlasniku.md`. |
+| 17 | Chatbot: kako odrediti jezik poruka o ograničenjima i potvrde gostu? | Worker ih ima na HR, EN i DE, ali sučelje jezik ne šalje, pa su na hrvatskom. Jezik preglednika nije pouzdan jer ga mnogi gosti iz Hrvatske imaju na engleskom. Preporuka: odlučiti pri testu pravog modela. |
 
 ## DNS i domena (Kuhada)
 
