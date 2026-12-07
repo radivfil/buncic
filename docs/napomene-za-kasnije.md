@@ -149,7 +149,7 @@ U panelu su: novosti i događanja (ista kolekcija), tekstovi stranica (`stranice
 | 4 | Treba li vlasnik sam mijenjati kapacitet dvorane? | Skriven prema odluci od 30. 11. 2026. (određuje klizač gostiju). Ugovor navodi "podatke o dvoranama", pa odluku treba potvrditi. |
 | 5 | Treba li vlasnik moći dodavati i brisati dokumente te stavke u "Klet kroz godinu"? | Zasad samo izmjena postojećih, prema odluci od 30. 11. 2026. |
 | 6 | Treba li panel sam smanjivati velike fotografije? | Nije uključeno jer podrška u 0.266.0 nije provjerena. Ograničenje je 10 MB za sve datoteke; 5 MB za fotografije je samo preporuka u hintu. |
-| 7 | Treba li `docs/uputa-cms.md` dodati u git? | `.gitignore` isključuje `docs/*`, pa je uputa samo na disku i u kopiji `buncic-docs`. Preporuka: dodati je (`git add -f`), kao i ostale praćene dokumente. |
+| 7 | Treba li `docs/uputa-cms.md` dodati u git? | RIJEŠENO 7. 12. 2026.: da, dodana s `git add -f`; isto vrijedi za nove docs datoteke u daljnjim fazama. |
 | 8 | Natpisi fotografija na Restoranu: polje `potpis` ili ostaju u kodu? | Čeka odluku, nije implementirano. |
 
 ## DNS i domena (Kuhada)
