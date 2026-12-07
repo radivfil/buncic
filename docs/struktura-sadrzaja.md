@@ -73,7 +73,7 @@ Polja svake lokacije:
 | `novosti` | `naslov` sekcije triju najnovijih objava, `poveznica` (tekst poveznice na /novosti) |
 | `dolazak` ("Dođite nas upoznati") | `naslov`, `tekst`, `gumb` |
 
-U kodu namjerno ostaju oznake "Adresa", "Radno vrijeme", "Otvori u Google kartama" i "Broj gostiju", `aria-label`, raspored bento kartica (id-jevi, klase, ikone) i schema.org (naziv, adresa; vidi popis PRIJE OBJAVE). Granice polja broja gostiju (`min="20" max="650"`) upisane su u `index.astro`.
+U kodu namjerno ostaju oznake "Adresa", "Radno vrijeme", "Otvori u Google kartama" i "Broj gostiju", `aria-label`, raspored bento kartica (id-jevi, klase, ikone) i schema.org (naziv; adresa je iz `adresaKarta` u `postavke.json`). Granice polja broja gostiju (`min="20" max="650"`) upisane su u `index.astro`.
 
 ## Tekstovi stranice Vjenčanja
 
@@ -165,7 +165,7 @@ Uvod, tijelo, galerija, naslovnica i SEO (ne ulaze u CMS panel) su u `ponuda/cat
 
 H1 "Ribarska koliba" čita `naslov` iz `ponuda/ribarska-koliba.md` (bez dupliranja). Naslov kartice uz kartu čita `naziv` lokacije iz `postavke.json`, kao i adresa, telefoni, radno vrijeme i koordinate.
 
-**Poznato ponavljanje (namjerno ostaje u kodu):** schema.org u `ribarska-koliba.astro` ima upisan naziv "Ribarska koliba Bunčić", vrste kuhinje te ulicu i poštanski broj ("Rugvička ulica 217", "10370"), koji ponavljaju adresu iz `postavke.json`. Promjena adrese u `postavke.json` ne mijenja schema.org; uskladiti ručno (popis PRIJE OBJAVE u `docs/napomene-za-kasnije.md`).
+**Poznato ponavljanje (namjerno ostaje u kodu):** schema.org u `ribarska-koliba.astro` ima upisan naziv "Ribarska koliba Bunčić" i vrste kuhinje. Adresa se od 7. 12. 2026. čita iz `adresaKarta` u `postavke.json` (`shemaAdrese` u `src/lib/kontakt.ts`), koja mora biti u obliku "Ulica 1, 10000 Mjesto".
 
 Uvod, tijelo, galerija, naslovnica i SEO (ne ulaze u CMS panel) su u `ponuda/ribarska-koliba.md`; činjenice u `sekcije/ribarska-uvod.json`, kuhinja u `sekcije/ribarska-jela.json`. U kodu namjerno ostaju `aria-label="Lokacija i radno vrijeme"`, plutajući gumb "Nazovite" i vrsta obrasca.
 
@@ -374,5 +374,5 @@ Lokacije, kontakti, radno vrijeme, društvene mreže i pravni podaci u podnožju
 
 Tekstovi koji su još zapisani izravno u `.astro` datotekama. Za uređivanje preko panela treba ih prebaciti u podatkovne datoteke:
 - potpisi "Blagovaonica" i "Terasa u zelenilu" (Restoran; namjerno, TODO do fotografija);
-- nazivi i adrese u schema.org (naslovnica, Ribarska koliba; namjerno, popis PRIJE OBJAVE);
+- nazivi u schema.org (naslovnica, Ribarska koliba; namjerno);
 - Pravila privatnosti, 404, traka kolačića, chatbot (namjerno, nisu urednički sadržaj).

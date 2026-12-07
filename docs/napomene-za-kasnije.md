@@ -14,21 +14,51 @@ Sve što se mora riješiti prije merge-a u main, pusha na GitHub, deploya ili pu
 - [ ] **PRIJE OBJAVE: tekst "svega nadomak Zagreba"** na Smještaju (vidi "Pitanje 8").
 - [ ] **PRIJE OBJAVE: SEO.** `src/siteMode.mjs` je `preview` (noindex, bez sitemapa, canonicala i og:url); za produkciju prebaciti u `production` (`docs/objava-i-povratak.md`). Provjeriti SEO naslove i opise (`ponuda/*.md` te `seo` u `stranice/pocetna.json`, `stranice/kontakt.json` i `stranice/novosti.json`; pojedine objave koriste svoj naslov i sažetak) i Search Console (`PUBLIC_GSC_VERIFIKACIJA` prazan). Tehnički dio pregledan je 7. 12. 2026., uključujući probni production build; što još ostaje piše u `docs/seo-izvjesce.md`, "Što ostaje za objavu".
 - [ ] **PRIJE OBJAVE: privola za kolačiće.** Traka (`Kolacici.astro`) nudi analitičke kolačiće (Google Analytics), a `Analitika.astro` je placeholder bez `PUBLIC_GA_ID`. Odlučiti: uključiti Google Analytics ili ukloniti analitičku opciju; uskladiti s Pravilima privatnosti.
-- [ ] **PRIJE OBJAVE: schema.org ponavlja podatke iz `postavke.json`.** Ribarska koliba: naziv "Ribarska koliba Bunčić", ulica i poštanski broj upisani u `ribarska-koliba.astro` (i adrese u schema.org naslovnice, `index.astro`). Provjeriti da se slažu s `postavke.json`; kasnije izvesti iz postavki.
+- [x] (7. 12. 2026., grana `faza-4-priprema`, `c0c9acb`: obje adrese čitaju se iz `postavke.json`, pogrešan oblik ruši build; naziv "Ribarska koliba Bunčić" namjerno ostaje u kodu) **PRIJE OBJAVE: schema.org ponavlja podatke iz `postavke.json`.** Ribarska koliba: naziv "Ribarska koliba Bunčić", ulica i poštanski broj upisani u `ribarska-koliba.astro` (i adrese u schema.org naslovnice, `index.astro`). Provjeriti da se slažu s `postavke.json`; kasnije izvesti iz postavki.
 - [ ] **PRIJE OBJAVE: granice broja gostiju.** Granice broja gostiju na naslovnici (min 20, max 650) ne poklapaju se s klizačem na Vjenčanjima (10 do najvećeg kapaciteta). Odlučiti točne vrijednosti i po mogućnosti čitati iz postavke.json. (Naslovnica: `index.astro`, polje `gosti`; Vjenčanja: `OdabirDvorane.astro`, min 10 i početno 120 u kodu, max = najveći `kapacitet` u `dvorane.json`, trenutno 320.) Na naslovnici se može upisati npr. 400 gostiju, ali Vjenčanja to tiho srežu na najveći kapacitet (trenutno 320, Sala Terasa) bez poruke. Popravak: min i početnu vrijednost držati na jednom mjestu, a max iz dvorane.json u obje komponente.
 - [x] (7. 12. 2026., grana `faza-1-panel`: polja nisu u konfiguraciji panela) **PRIJE OBJAVE: SEO polja skrivena u CMS panelu.** Pri postavljanju CMS panela sakriti sva SEO polja (seo.naslov, seo.opis na naslovnici te seoNaslov i seoOpis u ponuda/*.md); Matko ih ne smije uređivati. Isto vrijedi za `seo.naslov` i `seo.opis` u `stranice/kontakt.json` i `stranice/novosti.json`.
 - [x] (7. 12. 2026., grana `faza-1-panel`: polje nije u konfiguraciji panela; sam tekst o garaži i dalje čeka vlasnika) **PRIJE OBJAVE: karta.upute (garaža) sakriti u CMS panelu dok vlasnik ne potvrdi tekst.** `stranice/kontakt.json`, polje `karta.upute` (druga rečenica spominje podzemnu garažu; vidi "Garaža").
 - [ ] **PRIJE OBJAVE: broj 40 u obrascu.** `Obrazac.astro`: poruka "Upišite broj soba (1 do 40)." i `max="40"` na polju broja soba. Uskladiti s brojem soba (vidi "Brojke na naslovnici").
 - [ ] **PRIJE OBJAVE: marketinški kolačići bez stvarnog mjerenja.** Traka kolačića (`Kolacici.astro`) i Pravila privatnosti nude marketinške kolačiće ("Mjerenje oglasa na društvenim mrežama"), a na stranici nema nikakvog marketinškog mjerenja. Ukloniti opciju ili uvesti mjerenje.
-- [ ] **PRIJE OBJAVE: chatbot sakriti ili uključiti.** Natpis "Odgovara odmah, 0-24" zamijenjen je 7. 12. 2026. s "U pripremi" (grana `faza-3-chatbot`). Bez `PUBLIC_CHATBOT_URL` asistent i dalje samo upućuje na telefon i Kontakt. Prije objave odlučiti: uključiti ga (uvjeti u "Chatbot, faza 3") ili sakriti.
+- [x] (7. 12. 2026., grana `faza-4-priprema`, `85f414a`: u produkciji je skriven dok nema `PUBLIC_CHATBOT_URL`) **PRIJE OBJAVE: chatbot sakriti ili uključiti.** Natpis "Odgovara odmah, 0-24" zamijenjen je 7. 12. 2026. s "U pripremi" (grana `faza-3-chatbot`). Bez `PUBLIC_CHATBOT_URL` asistent i dalje samo upućuje na telefon i Kontakt. Prije objave odlučiti: uključiti ga (uvjeti u "Chatbot, faza 3") ili sakriti.
 - [ ] **PRIJE OBJAVE: obećanje "unutar jednog radnog dana".** `Obrazac.astro` ("Javit ćemo se unutar jednog radnog dana.") i `stranice/kontakt.json` (`heroPodnaslov`): vlasnik treba potvrditi.
 - [ ] **PRIJE OBJAVE: pravni pregled Pravila privatnosti.** U `pravila-privatnosti.astro` stoji DEMO napomena: tekst je predložak i prije objave ga treba pregledati pravni savjetnik klijenta.
-- [ ] **PRIJE OBJAVE: CMS panel u buildu.** `/admin/` (`public/admin/`) ulazi u build i objavio bi se uz stranicu. Prije objave riješiti prijavu (Sveltia CMS Additions na Cloudflare Workeru, vidi `docs/struktura-sadrzaja.md`, "CMS panel: prijava za vlasnika") ili panel isključiti iz builda; zasad radi samo u lokalnom načinu. Sveltia je zaključana na 0.266.0; kad se panel proširi, a prije puštanja, provjeriti verziju 5.x na kopiji (vidi `docs/struktura-sadrzaja.md`, "CMS panel: prototip").
+- [x] (7. 12. 2026., grana `faza-4-priprema`, `8489b0d`: panel nije u produkcijskom buildu dok je `panelUProdukciji = false`; prijava je pitanje za Filipa 1, a provjera verzije 5.x dio zadnje stavke) **PRIJE OBJAVE: CMS panel u buildu.** `/admin/` (`public/admin/`) ulazi u build i objavio bi se uz stranicu. Prije objave riješiti prijavu (Sveltia CMS Additions na Cloudflare Workeru, vidi `docs/struktura-sadrzaja.md`, "CMS panel: prijava za vlasnika") ili panel isključiti iz builda; zasad radi samo u lokalnom načinu. Sveltia je zaključana na 0.266.0; kad se panel proširi, a prije puštanja, provjeriti verziju 5.x na kopiji (vidi `docs/struktura-sadrzaja.md`, "CMS panel: prototip").
 - [ ] **PRIJE OBJAVE: obrazac za upit.** Slanje je samo simulacija (`Obrazac.astro`), ruta `/api/upit` ne postoji; upiti se nikamo ne šalju. Spojiti na stvarnu obradu (funkcija ili servis) i testirati.
 - [ ] **PRIJE OBJAVE: pisani dogovor s vlasnikom o hostingu i trošku AI-ja.** Cloudflare račun je razvojnog programera; hosting je na njemu do isplate, zatim se predaje vlasniku (čl. 8). Dogovoriti pisano: predaju računa i trošak AI-ja (API ključ na vlasnikovom računu ili refakturiranje u ugovoru o održavanju). Vidi "AI chatbot i obrazac za upit: odluke".
 - [ ] **PRIJE OBJAVE: sporazum o obradi osobnih podataka (čl. 10).** Worker na računu razvojnog programera obrađuje podatke gostiju (upiti, razgovori s chatbotom), pa s vlasnikom (voditelj obrade) treba kratak sporazum o obradi.
 - [ ] **PRIJE OBJAVE: DNS i domena (Kuhada).** Dobiti od Kuhadija izvoz svih DNS zapisa i podatke o e-pošti; odlučiti između selidbe nameservera na Cloudflare i varijante samo s www; dan prije prelaska spustiti TTL. Nameservere i MX zapise ne mijenjati bez toga. Vidi "DNS i domena".
 - [ ] **PRIJE OBJAVE: prošireni CMS panel provjeriti u pregledniku.** Konfiguracija (tekstovi stranica, fotografije, dvorane, dokumenti) provjerena je samo statički prema podacima i shemi; u samom panelu još nije isprobana. Popis provjera je u "CMS panel, faza 1".
+
+### Stanje stavki (7. 12. 2026.)
+
+Brojevi prate redoslijed popisa iznad: 22 izvorne stavke i stavka 23 iz faze 1. Zatvoreno je 5, otvoreno 18. Redoslijed objave: `docs/plan-objave.md`.
+
+| # | Stavka | Stanje | Tko | Dokaz ili što nedostaje |
+|---|---|---|---|---|
+| 1 | Godina 1994. i broj 40 | otvoreno | Matko | iz SEO-a uklonjeno (`1819cde`); vidljivi tekst čeka pitanja 1 i 6 |
+| 2 | Nepotvrđeni podaci | otvoreno | Matko | pitanja 3, 5, 8, 12–16 i 24; stvarni paketi i recenzije |
+| 3 | Podzemna garaža | otvoreno | Matko | pitanje 11 |
+| 4 | Konoba Barba | otvoreno | Matko | pitanje 9; telefon se slaže s upitnikom |
+| 5 | Demo oznake i fotografije | otvoreno | Matko | pitanje 26; natpisi na Restoranu su pitanje za Filipa 8 |
+| 6 | "svega nadomak Zagreba" | otvoreno | Matko | pitanje 23 |
+| 7 | SEO i produkcijski način | otvoreno | Filip | tehnički dio gotov (`docs/seo-izvjesce.md`); `siteMode` i Search Console pri objavi |
+| 8 | Analitički kolačići | otvoreno | Filip | pitanje za Filipa 20 |
+| 9 | Adrese u schema.org | **zatvoreno** | | `c0c9acb`; build identičan |
+| 10 | Granice broja gostiju | otvoreno | Filip | pitanje za Filipa 21; ovisi i o kapacitetima (pitanje 5) |
+| 11 | SEO polja izvan panela | **zatvoreno** | | `74031f0`; `public/admin/config.yml` nema polja `seo`, `seoNaslov` ni `seoOpis` |
+| 12 | `karta.upute` izvan panela | **zatvoreno** | | `74031f0`; polje `karta` nije u konfiguraciji |
+| 13 | Broj 40 u obrascu | otvoreno | Matko | pitanje 6 |
+| 14 | Marketinški kolačići | otvoreno | Filip | pitanje za Filipa 20 |
+| 15 | Chatbot sakriti ili uključiti | **zatvoreno** | | `85f414a`; u probnom production buildu nema `id="chatbot"` |
+| 16 | "Unutar jednog radnog dana" | otvoreno | Matko | pitanje 22 |
+| 17 | Pravni pregled Pravila privatnosti | otvoreno | Matko | pitanje 25 |
+| 18 | CMS panel u buildu | **zatvoreno** | | `8489b0d`; u probnom production buildu nema `admin/` |
+| 19 | Obrazac za upit | otvoreno | usluga i Filip | nema servisa za e-poštu ni hostinga za Worker; pitanje za Filipa 22. **Bez toga nema objave.** |
+| 20 | Dogovor o hostingu i trošku AI-ja | otvoreno | Filip i Matko | pisani dogovor |
+| 21 | Sporazum o obradi podataka | otvoreno | Filip i Matko | potpisan sporazum |
+| 22 | DNS i domena | otvoreno | usluga (Kuhada) i Filip | izvoz svih zapisa; pitanja za Filipa 11 i 23 |
+| 23 | Panel provjeriti u pregledniku | otvoreno | Filip | treba odobren preglednik; popis u "CMS panel, faza 1" i provjera verzije 5.x |
 
 ## Garaža (NE DIRATI)
 
@@ -194,13 +224,21 @@ Sučelje (`Chatbot.astro`, logika u `src/lib/chatbot-klijent.mjs`) razgovara s W
 | 15 | Chatbot: treba li Turnstile i na `/api/chat`? | Sada štiti samo slanje upita. Razgovor štite limit poruka, dnevna granica po IP-u i mjesečni limit, ali skripta bi mogla potrošiti mjesečni limit. Preporuka: uključiti prije javnog puštanja; tada se Turnstile učitava već pri prvoj poruci. |
 | 16 | Chatbot: smiju li akontacija (1.000 EUR) i popusti za djecu dobiti `potvrdeno: true`? | Ostaje `false`, pa ih bot ne zna. Odluka 3 iz "AI chatbot i obrazac za upit" dopušta te podatke, ali nema zapisane pisane potvrde točnog teksta. Preporuka: poslati vlasniku tekstove iz `docs/chatbot-uputa-vlasniku.md`. |
 | 17 | Chatbot: kako odrediti jezik poruka o ograničenjima i potvrde gostu? | Worker ih ima na HR, EN i DE, ali sučelje jezik ne šalje, pa su na hrvatskom. Jezik preglednika nije pouzdan jer ga mnogi gosti iz Hrvatske imaju na engleskom. Preporuka: odlučiti pri testu pravog modela. |
+| 18 | Koja je privremena adresa za pregled stranice? | Mogućnosti su u `docs/plan-objave.md`, korak 1. Preporuka: zaštićena adresa na Cloudflareu, u preview načinu. |
+| 19 | Što s lokalnim `main` (`af4f07c`, nije pushan) i `deploy.yml`? | Svaki push na `main` pokreće objavu na GitHub Pages. Preporuka: prije pusha isključiti workflow, zatim `faza-4-priprema` spojiti jednim squash commitom (`docs/plan-objave.md`, korak 3). |
+| 20 | Kolačići: uključiti Google Analytics ili ukloniti analitičku opciju? Ukloniti marketinšku? | Marketinškog mjerenja nema, a analitika nema ID. Preporuka: marketinšku opciju ukloniti, a analitičku ostaviti samo ako se Google Analytics stvarno uključuje. Uskladiti s Pravilima privatnosti. |
+| 21 | Koje su granice broja gostiju na naslovnici i Vjenčanjima? | Sada 20–650 i 10–320. Preporuka: isti najmanji broj, a najveći iz `dvorane.json`, uz poruku o spajanju dvorana za veći broj. Tek nakon potvrde kapaciteta. |
+| 22 | Obrazac: koji servis za e-poštu i kada ga spojiti? | Worker već prima `/api/upit`, ali `Obrazac.astro` samo glumi slanje i javlja uspjeh. Preporuka: potvrditi servis (privremeno Brevo), zatim obrazac spojiti na Worker s Turnstileom kao zaseban zadatak prije objave. |
+| 23 | DNS: ostaju li nameserveri kod Kuhadija i nakon objave? | Plan objave polazi od toga da se nameserveri i MX ne diraju. To je u sukobu s ranijom preporukom u "DNS i domena" i utječe na pitanje 11. Preporuka: ostaviti ih i koristiti www kao glavnu adresu, ako Kuhada može preusmjeriti buncic.hr. |
+| 24 | Koje adrese stare stranice treba preusmjeriti (301)? | Popis ne postoji. Preporuka: izvući ga sa stare stranice i iz Search Consolea prije prelaska. |
 
 ## DNS i domena (Kuhada)
 
 Domena buncic.hr i DNS su kod Kuhadija; tamo je i e-pošta. **Nameservere i MX zapise ne mijenjati** bez odluke i izvoza zapisa.
 
 - Glavna adresa (buncic.hr, bez www) na Cloudflare Pagesu traži Cloudflare nameservere. Ako DNS ostane kod Kuhadija, radi samo www preko CNAME zapisa; glavna adresa tada traži ALIAS/ANAME zapis (ako ga Kuhada podržava) ili preusmjeravanje na www.
-- **Preporuka:** selidba nameservera na Cloudflare tek nakon što se prepišu SVI zapisi iz izvoza Kuhadija i usporede s onim što je Cloudflare sam pronašao pri dodavanju domene.
+- **Plan objave (7. 12. 2026.):** nameserveri i MX se ne diraju, mijenjaju se samo web zapisi (`docs/plan-objave.md`, koraci 5 i 6). Ranija preporuka u sljedećem retku vrijedi samo ako Filip izričito odluči drukčije (pitanje za Filipa 23).
+- **Ranija preporuka:** selidba nameservera na Cloudflare tek nakon što se prepišu SVI zapisi iz izvoza Kuhadija i usporede s onim što je Cloudflare sam pronašao pri dodavanju domene.
 - Zapisi za poštu (MX i hostovi koji pokazuju na poštanski poslužitelj, npr. mail, smtp, imap, pop, autodiscover) moraju ostati točno isti, a na Cloudflareu moraju biti **DNS only** (siva ikona, bez proxyja).
 - Dan prije prelaska spustiti TTL zapisa.
 - Servis za slanje e-pošte (potvrde, upiti) traži vlastite DNS zapise (SPF, DKIM, DMARC). SPF zapis smije biti samo jedan: novi servis se dodaje u postojeći SPF, ne kao drugi zapis.
@@ -232,5 +270,10 @@ Usporedba sadržaja stranice s ispunjenim upitnikom `Buncic_AI_chatbot_baza_znan
 | 19 | Ostaje li "Od kotla do stola" (siječanj) u "Klet kroz godinu"? Treba li dodati reprizu dočeka? | "Od kotla do stola" na naslovnici | ne spominje ga; dodaje reprizu dočeka |
 | 20 | Smiju li se podaci o smještaju dodati na stranicu? | nema ih | check-in od 12 h, check-out do 11 h, plaćanje na licu mjesta, turistička pristojba uključena, obroci uz nadoplatu |
 | 21 | Je li najviše 5 fotografija po dvorani u redu? (Nije iz upitnika; ograničenje je od 7. 12. 2026. u panelu i shemi.) | trenutačno najviše 1 fotografija po dvorani | nije navedeno |
+| 22 | Možete li odgovoriti na svaki upit unutar jednog radnog dana? (Nije iz upitnika.) | obećanje u obrascu i na Kontaktu | nije uspoređeno |
+| 23 | Treba li "svega nadomak Zagreba" glasiti "sve nadomak Zagreba"? (Nije iz upitnika; vidi "Pitanje 8".) | "svega" na Smještaju | nije uspoređeno |
+| 24 | Radi li recepcija od 0 do 24 sata? | Smještaj, česta pitanja, Kontakt, podnožje | nije uspoređeno |
+| 25 | Tko će pregledati Pravila privatnosti i je li rok čuvanja upita od 12 mjeseci točan? (Nije iz upitnika.) | predložak teksta | nije uspoređeno |
+| 26 | Kada stižu fotografije soba, Sale Terase, Nove sale, Izleta i Slastičarnice te zamjene za slabe fotografije? (Nije iz upitnika; popis u `docs/popis-slika.md`.) | prazna mjesta i stare fotografije | nije uspoređeno |
 
 Popis "Uključeno" na Vjenčanjima nije uspoređen stavku po stavku s upitnikom (3.2).

@@ -1,12 +1,14 @@
 # Objava i povratak: upute
 
+Ovdje su git naredbe i provjere. Redoslijed prve objave na buncic.hr (potvrda vlasnika, spajanje grana, DNS, povratak) je u `docs/plan-objave.md`. **Dok Filip ne odluči o workflowu (plan, korak 3), `main` se ne pusha.**
+
 Stranica se objavljuje sama: svaki `git push` na granu `main` pokreće GitHub Actions („GitHub Pages”), koji za 3 do 5 minuta objavi novu verziju na **https://radivfil.github.io/buncic/**. Push na bilo koju drugu granu ništa ne objavljuje.
 
 Stranica je sada u **preview** načinu (`src/siteMode.mjs`): svaka stranica ima `noindex`, nema sitemapa ni canonicala. Google je ne indeksira.
 
 Važno:
 - `git push --force` i `git reset --hard` na `main` nikad se ne koriste.
-- Repozitorij je **privatan** (provjereno 30. 11. 2026., `gh repo view`). Interne bilješke (`docs/*`), `Jelovnici/`, `MatkoPrepravke/` i `.docx` namjerno su u `.gitignore` i ostaju samo na ovom računalu. Iznimke u `docs/` su u gitu: ova datoteka (iznimka `!docs/objava-i-povratak.md` u `.gitignore`) te `napomene-za-kasnije.md` i `struktura-sadrzaja.md` (dodane prisilno, `git add -f`, bez izmjene `.gitignore`).
+- Repozitorij je **privatan** (provjereno 30. 11. 2026., `gh repo view`). Interne bilješke (`docs/*`), `Jelovnici/`, `MatkoPrepravke/` i `.docx` namjerno su u `.gitignore` i ostaju samo na ovom računalu. Iznimke u `docs/` su u gitu: ova datoteka (iznimka `!docs/objava-i-povratak.md` u `.gitignore`) te `napomene-za-kasnije.md`, `struktura-sadrzaja.md`, `uputa-cms.md`, `seo-izvjesce.md`, `chatbot-uputa-vlasniku.md` i `plan-objave.md` (dodane prisilno, `git add -f`, bez izmjene `.gitignore`).
 
 ## 1. Kako objaviti nove izmjene (5 naredbi)
 
@@ -77,7 +79,7 @@ git clone C:\Users\korisnik\Documents\buncic-arhiva\buncic-faza-1-2026-10-27.bun
 ## 4. PRIJE LANSIRANJA na pravoj domeni (buncic.hr)
 
 - [ ] U `src/siteMode.mjs` postaviti `siteMode = 'production'`.
-- [ ] Build: provjeriti da **nijedna** stranica nema `noindex`: `grep -l "noindex" $(find dist -name "*.html")` ne smije ništa ispisati.
+- [ ] Build: provjeriti da samo `404.html` ima `noindex`: `grep -l "noindex" $(find dist -name "*.html")` smije ispisati samo `dist/404.html`.
 - [ ] Provjeriti da postoje `dist/sitemap-index.xml` i redak `Sitemap:` u `dist/robots.txt`, te `canonical` i `og:url` na `https://buncic.hr/...`.
 - [ ] Hosting na pravoj domeni (bez `base` `/buncic`) i HTTPS.
 - [ ] Registrirati domenu u Google Search Consoleu (i Bing Webmaster Tools), poslati sitemap.
