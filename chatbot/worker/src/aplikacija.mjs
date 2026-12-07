@@ -56,6 +56,17 @@ const PORUKE = {
     en: (t) => `The assistant is currently unavailable. Please call us at ${t} or send an inquiry.`,
     de: (t) => `Der Assistent ist derzeit nicht verfügbar. Rufen Sie uns an unter ${t} oder senden Sie eine Anfrage.`,
   },
+  // Model nije dao tekst: ne nagađa se, nego se upućuje na čovjeka
+  nemaPodatka: {
+    hr: (t) => `Za to nemam potvrđen podatak. Nazovite nas na ${t} ili pošaljite upit.`,
+    en: (t) => `I do not have confirmed information on that. Please call us at ${t} or send an inquiry.`,
+    de: (t) => `Dazu habe ich keine bestätigte Information. Rufen Sie uns an unter ${t} oder senden Sie eine Anfrage.`,
+  },
+  upitSpreman: {
+    hr: () => 'Upit je spreman. Pregledajte ga i pošaljite gumbom ispod razgovora.',
+    en: () => 'Your inquiry is ready. Please review it and send it using the button below the conversation.',
+    de: () => 'Ihre Anfrage ist bereit. Bitte prüfen Sie sie und senden Sie sie mit der Schaltfläche unter dem Gespräch.',
+  },
 };
 
 const json = (podaci, status = 200, zaglavlja = {}) =>
@@ -150,6 +161,8 @@ function eposteUpita(podaci, primatelj) {
 export function napraviAplikaciju({ znanje, predlozak, model, eposta, turnstile, pohrana, postavke = {}, solIp, sada = () => new Date() }) {
   const p = { ...ZADANE_POSTAVKE, ...postavke, cijene: { ...ZADANE_POSTAVKE.cijene, ...postavke.cijene } };
   if (!solIp) throw new Error('Nedostaje solIp (tajna za hash IP adrese)');
+  // Uz cijene 0 mjesečni limit nikad ne bi proradio, pa pravi model bez upisanih cijena ne smije raditi
+  if (!model.lazni && !(p.cijene.ulaz > 0 && p.cijene.izlaz > 0)) throw new Error('Pravi model traži upisane cijene (postavke.cijene), inače mjesečni limit ne radi');
   const telefon = glavniTelefon(znanje);
   const promptPoDanu = new Map();
   const prompt = (dan) => {
@@ -215,7 +228,8 @@ export function napraviAplikaciju({ znanje, predlozak, model, eposta, turnstile,
     if (brojPosjetitelja === 1) await povecaj(`stat:${mjesec}:razgovori`);
     await povecaj(`stat:${mjesec}:poruke`);
 
-    const { odgovor, prijedlogUpita } = izdvojiUpit(rezultat.tekst);
+    const { odgovor: tekst, prijedlogUpita } = izdvojiUpit(rezultat.tekst ?? '');
+    const odgovor = tekst || PORUKE[prijedlogUpita ? 'upitSpreman' : 'nemaPodatka'][jezik](telefon);
     return json({ odgovor, ...(prijedlogUpita ? { prijedlogUpita } : {}), preostaloPoruka: p.maxPorukaPoRazgovoru - brojPosjetitelja });
   }
 

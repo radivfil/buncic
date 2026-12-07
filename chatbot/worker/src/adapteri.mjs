@@ -14,6 +14,8 @@
 export function lazniModel({ odgovor } = {}) {
   const pozivi = [];
   return {
+    // Samo lažni model smije raditi bez upisanih cijena (aplikacija.mjs)
+    lazni: true,
     pozivi,
     async odgovori({ sustav, poruke, maxIzlaz }) {
       pozivi.push({ sustav, poruke, maxIzlaz });
