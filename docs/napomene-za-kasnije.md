@@ -16,8 +16,8 @@ Sve što se mora riješiti prije merge-a u main, pusha na GitHub, deploya ili pu
 - [ ] **PRIJE OBJAVE: privola za kolačiće.** Traka (`Kolacici.astro`) nudi analitičke kolačiće (Google Analytics), a `Analitika.astro` je placeholder bez `PUBLIC_GA_ID`. Odlučiti: uključiti GA4 ili ukloniti analitičku opciju; uskladiti s Pravilima privatnosti.
 - [ ] **PRIJE OBJAVE: schema.org ponavlja podatke iz `postavke.json`.** Ribarska koliba: naziv "Ribarska koliba Bunčić", ulica i poštanski broj upisani u `ribarska-koliba.astro` (i adrese u schema.org naslovnice, `index.astro`). Provjeriti da se slažu s `postavke.json`; kasnije izvesti iz postavki.
 - [ ] **PRIJE OBJAVE: granice broja gostiju.** Granice broja gostiju na naslovnici (min 20, max 650) ne poklapaju se s klizačem na Vjenčanjima (10 do najvećeg kapaciteta). Odlučiti točne vrijednosti i po mogućnosti čitati iz postavke.json. (Naslovnica: `index.astro`, polje `gosti`; Vjenčanja: `OdabirDvorane.astro`, min 10 i početno 120 u kodu, max = najveći `kapacitet` u `dvorane.json`, trenutno 320.) Na naslovnici se može upisati npr. 400 gostiju, ali Vjenčanja to tiho srežu na najveći kapacitet (trenutno 320, Sala Terasa) bez poruke. Popravak: min i početnu vrijednost držati na jednom mjestu, a max iz dvorane.json u obje komponente.
-- [ ] **PRIJE OBJAVE: SEO polja skrivena u CMS panelu.** Pri postavljanju CMS panela sakriti sva SEO polja (seo.naslov, seo.opis na naslovnici te seoNaslov i seoOpis u ponuda/*.md); Matko ih ne smije uređivati. Isto vrijedi za `seo.naslov` i `seo.opis` u `stranice/kontakt.json` i `stranice/novosti.json`.
-- [ ] **PRIJE OBJAVE: karta.upute (garaža) sakriti u CMS panelu dok vlasnik ne potvrdi tekst.** `stranice/kontakt.json`, polje `karta.upute` (druga rečenica spominje podzemnu garažu; vidi "Garaža").
+- [x] (7. 12. 2026., grana `faza-1-panel`: polja nisu u konfiguraciji panela) **PRIJE OBJAVE: SEO polja skrivena u CMS panelu.** Pri postavljanju CMS panela sakriti sva SEO polja (seo.naslov, seo.opis na naslovnici te seoNaslov i seoOpis u ponuda/*.md); Matko ih ne smije uređivati. Isto vrijedi za `seo.naslov` i `seo.opis` u `stranice/kontakt.json` i `stranice/novosti.json`.
+- [x] (7. 12. 2026., grana `faza-1-panel`: polje nije u konfiguraciji panela; sam tekst o garaži i dalje čeka vlasnika) **PRIJE OBJAVE: karta.upute (garaža) sakriti u CMS panelu dok vlasnik ne potvrdi tekst.** `stranice/kontakt.json`, polje `karta.upute` (druga rečenica spominje podzemnu garažu; vidi "Garaža").
 - [ ] **PRIJE OBJAVE: broj 40 u obrascu.** `Obrazac.astro`: poruka "Upišite broj soba (1 do 40)." i `max="40"` na polju broja soba. Uskladiti s brojem soba (vidi "Brojke na naslovnici").
 - [ ] **PRIJE OBJAVE: marketinški kolačići bez stvarnog mjerenja.** Traka kolačića (`Kolacici.astro`) i Pravila privatnosti nude marketinške kolačiće ("Mjerenje oglasa na društvenim mrežama"), a na stranici nema nikakvog marketinškog mjerenja. Ukloniti opciju ili uvesti mjerenje.
 - [ ] **PRIJE OBJAVE: chatbot "Odgovara odmah, 0-24" dok je maketa.** `Chatbot.astro` obećava trenutne odgovore, a odgovara "Asistent je trenutno u pripremi". Sakriti ili dovršiti prije objave.
@@ -28,6 +28,7 @@ Sve što se mora riješiti prije merge-a u main, pusha na GitHub, deploya ili pu
 - [ ] **PRIJE OBJAVE: pisani dogovor s vlasnikom o hostingu i trošku AI-ja.** Cloudflare račun je razvojnog programera; hosting je na njemu do isplate, zatim se predaje vlasniku (čl. 8). Dogovoriti pisano: predaju računa i trošak AI-ja (API ključ na vlasnikovom računu ili refakturiranje u ugovoru o održavanju). Vidi "AI chatbot i obrazac za upit: odluke".
 - [ ] **PRIJE OBJAVE: sporazum o obradi osobnih podataka (čl. 10).** Worker na računu razvojnog programera obrađuje podatke gostiju (upiti, razgovori s chatbotom), pa s vlasnikom (voditelj obrade) treba kratak sporazum o obradi.
 - [ ] **PRIJE OBJAVE: DNS i domena (Kuhada).** Dobiti od Kuhadija izvoz svih DNS zapisa i podatke o e-pošti; odlučiti između selidbe nameservera na Cloudflare i varijante samo s www; dan prije prelaska spustiti TTL. Nameservere i MX zapise ne mijenjati bez toga. Vidi "DNS i domena".
+- [ ] **PRIJE OBJAVE: prošireni CMS panel provjeriti u pregledniku.** Konfiguracija (tekstovi stranica, fotografije, dvorane, dokumenti) provjerena je samo statički prema podacima i shemi; u samom panelu još nije isprobana. Popis provjera je u "CMS panel, faza 1".
 
 ## Garaža (NE DIRATI)
 
@@ -125,6 +126,32 @@ Izvor: odgovori vlasnika projekta i ispunjeni upitnik `Buncic_AI_chatbot_baza_zn
 13. **Zaštita od spama:** Cloudflare Turnstile. Dopuniti Pravila privatnosti.
 14. **Ograničenja:** najviše 15 poruka po razgovoru. Dnevno ograničenje po IP adresi je samo meka zaštita: sprema se samo hash IP adrese, s rokom od 24 sata. Posjetitelja se ne može pouzdano prepoznati (zajednička mreža, VPN). Prava zaštita je ukupni mjesečni limit od 20 EUR, i kod pružatelja i u Workeru; kad je dosegnut, chatbot prikazuje poruku s telefonom.
 
+## CMS panel, faza 1 (7. 12. 2026., grana `faza-1-panel`)
+
+U panelu su: novosti i događanja (ista kolekcija), tekstovi stranica (`stranice/*.json`), fotografije (`slike.json`), dvorane i dokumenti. Uputa za vlasnika: `docs/uputa-cms.md`.
+
+**Provjeriti u pregledniku, na kopiji projekta** (Sveltia 0.266.0):
+
+1. Svaka kolekcija se otvara, a u konzoli nema upozorenja o nepoznatim opcijama.
+2. Spremanje bez promjene i s jednom promjenom: polja izvan panela (`id`, `seo`, `karta`, `kapacitet`, `redoslijed`, `potvrdeno`, `napomena`, `velicina`, `izvor`) i skrivena polja unutar objekata i popisa (`ikona`, `href`, `uvod.napomena`, `oznakaPrimjer`) ostaju ista, a build je identičan.
+3. Nova slika u `slike.json` i `dvorane.json` dobiva putanju `../../assets/images/uploads/<datoteka>` i prolazi build.
+4. Rade `allow_add`, `allow_remove`, `allow_reorder`, `readonly`, `accept: .pdf`, `max_file_size` (10 MB), `slugify_filename`, `omit_empty_optional_fields` i `editor_components: []`.
+5. Što se događa pri učitavanju PDF-a istog naziva. Uputa zasad traži novi naziv.
+6. Poruke o pogrešnom unosu i nazivi gumba odgovaraju onima u `docs/uputa-cms.md`.
+
+## Pitanja za Filipa
+
+| # | Pitanje | Stanje i preporuka |
+|---|---|---|
+| 1 | Kako i gdje se panel pušta u rad (prijava i hosting)? | Panel radi samo lokalno. Ranije zapisan smjer je Sveltia CMS Additions na Cloudflareu (`docs/struktura-sadrzaja.md`, "CMS panel: prijava za vlasnika"); u ovoj fazi ništa nije odlučeno ni postavljeno. |
+| 2 | Ulaze li u panel i `ponuda/*.md` i `sekcije/*.json`? | Nisu bili u zadatku. U njima su duži tekstovi, naslovnice i galerije stranica ponude, a ugovor navodi tekstove i slike. Preporuka: dodati ih bez SEO polja i bez jela. |
+| 3 | Ulaze li u panel telefoni i radno vrijeme, paketi, recenzije i česta pitanja? | Ranije odluke ih predviđaju, ali nisu bili u zadatku, pa nisu dodani. |
+| 4 | Treba li vlasnik sam mijenjati kapacitet dvorane? | Skriven prema odluci od 30. 11. 2026. (određuje klizač gostiju). Ugovor navodi "podatke o dvoranama", pa odluku treba potvrditi. |
+| 5 | Treba li vlasnik moći dodavati i brisati dokumente te stavke u "Klet kroz godinu"? | Zasad samo izmjena postojećih, prema odluci od 30. 11. 2026. |
+| 6 | Treba li panel sam smanjivati velike fotografije? | Nije uključeno jer podrška u 0.266.0 nije provjerena. Ograničenje je 10 MB za sve datoteke; 5 MB za fotografije je samo preporuka u hintu. |
+| 7 | Treba li `docs/uputa-cms.md` dodati u git? | `.gitignore` isključuje `docs/*`, pa je uputa samo na disku i u kopiji `buncic-docs`. Preporuka: dodati je (`git add -f`), kao i ostale praćene dokumente. |
+| 8 | Natpisi fotografija na Restoranu: polje `potpis` ili ostaju u kodu? | Čeka odluku, nije implementirano. |
+
 ## DNS i domena (Kuhada)
 
 Domena buncic.hr i DNS su kod Kuhadija; tamo je i e-pošta. **Nameservere i MX zapise ne mijenjati** bez odluke i izvoza zapisa.
@@ -161,5 +188,6 @@ Usporedba sadržaja stranice s ispunjenim upitnikom `Buncic_AI_chatbot_baza_znan
 | 18 | Je li igralište kod Ribarske kolibe ograđeno? | "Ograđeno igralište" | "mali parkić gdje se djeca mogu igrati" |
 | 19 | Ostaje li "Od kotla do stola" (siječanj) u "Klet kroz godinu"? Treba li dodati reprizu dočeka? | "Od kotla do stola" na naslovnici | ne spominje ga; dodaje reprizu dočeka |
 | 20 | Smiju li se podaci o smještaju dodati na stranicu? | nema ih | check-in od 12 h, check-out do 11 h, plaćanje na licu mjesta, turistička pristojba uključena, obroci uz nadoplatu |
+| 21 | Je li najviše 5 fotografija po dvorani u redu? (Nije iz upitnika; ograničenje je od 7. 12. 2026. u panelu i shemi.) | trenutačno najviše 1 fotografija po dvorani | nije navedeno |
 
 Popis "Uključeno" na Vjenčanjima nije uspoređen stavku po stavku s upitnikom (3.2).

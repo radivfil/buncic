@@ -324,7 +324,7 @@ Sveltia CMS (konfiguracija kompatibilna s Decapom): `public/admin/index.html` (v
 
 ## CMS panel: odluke za proširenje (30. 11. 2026.)
 
-Zapisano unaprijed; konfiguracija panela i shema još nisu mijenjane.
+Stanje 7. 12. 2026. (grana `faza-1-panel`): u panelu su novosti, `stranice/*.json`, `slike.json`, dvorane i dokumenti; shema ima `.max(5)` za slike dvorana i prihvaća samo PDF dokumente. Ostalo s popisa (ponuda, sekcije, postavke, paketi, recenzije, FAQ) nije dodano. Preostale provjere i pitanja: `docs/napomene-za-kasnije.md`, "CMS panel, faza 1" i "Pitanja za Filipa".
 
 **Opća pravila:** sve kolekcije osim Novosti imaju `create: false` i `delete: false`, a svaka datoteka je zasebna stavka (`files:`). Polja koja Matko ne smije uređivati ne navode se u konfiguraciji (čuvaju se pri spremanju): `seo`, `seoNaslov`, `seoOpis`, `napomena`, `id`, `izvor`, `karta.upute`, `ikona`, `oznaka` (sekcije), `prikaziKlizacGostiju`. `potvrdeno` je `widget: hidden`. `alt` je obavezan uz svaku sliku. Nazivi polja i pomoćni tekstovi na hrvatskom.
 
