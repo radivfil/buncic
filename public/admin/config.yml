@@ -1,7 +1,7 @@
-# Sveltia CMS: PROTOTIP (grana cms-panel), samo Novosti.
+# Sveltia CMS: panel za vlasnika (grana faza-1-panel). Uputa za vlasnika: docs/uputa-cms.md.
 # Lokalni način: http://localhost:<port>/admin/index.html -> "Work with Local Repository" -> odabrati korijen projekta.
 # Backend se u lokalnom načinu ne kontaktira (repo služi samo za odvajanje pohrane u pregledniku).
-# Prijava (GitHub OAuth) i hosting još nisu odlučeni: docs/struktura-sadrzaja.md, "CMS panel (za kasnije)".
+# Prijava i hosting panela još nisu riješeni: docs/struktura-sadrzaja.md, "CMS panel: prijava za vlasnika".
 # Pravila: SEO polja i polje potvrdeno ne ulaze u panel; vidi docs/napomene-za-kasnije.md (PRIJE OBJAVE).
 
 backend:
@@ -21,17 +21,20 @@ slug:
 
 collections:
   # Shema: src/content.config.ts (novosti). Pravila za panel: docs/struktura-sadrzaja.md, "Novosti i događanja".
+  # Događanja nisu zasebna kolekcija: događanje je objava s kategorijom Događanja ili Blagdani.
   - name: novosti
     label: Novosti i događanja
     label_singular: Objava
-    description: Objave na stranici /novosti. Naziv datoteke nastaje iz naslova i postaje adresa objave.
+    description: >-
+      Novosti i događanja na stranici /novosti. Događanje je objava s kategorijom "Događanja" ili "Blagdani".
+      Adresa objave nastaje iz naslova. Brisanjem objave nestaje i njezina adresa.
     folder: src/content/novosti
     extension: md
     format: frontmatter
     create: true
     slug: '{{naslov}}'
     identifier_field: naslov
-    summary: '{{datum}} · {{naslov}}'
+    summary: '{{datum}} · {{kategorija}} · {{naslov}}'
     sortable_fields: [datum, naslov]
     media_folder: /src/assets/images/novosti
     public_folder: ../../assets/images/novosti
@@ -39,11 +42,14 @@ collections:
       - name: naslov
         label: Naslov
         widget: string
+        maxlength: 100
+        hint: Obavezno, najviše 100 znakova.
       - name: datum
-        label: Datum
+        label: Datum objave
         widget: datetime
         time_format: false
         format: YYYY-MM-DD
+        hint: Datum objave, ne datum događanja. Najnovije objave su prve. Datum događanja napišite u tekstu.
       - name: sazetak
         label: Sažetak
         widget: text
@@ -56,11 +62,14 @@ collections:
       - name: naslovnicaAlt
         label: Opis fotografije
         widget: string
-        hint: Kratko opišite što je na fotografiji (za slabovidne i tražilice).
+        maxlength: 150
+        pattern: ['^.{10,150}$', 'Opišite fotografiju jednom rečenicom (od 10 do 150 znakova).']
+        hint: Obavezno. Kratko opišite što je na fotografiji (za slabovidne i tražilice).
       - name: kategorija
         label: Kategorija
         widget: select
         options: [Vjenčanja, Catering, Događanja, Blagdani]
+        hint: Za događanje odaberite "Događanja", a za blagdanski program "Blagdani".
       - name: istaknuto
         label: Istaknuta objava
         widget: boolean
@@ -70,3 +79,6 @@ collections:
       - name: body
         label: Tekst objave
         widget: markdown
+        # Bez umetanja slika u tekst: slika bi mogla ostati bez opisa, a stranica je predviđena za jednu fotografiju
+        editor_components: []
+        hint: Obavezno. Za događanje napišite datum, vrijeme, mjesto i način rezervacije.
