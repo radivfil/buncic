@@ -31,9 +31,8 @@ const shema = {
   ...(!preview && { url: 'https://buncic.hr', logo: 'https://buncic.hr/logo.svg' }),
   telephone: formatTelefona(postavke.lokacije[0].telefoni[0], { nbsp: false }),
   email: postavke.email,
-  foundingDate: '1994',
+  // foundingDate i numberOfRooms tek kad vlasnik potvrdi godinu i broj soba (docs/napomene-za-kasnije.md, pitanja 1 i 6)
   servesCuisine: ['Domaća kuhinja', 'Lovački specijaliteti', 'Jela ispod peke'],
-  numberOfRooms: 40,
   sameAs: postavke.drustveneMreze.map((m) => m.url),
   address: {
     '@type': 'PostalAddress',

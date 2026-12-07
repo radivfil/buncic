@@ -3,8 +3,8 @@ naslov: Smještaj
 nazivIzbornik: Smještaj
 opisIzbornik: Smještaj za goste, grupe i poslovne potrebe
 redoslijed: 5
-seoNaslov: Smještaj na imanju | 40 soba, Obitelj Bunčić
-seoOpis: 40 soba na imanju obitelji Bunčić u Dugom Selu, od jednokrevetnih do četverokrevetnih. TV, klima, vlastita kupaonica, internet, parking i recepcija 0-24.
+seoNaslov: Smještaj na imanju | Obitelj Bunčić, Dugo Selo
+seoOpis: Smještaj na imanju obitelji Bunčić u Dugom Selu. Sobe od jednokrevetnih do četverokrevetnih s TV-om, klimom i vlastitom kupaonicom, internet i parking.
 # ZAMIJENITI PRIJE LAUNCHA: sve fotografije su arhivske snimke mobitelom, nema fotografija soba (vidi FOTOGRAFIJE.md)
 naslovnica: ../../assets/images/imanje/procelje.jpg
 naslovnicaAlt: Pročelje Kleti obitelji Bunčić od crvene opeke s drvenim balkonima

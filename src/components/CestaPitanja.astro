@@ -12,11 +12,13 @@ const t = (await getEntry('stranicaVjencanja', 'vjencanja'))!.data.faq;
 const pitanja = (await getCollection('faq')).sort((a, b) => a.data.redoslijed - b.data.redoslijed);
 const pola = Math.ceil(pitanja.length / 2);
 const stupci = [pitanja.slice(0, pola), pitanja.slice(pola)];
+// Sporni odgovori (trajanje svadbe, broj soba) ne idu u schema.org dok vlasnik ne potvrdi (docs/napomene-za-kasnije.md, pitanja 6 i 8)
+const sporno = ['do-kada', 'smjestaj'];
 const shema = {
   '@context': 'https://schema.org',
   '@type': 'FAQPage',
   mainEntity: pitanja
-    .filter((p) => p.data.potvrdeno)
+    .filter((p) => p.data.potvrdeno && !sporno.includes(p.id))
     .map((p) => ({ '@type': 'Question', name: p.data.pitanje, acceptedAnswer: { '@type': 'Answer', text: p.data.odgovor } })),
 };
 ---
