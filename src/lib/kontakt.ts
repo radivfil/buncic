@@ -17,6 +17,13 @@ export const kartaHref = (l: Lokacija) =>
 
 export const kartaAria = (l: Lokacija) => `Otvori adresu ${l.adresa} u kartama`;
 
+/** schema.org PostalAddress iz adresaKarta ("Šaškovečka ulica 182, 10370 Dugo Selo"); drukčiji oblik ruši build */
+export const shemaAdrese = (l: Lokacija) => {
+  const m = l.adresaKarta?.match(/^(.+), (\d{5}) (.+)$/);
+  if (!m) throw new Error(`[postavke] ${l.naziv}: adresaKarta mora biti u obliku "Ulica 1, 10000 Mjesto"`);
+  return { '@type': 'PostalAddress', streetAddress: m[1], postalCode: m[2], addressLocality: m[3], addressCountry: 'HR' };
+};
+
 const NBSP = String.fromCharCode(0x00a0);
 
 /** "01 2753 947" ili "+385 1 2781-133" -> "tel:+38512753947" (E.164, bez razmaka, crtica i zagrada) */

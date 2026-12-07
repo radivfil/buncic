@@ -9,7 +9,7 @@ import DemoOznaka from '../../components/DemoOznaka.astro';
 import SekcijaUpit from '../../components/SekcijaUpit.astro';
 import DokumentiStranice from '../../components/DokumentiStranice.astro';
 import { shemaRadnogVremena, tekstRetka } from '../../lib/radnoVrijeme';
-import { formatTelefona, kartaAria, kartaHref, telHref } from '../../lib/kontakt';
+import { formatTelefona, kartaAria, kartaHref, shemaAdrese, telHref } from '../../lib/kontakt';
 import { slika } from '../../lib/slike';
 import { preview } from '../../siteMode.mjs';
 
@@ -26,7 +26,7 @@ const kuhinja = (await getEntry('sekcije', 'ribarska-jela'))!.data;
 const raznjic = await slika('ribarska-raznjic');
 // Tekstovi stranice (gumbi u heru, naslov galerije, upit): src/content/stranice/ribarska-koliba.json
 const t = (await getEntry('stranicaRibarskaKoliba', 'ribarska-koliba'))!.data;
-// schema.org namjerno ostaje u kodu; naziv i adresa ponavljaju postavke.json (poznato ponavljanje, docs/struktura-sadrzaja.md)
+// schema.org namjerno ostaje u kodu: telefon, adresa i radno vrijeme su iz postavke.json, a naziv ("… Bunčić") je samo ovdje
 // Slika za schema.org: ista datoteka kao og:image (Osnovni.astro)
 const slikaSheme = await getImage({ src: d.naslovnica!, width: 1200, height: 630, fit: 'cover', format: 'jpg' });
 const shema = {
@@ -37,7 +37,7 @@ const shema = {
   ...(!preview && { url: new URL(Astro.url.pathname, Astro.site).href, image: new URL(slikaSheme.src, Astro.site).href }),
   servesCuisine: ['Riba', 'Jela s ražnja', 'Domaća kuhinja'],
   telephone: formatTelefona(koliba.telefoni[0], { nbsp: false }),
-  address: { '@type': 'PostalAddress', streetAddress: 'Rugvička ulica 217', postalCode: '10370', addressLocality: 'Dugo Selo', addressCountry: 'HR' },
+  address: shemaAdrese(koliba),
   geo: { '@type': 'GeoCoordinates', latitude: koliba.koordinate?.[0], longitude: koliba.koordinate?.[1] },
   openingHoursSpecification: shemaRadnogVremena(koliba),
 };

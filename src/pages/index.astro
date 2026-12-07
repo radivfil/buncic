@@ -6,7 +6,7 @@ import Ikona from '../components/Ikona.astro';
 import KarticaNovosti from '../components/KarticaNovosti.astro';
 import RedakRadnogVremena from '../components/RedakRadnogVremena.astro';
 import { glavnoRadnoVrijeme, shemaRadnogVremena } from '../lib/radnoVrijeme';
-import { formatTelefona, kartaAria, kartaHref, telHref } from '../lib/kontakt';
+import { formatTelefona, kartaAria, kartaHref, shemaAdrese, telHref } from '../lib/kontakt';
 import Telefon from '../components/Telefon.astro';
 
 import { slika } from '../lib/slike';
@@ -36,13 +36,7 @@ const shema = {
   // foundingDate i numberOfRooms tek kad vlasnik potvrdi godinu i broj soba (docs/napomene-za-kasnije.md, pitanja 1 i 6)
   servesCuisine: ['Domaća kuhinja', 'Lovački specijaliteti', 'Jela ispod peke'],
   sameAs: postavke.drustveneMreze.map((m) => m.url),
-  address: {
-    '@type': 'PostalAddress',
-    streetAddress: 'Šaškovečka ulica 182',
-    postalCode: '10370',
-    addressLocality: 'Dugo Selo',
-    addressCountry: 'HR',
-  },
+  address: shemaAdrese(postavke.lokacije[0]),
   openingHoursSpecification: shemaRadnogVremena(postavke.lokacije[0]),
 };
 ---
