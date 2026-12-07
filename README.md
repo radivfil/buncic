@@ -39,7 +39,7 @@ Sheme su u `src/content.config.ts`.
 
 - Obrasci (`src/components/Obrazac.astro`): slanje je simulirano, spojiti na Cloudflare Pages Function ili Formspree.
 - Chatbot (`src/components/Chatbot.astro`): bez `PUBLIC_CHATBOT_URL` prikazuje "U pripremi". Lokalna proba s lažnim modelom: `npm run chatbot`, `PUBLIC_CHATBOT_URL=http://localhost:8787` u `.env`, `npm run dev` (port 4321 ili 4323). Testovi: `npm test`.
-- Analitika (`src/components/Analitika.astro`): GA4 s Consent Mode v2, učitava se tek nakon privole.
+- Analitika (`src/components/Analitika.astro`): Google Analytics s Consent Mode v2, učitava se tek nakon privole.
 
 ## Lighthouse
 
