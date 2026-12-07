@@ -1,5 +1,5 @@
 ---
-import { Picture } from 'astro:assets';
+import { Picture, getImage } from 'astro:assets';
 import { getCollection, getEntry } from 'astro:content';
 import Osnovni from '../layouts/Osnovni.astro';
 import Ikona from '../components/Ikona.astro';
@@ -21,6 +21,8 @@ const ponuda = (await getCollection('ponuda')).sort((a, b) => a.data.redoslijed 
 const p = Object.fromEntries(ponuda.map((e) => [e.id, e]));
 const novosti = (await getCollection('novosti')).sort((a, b) => +b.data.datum - +a.data.datum).slice(0, 3);
 
+// Slika za schema.org: ista datoteka kao zadana og:image (Osnovni.astro)
+const slikaSheme = await getImage({ src: (await slika('zadana-og')).slika, width: 1200, height: 630, fit: 'cover', format: 'jpg' });
 
 const shema = {
   '@context': 'https://schema.org',
@@ -28,7 +30,7 @@ const shema = {
   name: 'Klet obitelji Bunčić',
   alternateName: 'Obitelj Bunčić',
   // Adrese na produkcijsku domenu samo u produkciji (src/siteMode.mjs)
-  ...(!preview && { url: 'https://buncic.hr', logo: 'https://buncic.hr/logo.svg' }),
+  ...(!preview && { url: 'https://buncic.hr/', logo: 'https://buncic.hr/logo.svg', image: new URL(slikaSheme.src, Astro.site).href }),
   telephone: formatTelefona(postavke.lokacije[0].telefoni[0], { nbsp: false }),
   email: postavke.email,
   // foundingDate i numberOfRooms tek kad vlasnik potvrdi godinu i broj soba (docs/napomene-za-kasnije.md, pitanja 1 i 6)

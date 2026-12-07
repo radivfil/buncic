@@ -1,5 +1,5 @@
 ---
-import { Picture } from 'astro:assets';
+import { Picture, getImage } from 'astro:assets';
 import { preview } from '../../siteMode.mjs';
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import Osnovni from '../../layouts/Osnovni.astro';
@@ -23,9 +23,12 @@ const ostale = (await getCollection('novosti'))
   .sort((a, b) => +b.data.datum - +a.data.datum)
   .slice(0, 2);
 
+// Slika za schema.org: ista datoteka kao og:image (Osnovni.astro)
+const slikaSheme = await getImage({ src: d.naslovnica, width: 1200, height: 630, fit: 'cover', format: 'jpg' });
 const shema = {
   '@context': 'https://schema.org',
   '@type': 'NewsArticle',
+  ...(!preview && { mainEntityOfPage: new URL(Astro.url.pathname, Astro.site).href, image: new URL(slikaSheme.src, Astro.site).href }),
   headline: d.naslov,
   datePublished: d.datum.toISOString(),
   description: d.sazetak,

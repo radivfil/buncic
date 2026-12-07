@@ -1,5 +1,5 @@
 ---
-import { Picture } from 'astro:assets';
+import { Picture, getImage } from 'astro:assets';
 import { getEntry, render } from 'astro:content';
 import Osnovni from '../../layouts/Osnovni.astro';
 import Ikona from '../../components/Ikona.astro';
@@ -11,6 +11,7 @@ import DokumentiStranice from '../../components/DokumentiStranice.astro';
 import { shemaRadnogVremena, tekstRetka } from '../../lib/radnoVrijeme';
 import { formatTelefona, kartaAria, kartaHref, telHref } from '../../lib/kontakt';
 import { slika } from '../../lib/slike';
+import { preview } from '../../siteMode.mjs';
 
 const unos = (await getEntry('ponuda', 'ribarska-koliba'))!;
 const { Content } = await render(unos);
@@ -26,10 +27,14 @@ const raznjic = await slika('ribarska-raznjic');
 // Tekstovi stranice (gumbi u heru, naslov galerije, upit): src/content/stranice/ribarska-koliba.json
 const t = (await getEntry('stranicaRibarskaKoliba', 'ribarska-koliba'))!.data;
 // schema.org namjerno ostaje u kodu; naziv i adresa ponavljaju postavke.json (poznato ponavljanje, docs/struktura-sadrzaja.md)
+// Slika za schema.org: ista datoteka kao og:image (Osnovni.astro)
+const slikaSheme = await getImage({ src: d.naslovnica!, width: 1200, height: 630, fit: 'cover', format: 'jpg' });
 const shema = {
   '@context': 'https://schema.org',
   '@type': 'Restaurant',
   name: 'Ribarska koliba Bunčić',
+  // Adrese na produkcijsku domenu samo u produkciji (src/siteMode.mjs)
+  ...(!preview && { url: new URL(Astro.url.pathname, Astro.site).href, image: new URL(slikaSheme.src, Astro.site).href }),
   servesCuisine: ['Riba', 'Jela s ražnja', 'Domaća kuhinja'],
   telephone: formatTelefona(koliba.telefoni[0], { nbsp: false }),
   address: { '@type': 'PostalAddress', streetAddress: 'Rugvička ulica 217', postalCode: '10370', addressLocality: 'Dugo Selo', addressCountry: 'HR' },
