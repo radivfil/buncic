@@ -73,7 +73,7 @@ Polja svake lokacije:
 | `novosti` | `naslov` sekcije triju najnovijih objava, `poveznica` (tekst poveznice na /novosti) |
 | `dolazak` ("Dođite nas upoznati") | `naslov`, `tekst`, `gumb` |
 
-U kodu namjerno ostaju oznake "Adresa", "Radno vrijeme", "Otvori u Google kartama" i "Broj gostiju", `aria-label`, raspored bento kartica (id-jevi, klase, ikone) i schema.org (naziv, adresa, 1994, 40; vidi popis PRIJE OBJAVE). Granice polja broja gostiju (`min="20" max="650"`) upisane su u `index.astro`.
+U kodu namjerno ostaju oznake "Adresa", "Radno vrijeme", "Otvori u Google kartama" i "Broj gostiju", `aria-label`, raspored bento kartica (id-jevi, klase, ikone) i schema.org (naziv, adresa; vidi popis PRIJE OBJAVE). Granice polja broja gostiju (`min="20" max="650"`) upisane su u `index.astro`.
 
 ## Tekstovi stranice Vjenčanja
 
@@ -133,7 +133,7 @@ Uvod, tijelo, galerija, naslovnica i SEO (ne ulaze u CMS panel) su u `ponuda/res
 | `galerija` | `naslov` ("Oko vas, imanje") |
 | `upit` (obrazac na dnu) | `naslov`, `opis` |
 
-**"40 soba" ponavlja se na četiri mjesta i mijenja se zajedno:** `heroPodnaslov` u `stranice/smjestaj.json`, `uvod` i `seoOpis` u `ponuda/smjestaj.md` te brojka "Soba za goste" u `stranice/pocetna.json` (`uvod.brojke`). Broj soba namjerno nije polje u `postavke.json`. Ista vrijednost postoji i izvan sadržaja (meta opis i schema.org naslovnice, SEO naslov Smještaja, FAQ); cijeli popis je u `docs/napomene-za-kasnije.md`.
+**"40 soba" ponavlja se na više mjesta i mijenja se zajedno:** `heroPodnaslov` u `stranice/smjestaj.json`, `uvod` u `ponuda/smjestaj.md`, brojka "Soba za goste" u `stranice/pocetna.json` (`uvod.brojke`), FAQ i obrazac. Broj soba namjerno nije polje u `postavke.json`, a iz SEO polja i schema.org uklonjen je 7. 12. 2026. (sporan podatak); cijeli popis je u `docs/napomene-za-kasnije.md`.
 
 Uvod, tijelo, galerija, naslovnica i SEO (ne ulaze u CMS panel) su u `ponuda/smjestaj.md`; tipovi soba i galerija soba u `sekcije/smjestaj-sobe.json`, sadržaji soba u `sekcije/smjestaj-sadrzaji.json`. U kodu namjerno ostaju oznake polja brzog upita (Dolazak, Odlazak, Osobe, Sobe), okvir "Fotografije soba" s oznakom "Klijent dostavlja", `aria-label` i vrsta obrasca.
 
@@ -374,5 +374,5 @@ Lokacije, kontakti, radno vrijeme, društvene mreže i pravni podaci u podnožju
 
 Tekstovi koji su još zapisani izravno u `.astro` datotekama. Za uređivanje preko panela treba ih prebaciti u podatkovne datoteke:
 - potpisi "Blagovaonica" i "Terasa u zelenilu" (Restoran; namjerno, TODO do fotografija);
-- schema.org vrijednosti `foundingDate` i `numberOfRooms` (naslovnica) i nazivi i adrese u schema.org (naslovnica, Ribarska koliba; namjerno, popis PRIJE OBJAVE);
+- nazivi i adrese u schema.org (naslovnica, Ribarska koliba; namjerno, popis PRIJE OBJAVE);
 - Pravila privatnosti, 404, traka kolačića, chatbot (namjerno, nisu urednički sadržaj).

@@ -6,13 +6,13 @@ Stvari koje čekaju potvrdu vlasnika ili odluku. Ne mijenjati bez dogovora.
 
 Sve što se mora riješiti prije merge-a u main, pusha na GitHub, deploya ili puštanja stranice u produkciju. Detalji su u sekcijama niže. Svaka nova otvorena stavka dopisuje se ovdje i commita uz stranicu na koju se odnosi. Riješena stavka se označi s [x] i datumom, ne briše se.
 
-- [ ] **PRIJE OBJAVE: broj 40 i godina 1994. izvan sadržaja.** Meta opis i schema.org (`numberOfRooms`, `foundingDate`) naslovnice, SEO naslov i opis Smještaja, FAQ, tekst podnožja. Uskladiti s vlasnikom i ručno sa `stranice/pocetna.json` (vidi "Brojke na naslovnici").
+- [ ] **PRIJE OBJAVE: broj 40 i godina 1994. izvan sadržaja.** Uklonjeno 7. 12. 2026. (grana `faza-2-seo`) iz meta opisa, OG-a i schema.org naslovnice, Smještaja i čestih pitanja. Ostaje vidljivi tekst: FAQ, tekst podnožja i ostala mjesta iz "Sporni podaci u vidljivom tekstu". Uskladiti s vlasnikom i ručno sa `stranice/pocetna.json` (vidi "Brojke na naslovnici").
 - [ ] **PRIJE OBJAVE: nepotvrđeni podaci.** Dodatni retci radnog vremena Kleti, radno vrijeme Ribarske kolibe, kapaciteti dvorana (`potvrdeno: false`), kapacitet svečanosti na Ribarskoj kolibi "do 80 osoba", primjeri FAQ-a, recenzija i paketa s "[UNIJETI STVARNI SADRŽAJ]" (vidi "Ostale nepotvrđene vrijednosti").
 - [ ] **PRIJE OBJAVE: podzemna garaža.** Potvrditi s vlasnikom ili ukloniti na sva tri mjesta (vidi "Garaža").
 - [ ] **PRIJE OBJAVE: Konoba Barba.** Telefon i radno vrijeme 06:00 - 23:00 sa stare stranice, potvrditi s vlasnikom.
 - [ ] **PRIJE OBJAVE: demo oznake i fotografije.** Oznaka "Klijent dostavlja" (fotografije soba), okviri TODO-slika (dvorane Sala Terasa i Nova sala, Izleti u prirodi, Slastičarnica), fotografije označene "ZAMIJENITI PRIJE LAUNCHA", oznake "Primjer". Galerije Restorana i Cateringa vezane su uz tri fiksna položaja; raspored i potpisi ("Blagovaonica", "Terasa u zelenilu" u kodu, TODO) riješiti kad stignu fotografije.
 - [ ] **PRIJE OBJAVE: tekst "svega nadomak Zagreba"** na Smještaju (vidi "Pitanje 8").
-- [ ] **PRIJE OBJAVE: SEO.** `src/siteMode.mjs` je `preview` (noindex, bez sitemapa, canonicala i og:url); za produkciju prebaciti u `production` (`docs/objava-i-povratak.md`). Provjeriti SEO naslove i opise (`ponuda/*.md` te `seo` u `stranice/pocetna.json`, `stranice/kontakt.json` i `stranice/novosti.json`; pojedine objave koriste svoj naslov i sažetak) i Search Console (`PUBLIC_GSC_VERIFIKACIJA` prazan).
+- [ ] **PRIJE OBJAVE: SEO.** `src/siteMode.mjs` je `preview` (noindex, bez sitemapa, canonicala i og:url); za produkciju prebaciti u `production` (`docs/objava-i-povratak.md`). Provjeriti SEO naslove i opise (`ponuda/*.md` te `seo` u `stranice/pocetna.json`, `stranice/kontakt.json` i `stranice/novosti.json`; pojedine objave koriste svoj naslov i sažetak) i Search Console (`PUBLIC_GSC_VERIFIKACIJA` prazan). Tehnički dio pregledan je 7. 12. 2026., uključujući probni production build; što još ostaje piše u `docs/seo-izvjesce.md`, "Što ostaje za objavu".
 - [ ] **PRIJE OBJAVE: privola za kolačiće.** Traka (`Kolacici.astro`) nudi analitičke kolačiće (Google Analytics), a `Analitika.astro` je placeholder bez `PUBLIC_GA_ID`. Odlučiti: uključiti GA4 ili ukloniti analitičku opciju; uskladiti s Pravilima privatnosti.
 - [ ] **PRIJE OBJAVE: schema.org ponavlja podatke iz `postavke.json`.** Ribarska koliba: naziv "Ribarska koliba Bunčić", ulica i poštanski broj upisani u `ribarska-koliba.astro` (i adrese u schema.org naslovnice, `index.astro`). Provjeriti da se slažu s `postavke.json`; kasnije izvesti iz postavki.
 - [ ] **PRIJE OBJAVE: granice broja gostiju.** Granice broja gostiju na naslovnici (min 20, max 650) ne poklapaju se s klizačem na Vjenčanjima (10 do najvećeg kapaciteta). Odlučiti točne vrijednosti i po mogućnosti čitati iz postavke.json. (Naslovnica: `index.astro`, polje `gosti`; Vjenčanja: `OdabirDvorane.astro`, min 10 i početno 120 u kodu, max = najveći `kapacitet` u `dvorane.json`, trenutno 320.) Na naslovnici se može upisati npr. 400 gostiju, ali Vjenčanja to tiho srežu na najveći kapacitet (trenutno 320, Sala Terasa) bez poruke. Popravak: min i početnu vrijednost držati na jednom mjestu, a max iz dvorane.json u obje komponente.
@@ -78,16 +78,31 @@ Tri brojke u uvodu naslovnice ostaju kakve jesu (odluka vlasnika, faza 1d, dio 3
 
 | Vrijednost | Mjesto | Datoteka |
 |---|---|---|
-| 1994 | schema.org `foundingDate` naslovnice | `src/pages/index.astro` |
-| 1994., 40 soba | meta opis naslovnice | `src/content/stranice/pocetna.json` (`seo.opis`) |
 | 1994. | tekst u podnožju "Gostima otvoreno od 1994." | `src/content/stranice/podnoznje.json` (`opis`) |
 | 1994. | slogan | `src/content/postavke/postavke.json` |
-| 40 | schema.org `numberOfRooms` naslovnice | `src/pages/index.astro` |
 | 40 soba | hero Smještaja "40 soba na imanju, …" | `src/content/stranice/smjestaj.json` (`heroPodnaslov`) |
-| 40 soba | SEO naslov i opis Smještaja | `src/content/ponuda/smjestaj.md` |
+| 40 soba | uvod Smještaja (`uvod`; stranica ga trenutačno ne prikazuje) | `src/content/ponuda/smjestaj.md` |
+| 40 | obrazac za smještaj, najveći broj soba i poruka o pogrešci | `src/components/Obrazac.astro` |
 | 40 soba | Česta pitanja (smještaj gostiju) | `src/content/faq/faq.json` |
 
-Meta opis naslovnice, tekst podnožja i hero rečenica Smještaja već su u podatkovnim datotekama (izdvajanje tekstova); prijedlog za fazu panela: schema.org vrijednosti izvesti iz `uvod.brojke`.
+Iz meta opisa, OG-a i schema.org godina i broj soba uklonjeni su 7. 12. 2026. Kad vlasnik potvrdi vrijednosti, mogu se vratiti u schema.org naslovnice (`foundingDate`, `numberOfRooms` u `src/pages/index.astro`).
+
+## Sporni podaci u vidljivom tekstu (7. 12. 2026.)
+
+Vidljivi tekst nije mijenjan jer odlučuje vlasnik. U meta opisima, OG-u i schema.org ovih podataka više nema.
+
+| Podatak | Pitanje | Gdje se vidi | Datoteka |
+|---|---|---|---|
+| Godina 1994. | 1 | Početna (brojke), podnožje svih stranica | vidi tablicu iznad |
+| Broj soba (40) | 6 | Početna (brojke), Smještaj, česta pitanja na Vjenčanjima, obrazac za smještaj | vidi tablicu iznad |
+| Kapacitet Ribarske kolibe (80 i 90) | 3 | Ribarska koliba; kartica dvorane na Vjenčanjima i Proslavama | `sekcije/ribarska-uvod.json`, `dvorane/dvorane.json` |
+| Podzemna garaža, parking pod nadzorom | 11 | Smještaj, Kontakt, česta pitanja | vidi "Garaža" |
+| Radno vrijeme Konobe Barba | 9 | podnožje svih stranica | `postavke/postavke.json` |
+| Dodatni telefoni | 10 | Kontakt, podnožje, karta na Ribarskoj kolibi | `postavke/postavke.json` |
+| Svadbe od 7 do 6 sati | 8 | česta pitanja, Kontakt, podnožje svih stranica | `faq/faq.json`, `postavke/postavke.json` |
+| Recepcija 0-24 (nije ponovno potvrđena) | nije u tablici | Smještaj, česta pitanja, Kontakt, podnožje svih stranica | `sekcije/smjestaj-sadrzaji.json`, `faq/faq.json`, `postavke/postavke.json` |
+
+Odgovori "do-kada" i "smjestaj" iz čestih pitanja isključeni su iz schema.org popisom `sporno` u `src/components/CestaPitanja.astro`. Kad vlasnik potvrdi odgovor, ukloniti njegov id s popisa.
 
 ## Ostale nepotvrđene vrijednosti i TODO-ovi
 
@@ -151,6 +166,9 @@ U panelu su: novosti i događanja (ista kolekcija), tekstovi stranica (`stranice
 | 6 | Treba li panel sam smanjivati velike fotografije? | Nije uključeno jer podrška u 0.266.0 nije provjerena. Ograničenje je 10 MB za sve datoteke; 5 MB za fotografije je samo preporuka u hintu. |
 | 7 | Treba li `docs/uputa-cms.md` dodati u git? | RIJEŠENO 7. 12. 2026.: da, dodana s `git add -f`; isto vrijedi za nove docs datoteke u daljnjim fazama. |
 | 8 | Natpisi fotografija na Restoranu: polje `potpis` ili ostaju u kodu? | Čeka odluku, nije implementirano. |
+| 9 | Treba li internim linkovima dodati završnu kosu crtu (`/kontakt/` umjesto `/kontakt`)? | Linkovi rade, ali statički hosting obično dodaje jedno preusmjeravanje. Preporuka: uskladiti kad se potvrdi hosting. |
+| 10 | Treba li na `/novosti/` ispraviti preskočenu razinu naslova (iza H1 slijedi H3 istaknute objave)? | Sitnica za pristupačnost. Preporuka: u fazi testiranja. |
+| 11 | Je li konačna adresa `buncic.hr` ili `www.buncic.hr`? | Canonical, sitemap i schema.org koriste `https://buncic.hr`. Ovisi o odluci u "DNS i domena". |
 
 ## DNS i domena (Kuhada)
 
