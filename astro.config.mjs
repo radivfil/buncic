@@ -3,7 +3,14 @@ import { defineConfig } from 'astro/config';
 
 import tailwindcss from '@tailwindcss/vite';
 import sitemap from '@astrojs/sitemap';
-import { preview } from './src/siteMode.mjs';
+import { rm } from 'node:fs/promises';
+import { panelUProdukciji, preview } from './src/siteMode.mjs';
+
+/** CMS panel nema prijavu, pa se iz produkcijskog builda izbacuje (public/admin ostaje za lokalni rad). @type {import('astro').AstroIntegration} */
+const bezPanela = {
+  name: 'bez-panela',
+  hooks: { 'astro:build:done': ({ dir }) => rm(new URL('admin/', dir), { recursive: true, force: true }) },
+};
 
 // Statički build za Cloudflare Pages (build naredba: npm run build, izlaz: dist)
 export default defineConfig({
@@ -15,5 +22,5 @@ export default defineConfig({
     plugins: [tailwindcss()],
   },
   // Sitemap samo u produkciji; u preview načinu stranica se ne smije indeksirati (src/siteMode.mjs)
-  integrations: preview ? [] : [sitemap({ i18n: undefined, filter: (url) => !url.includes('/404') })],
+  integrations: preview ? [] : [sitemap({ i18n: undefined, filter: (url) => !url.includes('/404') }), ...(panelUProdukciji ? [] : [bezPanela])],
 });
