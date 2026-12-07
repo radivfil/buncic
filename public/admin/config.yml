@@ -82,3 +82,427 @@ collections:
         # Bez umetanja slika u tekst: slika bi mogla ostati bez opisa, a stranica je predviđena za jednu fotografiju
         editor_components: []
         hint: Obavezno. Za događanje napišite datum, vrijeme, mjesto i način rezervacije.
+
+  # Tekstovi stranica: src/content/stranice/*.json (jedna datoteka = jedna stranica, sheme stranica* u src/content.config.ts).
+  # Datoteke su fiksne ("files": nema stvaranja ni brisanja). JSON ima niz s jednim zapisom na korijenu, zato list s root: true.
+  # Izvan panela (čuva se pri spremanju): id, seo, karta (kontakt.json, garaža nije potvrđena).
+  # Polja unutar objekata i popisa koja vlasnik ne mijenja su widget: hidden, da se sigurno sačuvaju.
+  - name: stranice
+    label: Tekstovi stranica
+    description: Naslovi, uvodi i tekstovi gumba po stranicama. Stranice se ne mogu dodavati ni brisati.
+    files:
+      - name: pocetna
+        label: Početna
+        file: src/content/stranice/pocetna.json
+        fields:
+          - name: zapis
+            label: Početna
+            widget: list
+            root: true
+            min: 1
+            max: 1
+            allow_add: false
+            allow_remove: false
+            allow_reorder: false
+            summary: Početna
+            fields:
+              - name: hero
+                label: Vrh stranice (preko fotografije)
+                widget: object
+                fields:
+                  - { name: nadnaslov, label: Mali redak iznad naslova, widget: string, maxlength: 60 }
+                  - { name: naslov, label: Naslov, widget: string, maxlength: 60, hint: 'Prvi dio naslova, običnim slovima.' }
+                  - { name: naslovIstaknuto, label: 'Naslov, istaknuti dio', widget: string, maxlength: 60, hint: 'Nastavak naslova, u kurzivu.' }
+                  - { name: podnaslov, label: Rečenica ispod naslova, widget: text, maxlength: 200 }
+                  - { name: gumb, label: 'Prvi gumb (vodi na Kontakt)', widget: string, maxlength: 30 }
+                  - { name: gumbPonuda, label: 'Drugi gumb (vodi na ponudu)', widget: string, maxlength: 30 }
+              - name: uvod
+                label: Uvod "Dobro došli"
+                widget: object
+                fields:
+                  - { name: naslov, label: Naslov, widget: string, maxlength: 80 }
+                  - { name: tekst, label: Tekst, widget: text, maxlength: 600 }
+                  - name: brojke
+                    label: Brojke
+                    label_singular: Brojka
+                    widget: list
+                    min: 3
+                    max: 3
+                    allow_add: false
+                    allow_remove: false
+                    allow_reorder: false
+                    summary: '{{fields.oznaka}}: {{fields.vrijednost}}'
+                    hint: Uvijek tri brojke. Godina otvaranja i broj soba pišu i na drugim mjestima na stranici; prije promjene javite se programeru.
+                    fields:
+                      - { name: oznaka, label: Oznaka, widget: string, maxlength: 30 }
+                      - { name: vrijednost, label: Vrijednost, widget: string, maxlength: 10, hint: 'Kratko, npr. 40 ili 30+.' }
+                  - { name: napomena, widget: hidden }
+              - name: ponuda
+                label: Kartice ponude
+                widget: object
+                fields:
+                  - { name: naslov, label: Naslov iznad kartica, widget: string, maxlength: 80 }
+              - name: gosti
+                label: Blok "Koliko gostiju očekujete?"
+                widget: object
+                fields:
+                  - { name: naslov, label: Naslov, widget: string, maxlength: 80, hint: 'Isti naslov je i na stranici Vjenčanja; promijenite ga na oba mjesta.' }
+                  - { name: podnaslov, label: Rečenica ispod naslova, widget: text, maxlength: 200 }
+                  - { name: tekstGumba, label: Gumb, widget: string, maxlength: 30 }
+              - name: godina
+                label: Događanja "Klet kroz godinu"
+                widget: object
+                fields:
+                  - { name: naslov, label: Naslov, widget: string, maxlength: 80 }
+                  - { name: podnaslov, label: Uvodni tekst, widget: text, maxlength: 300 }
+                  - name: dogadanja
+                    label: Stalna događanja kroz godinu
+                    label_singular: Događanje
+                    widget: list
+                    min: 6
+                    max: 6
+                    allow_add: false
+                    allow_remove: false
+                    allow_reorder: false
+                    summary: '{{fields.kada}}: {{fields.naslov}}'
+                    hint: Uvijek šest događanja; mijenja se njihov tekst. Pojedinačno događanje s datumom objavite u "Novosti i događanja".
+                    fields:
+                      - { name: kada, label: Kada, widget: string, maxlength: 30, hint: 'Npr. Studeni ili Svake nedjelje.' }
+                      - { name: naslov, label: Naziv, widget: string, maxlength: 50 }
+                      - { name: opis, label: Opis, widget: text, maxlength: 150 }
+              - name: priroda
+                label: Sekcija o imanju i prirodi
+                widget: object
+                fields:
+                  - { name: naslov, label: Naslov, widget: string, maxlength: 80 }
+                  - { name: tekst, label: Tekst, widget: text, maxlength: 400 }
+                  - name: poveznica
+                    label: Poveznica
+                    widget: object
+                    fields:
+                      - { name: tekst, label: Tekst poveznice, widget: string, maxlength: 40 }
+                      - { name: href, widget: hidden }
+              - name: novosti
+                label: Najnovije objave
+                widget: object
+                fields:
+                  - { name: naslov, label: Naslov, widget: string, maxlength: 60 }
+                  - { name: poveznica, label: 'Tekst poveznice na sve objave', widget: string, maxlength: 30 }
+              - name: dolazak
+                label: Sekcija "Dođite nas upoznati"
+                widget: object
+                fields:
+                  - { name: naslov, label: Naslov, widget: string, maxlength: 80 }
+                  - { name: tekst, label: Tekst, widget: text, maxlength: 300 }
+                  - { name: gumb, label: Gumb, widget: string, maxlength: 30 }
+
+      - name: vjencanja
+        label: Vjenčanja
+        file: src/content/stranice/vjencanja.json
+        fields:
+          - name: zapis
+            label: Vjenčanja
+            widget: list
+            root: true
+            min: 1
+            max: 1
+            allow_add: false
+            allow_remove: false
+            allow_reorder: false
+            summary: Vjenčanja
+            fields:
+              - { name: heroPodnaslov, label: Rečenica ispod glavnog naslova, widget: text, maxlength: 200 }
+              - { name: heroGumb, label: Gumb na vrhu stranice, widget: string, maxlength: 30 }
+              - name: ukljuceno
+                label: Što je uključeno
+                widget: object
+                fields:
+                  - { name: naslov, label: Naslov, widget: string, maxlength: 80 }
+                  - name: skupine
+                    label: Skupine
+                    label_singular: Skupina
+                    widget: list
+                    min: 3
+                    max: 3
+                    allow_add: false
+                    allow_remove: false
+                    allow_reorder: false
+                    summary: '{{fields.naslov}}'
+                    hint: Uvijek tri skupine; mijenja se njihov tekst.
+                    fields:
+                      - { name: naslov, label: Naziv skupine, widget: string, maxlength: 40 }
+                      - { name: ikona, widget: hidden }
+                      - name: stavke
+                        label: Stavke
+                        label_singular: Stavka
+                        widget: list
+                        allow_add: false
+                        allow_remove: false
+                        allow_reorder: false
+                        field: { name: stavka, label: Stavka, widget: string, maxlength: 80 }
+              - name: odabir
+                label: Odabir dvorane "Koliko gostiju očekujete?"
+                widget: object
+                fields:
+                  - { name: naslov, label: Naslov, widget: string, maxlength: 80, hint: 'Isti naslov je i na Početnoj; promijenite ga na oba mjesta.' }
+                  - { name: podnaslov, label: Rečenica ispod naslova, widget: text, maxlength: 200 }
+                  - { name: oznakaPrimjer, widget: hidden }
+                  - { name: napomenaSpajanje, label: Napomena o spajanju dvorana, widget: text, maxlength: 200 }
+              - name: galerija
+                label: Galerija
+                widget: object
+                fields:
+                  - { name: naslov, label: Naslov, widget: string, maxlength: 80 }
+              - name: manifest
+                label: Tekst preko fotografije
+                widget: object
+                fields:
+                  - { name: naslov, label: Prva rečenica, widget: string, maxlength: 80 }
+                  - { name: naslovIstaknuto, label: 'Druga rečenica (kurziv)', widget: string, maxlength: 80 }
+              - name: paketi
+                label: Naslovi uz pakete
+                widget: object
+                fields:
+                  - { name: naslov, label: Naslov, widget: string, maxlength: 80 }
+                  - { name: podnaslov, label: Rečenica ispod naslova, widget: text, maxlength: 200 }
+                  - { name: tekstGumba, label: Gumb na paketu, widget: string, maxlength: 30 }
+              - name: recenzije
+                label: Naslov uz iskustva mladenaca
+                widget: object
+                fields:
+                  - { name: naslov, label: Naslov, widget: string, maxlength: 80 }
+              - name: faq
+                label: Naslov uz česta pitanja
+                widget: object
+                fields:
+                  - { name: naslov, label: Naslov, widget: string, maxlength: 80 }
+              - name: upit
+                label: Obrazac na dnu stranice
+                widget: object
+                fields:
+                  - { name: naslov, label: Naslov, widget: string, maxlength: 80 }
+                  - { name: opis, label: Opis, widget: text, maxlength: 200 }
+
+      - name: proslave
+        label: Proslave i svečanosti
+        file: src/content/stranice/proslave.json
+        fields:
+          - name: zapis
+            label: Proslave i svečanosti
+            widget: list
+            root: true
+            min: 1
+            max: 1
+            allow_add: false
+            allow_remove: false
+            allow_reorder: false
+            summary: Proslave i svečanosti
+            fields:
+              - { name: heroNaslov, label: Glavni naslov, widget: string, maxlength: 40, hint: 'Naziv stranice piše i u izborniku; prije promjene javite se programeru.' }
+              - { name: heroNaslovIstaknuto, label: 'Glavni naslov, istaknuti dio (kurziv)', widget: string, maxlength: 40 }
+              - { name: heroGumb, label: Gumb na vrhu stranice, widget: string, maxlength: 30 }
+              - name: upit
+                label: Obrazac na dnu stranice
+                widget: object
+                fields:
+                  - { name: naslov, label: Naslov, widget: string, maxlength: 80 }
+                  - { name: opis, label: Opis, widget: text, maxlength: 200 }
+
+      - name: restoran
+        label: À la carte restoran
+        file: src/content/stranice/restoran.json
+        fields:
+          - name: zapis
+            label: À la carte restoran
+            widget: list
+            root: true
+            min: 1
+            max: 1
+            allow_add: false
+            allow_remove: false
+            allow_reorder: false
+            summary: À la carte restoran
+            fields:
+              - { name: heroNaslov, label: Glavni naslov, widget: string, maxlength: 40, hint: 'Naziv stranice piše i u izborniku; prije promjene javite se programeru.' }
+              - { name: heroNaslovIstaknuto, label: 'Glavni naslov, istaknuti dio (kurziv)', widget: string, maxlength: 40 }
+              - name: upit
+                label: Obrazac na dnu stranice
+                widget: object
+                fields:
+                  - { name: naslov, label: Naslov, widget: string, maxlength: 80 }
+                  - { name: opis, label: Opis, widget: text, maxlength: 200 }
+
+      - name: smjestaj
+        label: Smještaj
+        file: src/content/stranice/smjestaj.json
+        fields:
+          - name: zapis
+            label: Smještaj
+            widget: list
+            root: true
+            min: 1
+            max: 1
+            allow_add: false
+            allow_remove: false
+            allow_reorder: false
+            summary: Smještaj
+            fields:
+              - { name: heroNaslov, label: Glavni naslov, widget: string, maxlength: 60 }
+              - { name: heroPodnaslov, label: Rečenica ispod glavnog naslova, widget: text, maxlength: 200, hint: 'Broj soba piše i na drugim mjestima na stranici; prije promjene broja javite se programeru.' }
+              - { name: heroGumb, label: Gumb na vrhu stranice, widget: string, maxlength: 30 }
+              - name: galerija
+                label: Galerija
+                widget: object
+                fields:
+                  - { name: naslov, label: Naslov, widget: string, maxlength: 80 }
+              - name: upit
+                label: Obrazac na dnu stranice
+                widget: object
+                fields:
+                  - { name: naslov, label: Naslov, widget: string, maxlength: 80 }
+                  - { name: opis, label: Opis, widget: text, maxlength: 200 }
+
+      - name: catering
+        label: Catering
+        file: src/content/stranice/catering.json
+        fields:
+          - name: zapis
+            label: Catering
+            widget: list
+            root: true
+            min: 1
+            max: 1
+            allow_add: false
+            allow_remove: false
+            allow_reorder: false
+            summary: Catering
+            fields:
+              - { name: heroNaslov, label: Glavni naslov, widget: string, maxlength: 40, hint: 'Naziv stranice piše i u izborniku; prije promjene javite se programeru.' }
+              - { name: heroNaslovIstaknuto, label: 'Glavni naslov, istaknuti dio (kurziv)', widget: string, maxlength: 40 }
+              - { name: heroGumb, label: Gumb na vrhu stranice, widget: string, maxlength: 30 }
+              - name: prigode
+                label: Prigode u pomičnoj traci
+                label_singular: Prigoda
+                widget: list
+                min: 1
+                allow_add: false
+                allow_remove: false
+                allow_reorder: false
+                field: { name: prigoda, label: Prigoda, widget: string, maxlength: 40 }
+              - name: upit
+                label: Obrazac na dnu stranice
+                widget: object
+                fields:
+                  - { name: naslov, label: Naslov, widget: string, maxlength: 80 }
+                  - { name: opis, label: Opis, widget: text, maxlength: 200 }
+
+      - name: ribarska-koliba
+        label: Ribarska koliba
+        file: src/content/stranice/ribarska-koliba.json
+        fields:
+          - name: zapis
+            label: Ribarska koliba
+            widget: list
+            root: true
+            min: 1
+            max: 1
+            allow_add: false
+            allow_remove: false
+            allow_reorder: false
+            summary: Ribarska koliba
+            fields:
+              - { name: heroGumb, label: 'Prvi gumb (telefonski poziv)', widget: string, maxlength: 30 }
+              - { name: heroGumbKarta, label: 'Drugi gumb (vodi na kartu)', widget: string, maxlength: 30 }
+              - name: galerija
+                label: Galerija
+                widget: object
+                fields:
+                  - { name: naslov, label: Naslov, widget: string, maxlength: 80 }
+              - name: upit
+                label: Obrazac na dnu stranice
+                widget: object
+                fields:
+                  - { name: naslov, label: Naslov, widget: string, maxlength: 80 }
+                  - { name: opis, label: Opis, widget: text, maxlength: 200 }
+
+      - name: kontakt
+        label: Kontakt
+        file: src/content/stranice/kontakt.json
+        fields:
+          - name: zapis
+            label: Kontakt
+            widget: list
+            root: true
+            min: 1
+            max: 1
+            allow_add: false
+            allow_remove: false
+            allow_reorder: false
+            summary: Kontakt
+            fields:
+              - { name: heroNaslov, label: Glavni naslov, widget: string, maxlength: 60 }
+              - { name: heroPodnaslov, label: Rečenica ispod glavnog naslova, widget: text, maxlength: 200 }
+              - name: upit
+                label: Obrazac
+                widget: object
+                fields:
+                  - { name: naslov, label: Naslov, widget: string, maxlength: 80 }
+                  - name: kartice
+                    label: Nazivi vrsta upita
+                    widget: object
+                    fields:
+                      - { name: dogadjaj, label: Vjenčanja i proslave, widget: string, maxlength: 30 }
+                      - { name: smjestaj, label: Smještaj, widget: string, maxlength: 30 }
+                      - { name: opci, label: Opći upit, widget: string, maxlength: 30 }
+              - name: lokacije
+                label: Popis lokacija
+                widget: object
+                fields:
+                  - { name: naslov, label: Naslov, widget: string, maxlength: 60 }
+
+      - name: novosti
+        label: Stranica Novosti i događanja
+        file: src/content/stranice/novosti.json
+        fields:
+          - name: zapis
+            label: Stranica Novosti i događanja
+            widget: list
+            root: true
+            min: 1
+            max: 1
+            allow_add: false
+            allow_remove: false
+            allow_reorder: false
+            summary: Stranica Novosti i događanja
+            fields:
+              - { name: heroNaslov, label: Glavni naslov, widget: string, maxlength: 60, hint: 'Isti naziv piše u izborniku i na Početnoj; prije promjene javite se programeru.' }
+              - { name: heroPodnaslov, label: Rečenica ispod glavnog naslova, widget: text, maxlength: 200 }
+              - name: popis
+                label: Popis objava
+                widget: object
+                fields:
+                  - { name: naslov, label: Naslov, widget: string, maxlength: 60 }
+              - name: objava
+                label: Pojedina objava
+                widget: object
+                fields:
+                  - { name: gumb, label: Gumb ispod teksta objave, widget: string, maxlength: 30 }
+                  - { name: ostaleNaslov, label: Naslov iznad ostalih objava, widget: string, maxlength: 60 }
+
+      - name: podnozje
+        label: Podnožje (sve stranice)
+        file: src/content/stranice/podnoznje.json
+        fields:
+          - name: zapis
+            label: Podnožje
+            widget: list
+            root: true
+            min: 1
+            max: 1
+            allow_add: false
+            allow_remove: false
+            allow_reorder: false
+            summary: Podnožje
+            fields:
+              - { name: opis, label: Tekst ispod loga, widget: text, maxlength: 200, hint: 'Godina otvaranja piše i na drugim mjestima na stranici; prije promjene godine javite se programeru.' }
+              - { name: gumb, label: 'Gumb (vodi na Kontakt)', widget: string, maxlength: 30 }
