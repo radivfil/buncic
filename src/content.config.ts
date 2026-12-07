@@ -405,8 +405,8 @@ const dokumenti = defineCollection({
   loader: file('./src/content/dokumenti/dokumenti.json'),
   schema: z.object({
     naziv: z.string(),
-    /** Putanja od korijena stranice, npr. /dokumenti/a-la-carte-jelovnik.pdf (datoteka u public/) */
-    putanja: z.string().startsWith('/dokumenti/'),
+    /** Putanja od korijena stranice, npr. /dokumenti/a-la-carte-jelovnik.pdf (datoteka u public/); samo PDF */
+    putanja: z.string().regex(/^\/dokumenti\/.+\.pdf$/i, 'Dokument mora biti PDF u mapi /dokumenti/'),
     /** id stranice iz ponuda/ na kojoj se prikazuje gumb */
     stranica: reference('ponuda'),
     tekstGumba: z.string(),

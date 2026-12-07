@@ -603,3 +603,44 @@ collections:
                     maxlength: 150
                     pattern: ['^.{10,150}$', 'Opišite fotografiju jednom rečenicom (od 10 do 150 znakova).']
                     hint: Obavezno. Ako piše "TODO-slika", uz novu fotografiju upišite pravi opis.
+
+  # Dokumenti: src/content/dokumenti/dokumenti.json, datoteke u public/dokumenti/. Zamjena PDF-a i teksta, bez dodavanja i brisanja zapisa.
+  # Izvan panela (čuva se pri spremanju): id, velicina (stranica je računa iz datoteke), izvor.
+  - name: dokumenti
+    label: Dokumenti (jelovnici i brošura)
+    description: PDF-ovi koje gosti otvaraju gumbom na stranici. PDF se zamjenjuje novim; stari PDF ne brišite.
+    media_folder: /public/dokumenti
+    public_folder: /dokumenti
+    files:
+      - name: dokumenti
+        label: Svi dokumenti
+        file: src/content/dokumenti/dokumenti.json
+        fields:
+          - name: zapisi
+            label: Dokumenti
+            label_singular: Dokument
+            widget: list
+            root: true
+            min: 4
+            max: 4
+            allow_add: false
+            allow_remove: false
+            allow_reorder: false
+            summary: '{{fields.naziv}}'
+            fields:
+              - { name: naziv, label: Naziv dokumenta, widget: string, maxlength: 80 }
+              - name: putanja
+                label: PDF datoteka
+                widget: file
+                accept: .pdf
+                hint: Obavezno, samo PDF do 10 MB. Novoj datoteci dajte novi naziv, npr. jelovnik-2027.pdf.
+              - name: stranica
+                label: Stranica na kojoj je gumb
+                widget: select
+                options:
+                  - { label: Vjenčanja, value: vjencanja }
+                  - { label: Proslave i svečanosti, value: proslave }
+                  - { label: À la carte restoran, value: restoran }
+                  - { label: Ribarska koliba, value: ribarska-koliba }
+              - { name: tekstGumba, label: Tekst gumba, widget: string, maxlength: 40, hint: 'Npr. Cijeli jelovnik. Veličina datoteke dopisuje se sama.' }
+              - { name: opis, label: Kratki opis, widget: text, required: false, maxlength: 150, hint: 'Nije obavezno. Vidi se na stranicama Restoran i Ribarska koliba.' }
