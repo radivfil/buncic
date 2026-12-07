@@ -73,6 +73,7 @@ const t = (await getEntry('stranicaNovosti', 'novosti'))!.data;
           widths={[480, 800, 1080]}
           sizes="(min-width: 1024px) 38vw, 100vw"
           loading="eager"
+          fetchpriority="high"
           class="w-full"
         />
       </div>
