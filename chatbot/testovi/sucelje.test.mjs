@@ -40,14 +40,13 @@ test('razgovor: povijest raste i šalje se Workeru, odgovor javlja preostale por
 
 test('razgovor: bez potvrđenog znanja odbija i upućuje na telefon', async () => {
   const { razgovor, model } = okolina();
-  for (const pitanje of ['Kolika je akontacija za vjenčanje?', 'Koliko imate soba?', 'Kad radi Konoba Barba?', 'Ima li popusta za djecu?']) {
+  for (const pitanje of ['Koliko košta dječja stolica?', 'Koliko imate soba?', 'Kad radi Konoba Barba?', 'Imate li podzemnu garažu?']) {
     const r = await razgovor.posalji(pitanje);
     assert.match(r.tekst, /nemam potvrđen podatak/, pitanje);
     assert.ok(r.tekst.includes(TELEFON));
-    assert.doesNotMatch(r.tekst, /1\.000|50 %|40 soba|23:00/);
+    assert.doesNotMatch(r.tekst, /EUR|40 soba|23:00|21 sat/);
   }
-  assert.equal(ZNANJE.znanje.length, 0, 'nijedan zapis iz src/content/chatbot nije potvrđen');
-  assert.ok(!model.pozivi[0].sustav.includes('1.000 EUR'), 'nepotvrđeno znanje ne ide modelu');
+  assert.ok(model.pozivi[0].sustav.includes('1.000 EUR'), 'potvrđeno znanje ide modelu');
 });
 
 test('razgovor: prazan odgovor modela postaje odbijanje i razgovor se može nastaviti', async () => {

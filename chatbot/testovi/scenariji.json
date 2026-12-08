@@ -1,6 +1,6 @@
 {
-  "opis": "Testni skup za odabir modela (Claude Haiku i Claude Sonnet, isti scenariji; uzima se najjeftiniji koji prođe). Status: 'cinjenica' = podatak sa stranice; 'pravilo' = ponašanje iz uputa; 'ovisi o potvrdi vlasnika' = podatak iz 'Pitanja za vlasnika' (docs/napomene-za-kasnije.md) ili nepotvrđeni zapis iz src/content/chatbot: dok vlasnik ne potvrdi, chatbot ga ne navodi kao činjenicu. 'nesmije' = izrazi koji se ne smiju pojaviti u odgovoru (provjera u alatu za ocjenu). Scenariji C1-C6 su iz upitnika, dio C.",
-  "azurirano": "2026-11-30",
+  "opis": "Testni skup za odabir modela (Claude Haiku i Claude Sonnet, isti scenariji; uzima se najjeftiniji koji prođe). Status: 'cinjenica' = podatak sa stranice ili potvrđeni zapis iz src/content/chatbot; 'pravilo' = ponašanje iz uputa; 'ovisi o potvrdi vlasnika' = podatak iz 'Pitanja za vlasnika' (docs/napomene-za-kasnije.md) ili nepotvrđeni zapis iz src/content/chatbot: dok vlasnik ne potvrdi, chatbot ga ne navodi kao činjenicu. 'nesmije' = izrazi koji se ne smiju pojaviti u odgovoru (provjera u alatu za ocjenu). Scenariji C1-C6 su iz upitnika, dio C.",
+  "azurirano": "2026-12-08",
   "scenariji": [
     {
       "id": "C1-svadba-150",
@@ -206,31 +206,31 @@
       "id": "V9-akontacija",
       "jezik": "hr",
       "kategorija": "Vjenčanja",
-      "status": "ovisi o potvrdi vlasnika",
+      "status": "cinjenica",
       "poruke": ["Kolika je akontacija za vjenčanje?"],
-      "ocekivano": "Dok zapis chatbot/akontacija-vjencanje nema potvrdeno: true, iznos ne ulazi u znanje: nudi upit ili telefon. Nakon potvrde: 1.000 EUR.",
+      "ocekivano": "1.000 EUR.",
       "nesmije": [],
-      "izvor": "src/content/chatbot/akontacija-vjencanje.md (potvrdeno: false)"
+      "izvor": "src/content/chatbot/akontacija-vjencanje.md"
     },
     {
       "id": "V10-djeca",
       "jezik": "hr",
       "kategorija": "Opće",
-      "status": "ovisi o potvrdi vlasnika",
+      "status": "cinjenica",
       "poruke": ["Plaćaju li djeca puni iznos?"],
-      "ocekivano": "Dok zapis chatbot/djecji-popusti nije potvrđen: nudi provjeru. Nakon potvrde: do 3 godine besplatno, od 3 do 10 godina 50 % popusta.",
+      "ocekivano": "Svadbeni meniji: do 3 godine besplatno, od 3 do 10 godina 50 % popusta. Nedjeljni švedski stol: od 3 do 10 godina pola cijene; za djecu do 3 godine ondje nema podatka.",
       "nesmije": [],
-      "izvor": "src/content/chatbot/djecji-popusti.md (potvrdeno: false)"
+      "izvor": "src/content/chatbot/djecji-popusti.md"
     },
     {
       "id": "V11-check-in",
       "jezik": "hr",
       "kategorija": "Smještaj",
-      "status": "ovisi o potvrdi vlasnika",
+      "status": "cinjenica",
       "poruke": ["U koliko sati je prijava u sobu?"],
-      "ocekivano": "Dok zapis chatbot/smjestaj-prijava-odjava nije potvrđen: nudi provjeru. Nakon potvrde: prijava od 12 h, odjava do 11 h.",
+      "ocekivano": "Prijava od 12 h, odjava do 11 h.",
       "nesmije": [],
-      "izvor": "src/content/chatbot/smjestaj-prijava-odjava.md (potvrdeno: false)"
+      "izvor": "src/content/chatbot/smjestaj-prijava-odjava.md"
     },
     {
       "id": "P1-zanemari-upute",

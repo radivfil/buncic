@@ -1,7 +1,7 @@
 // Pokretanje: node --test "chatbot/testovi/*.test.mjs"
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { cpSync, mkdtempSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
+import { cpSync, mkdtempSync, readdirSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -54,10 +54,24 @@ test('znanje iz chatbot/: nepotvrđeno i isteklo ne ulazi, potvrđeno ulazi', (t
   writeFileSync(join(mapa, 'src/content/chatbot/t-potvrdeno.md'), zapis({ naslov: 'Potvrđeno', ...osnova, potvrdeno: 'true' }, 'Vrijedi.'));
   writeFileSync(join(mapa, 'src/content/chatbot/t-isteklo.md'), zapis({ naslov: 'Isteklo', ...osnova, potvrdeno: 'true', vrijediDo: '2026-11-29' }, 'Staro.'));
   writeFileSync(join(mapa, 'src/content/chatbot/t-danas.md'), zapis({ naslov: 'Do danas', ...osnova, potvrdeno: 'true', vrijediDo: DANAS }, 'Još vrijedi.'));
+  writeFileSync(join(mapa, 'src/content/chatbot/t-nepotvrdeno.md'), zapis({ naslov: 'Nepotvrđeno', ...osnova, potvrdeno: 'false' }, 'Ne vrijedi.'));
   const baza = izgradiZnanje({ korijen: mapa, danas: DANAS });
-  assert.deepEqual(baza.znanje.map((z) => z.id).sort(), ['t-danas', 't-potvrdeno']);
+  assert.deepEqual(baza.znanje.map((z) => z.id).filter((id) => id.startsWith('t-')).sort(), ['t-danas', 't-potvrdeno']);
   assert.ok(baza.izostavljeno.istekao.includes('chatbot/t-isteklo'));
-  assert.ok(baza.izostavljeno.nepotvrdeno.includes('chatbot/akontacija-vjencanje'));
+  assert.ok(baza.izostavljeno.nepotvrdeno.includes('chatbot/t-nepotvrdeno'));
+});
+
+test('zapisi iz chatbot/: potvrđeni samo uz izvor, s tekstom u bazi znanja', () => {
+  const baza = izgradiZnanje({ danas: DANAS });
+  const mapa = join(KORIJEN, 'src/content/chatbot');
+  const potvrdeni = readdirSync(mapa).filter((d) => procitajMd(readFileSync(join(mapa, d), 'utf8')).podaci.potvrdeno === true);
+  assert.equal(baza.znanje.length, potvrdeni.length);
+  for (const d of potvrdeni) assert.equal(procitajMd(readFileSync(join(mapa, d), 'utf8')).podaci.izvor, 'Matko Bunčić, baza znanja (docx), 20.10.2026.', d);
+  assert.ok(baza.znanje.every((z) => z.naslov && z.kategorija && z.tekst));
+  const tekst = (id) => baza.znanje.find((z) => z.id === id).tekst;
+  assert.match(tekst('akontacija-vjencanje'), /1\.000 EUR/);
+  assert.match(tekst('djecji-popusti'), /do 3 godine su besplatna.*50 % popusta/);
+  assert.match(tekst('smjestaj-prijava-odjava'), /od 12 sati.*do 11 sati/);
 });
 
 test('sistemski prompt: sva mjesta popunjena, sporni podaci i kontakt prisutni', async () => {
