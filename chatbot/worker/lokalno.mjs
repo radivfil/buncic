@@ -15,6 +15,16 @@ import { lazniModel, laznaEposta, lazniTurnstile, memorijskaPohrana } from './sr
 
 const MAX_BAJTOVA = 200_000;
 
+// Probni model: pitanje -> potvrđeni zapis iz src/content/chatbot
+const POTVRDENO = [
+  [/akontacij/, 'akontacija-vjencanje'],
+  [/od kada postojite|godin.*(osnov|otvor)/, 'objekti-i-tradicija'],
+  [/boži|uskrs|blagdan|barb/, 'radno-vrijeme'],
+  [/traj.*(svadb|vjenč)|(svadb|vjenč).*traj/, 'vjencanja-organizacija'],
+  [/(koliko gostiju|kapacitet).*ribarsk/, 'ribarska-koliba'],
+  [/telefon|mobitel/, 'adrese-i-kontakti'],
+];
+
 /**
  * Probni odgovori umjesto AI modela: nekoliko nespornih podataka iz baze znanja, priprema upita,
  * a za sve ostalo odbijanje (nema potvrđenog podatka). Ne mjeri kvalitetu pravog modela.
@@ -29,8 +39,11 @@ export function probniOdgovor(znanje) {
       const upit = { vrsta: 'opci', ime: '', email: '', mobitel: '', datum: '', gosti: '', lokacija: '', poruka: '' };
       return `[Probni odgovor] Upit dopunite i pošaljite gumbom ispod razgovora. Upit nije rezervacija.\n<upit>${JSON.stringify(upit)}</upit>`;
     }
-    if (/barb/.test(pitanje)) return odbijanje(znanje);
-    // Samo glavno radno vrijeme Kleti: retci o svadbama i recepciji nisu potvrđeni
+    // Potvrđeni zapisi vlasnika imaju prednost pred podacima sa stranice
+    const id = POTVRDENO.find(([uzorak]) => uzorak.test(pitanje))?.[1];
+    const zapis = znanje.znanje.find((z) => z.id === id);
+    if (zapis) return `[Probni odgovor] ${zapis.tekst}`;
+    // Samo glavno radno vrijeme Kleti: redak o recepciji nije potvrđen
     if (/radno vrijeme|kad radi/.test(pitanje)) return `[Probni odgovor] ${lokacija.naziv}: ${(lokacija === klet ? lokacija.radnoVrijeme.slice(0, 1) : lokacija.radnoVrijeme).join('; ')}.`;
     if (/adres|gdje/.test(pitanje)) return `[Probni odgovor] ${lokacija.naziv}: ${lokacija.adresa}.`;
     return odbijanje(znanje);

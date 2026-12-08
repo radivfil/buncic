@@ -40,13 +40,30 @@ test('razgovor: povijest raste i šalje se Workeru, odgovor javlja preostale por
 
 test('razgovor: bez potvrđenog znanja odbija i upućuje na telefon', async () => {
   const { razgovor, model } = okolina();
-  for (const pitanje of ['Koliko košta dječja stolica?', 'Koliko imate soba?', 'Kad radi Konoba Barba?', 'Imate li podzemnu garažu?']) {
+  for (const pitanje of ['Koliko košta dječja stolica?', 'Koliko imate soba?', 'Imate li podzemnu garažu?', 'Je li igralište ograđeno?']) {
     const r = await razgovor.posalji(pitanje);
     assert.match(r.tekst, /nemam potvrđen podatak/, pitanje);
     assert.ok(r.tekst.includes(TELEFON));
-    assert.doesNotMatch(r.tekst, /EUR|40 soba|23:00|21 sat/);
+    assert.doesNotMatch(r.tekst, /EUR|40 soba/);
   }
   assert.ok(model.pozivi[0].sustav.includes('1.000 EUR'), 'potvrđeno znanje ide modelu');
+});
+
+test('razgovor: na otključane teme odgovara prema vlasniku, bez "provjerava"', async () => {
+  const { razgovor } = okolina();
+  const ocekivano = {
+    'Od kada postojite?': /1984\..*1995\./,
+    'Radi li restoran na Božić?': /osim Božića/,
+    'Kad radi Konoba Barba?': /od 6 do 21 sat/,
+    'Koliko gostiju prima Ribarska koliba?': /do 100 gostiju/,
+    'Koliko traje svadba?': /individualno/,
+    'Imate li mobitel Ribarske kolibe?': /2753-393/,
+  };
+  for (const [pitanje, odgovor] of Object.entries(ocekivano)) {
+    const { tekst } = await razgovor.posalji(pitanje);
+    assert.match(tekst, odgovor, pitanje);
+    assert.doesNotMatch(tekst, /provjerava se|nemam potvrđen|1994|23:00|4450/, pitanje);
+  }
 });
 
 test('razgovor: prazan odgovor modela postaje odbijanje i razgovor se može nastaviti', async () => {

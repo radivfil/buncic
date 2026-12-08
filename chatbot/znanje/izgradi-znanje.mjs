@@ -9,8 +9,10 @@
   - zapis s tekstom "[UNIJETI" (primjer bez stvarnog sadržaja) nikad ne ulazi;
   - SEO polja, ikone, poveznice, interne napomene, koordinate i pravni podaci (OIB, IBAN) ne ulaze;
   - znanje iz src/content/chatbot ulazi samo s potvrdeno: true i ako nije istekao vrijediDo;
-  - sporni podaci (chatbot/znanje/sporni-podaci.json) prilažu se kao popis tema koje chatbot ne smije
-    navoditi kao činjenicu.
+  - sporni podaci (chatbot/znanje/sporni-podaci.json, stavke) prilažu se kao popis tema koje chatbot ne
+    smije navoditi kao činjenicu;
+  - podaci stranice drukčiji od vlasnikova potvrđenog odgovora (isti JSON, zastarjelo) ne ulaze dok je
+    zapis koji ih zamjenjuje potvrđen; stranica se time ne mijenja.
 
   Pokretanje (bez mreže i bez ovisnosti izvan Node.js):
     node chatbot/znanje/izgradi-znanje.mjs [--izlaz .astro/chatbot-znanje.json] [--danas 2026-11-30]
@@ -73,7 +75,26 @@ export function izravnaj(vrijednost, put = '') {
 
 export function izgradiZnanje({ korijen = KORIJEN, danas = new Date().toISOString().slice(0, 10), brojNovosti = 10 } = {}) {
   const sadrzaj = join(korijen, 'src', 'content');
-  const izostavljeno = { primjer: [], nepotvrdeno: [], istekao: [] };
+  const izostavljeno = { primjer: [], nepotvrdeno: [], istekao: [], zastarjelo: [] };
+
+  // Zaključano znanje (src/content/chatbot)
+  const znanje = datoteke(join(sadrzaj, 'chatbot'), '.md').flatMap((d) => {
+    const { podaci, tijelo } = procitajMd(readFileSync(join(sadrzaj, 'chatbot', d), 'utf8'));
+    const id = basename(d, '.md');
+    if (podaci.potvrdeno !== true) return izostavljeno.nepotvrdeno.push(`chatbot/${id}`), [];
+    if (podaci.vrijediDo && String(podaci.vrijediDo) < danas) return izostavljeno.istekao.push(`chatbot/${id}`), [];
+    return [{ id, naslov: podaci.naslov, kategorija: podaci.kategorija, ...(podaci.lokacija ? { lokacija: podaci.lokacija } : {}), vrsta: podaci.vrsta ?? 'cinjenica', azurirano: String(podaci.azurirano), tekst: cistiMarkdown(tijelo) }];
+  });
+
+  const sporni = citajJson(join(korijen, 'chatbot', 'znanje', 'sporni-podaci.json'));
+  // Redak stranice ispada samo ako ga zamjenjuje potvrđeni zapis
+  const zastarjelo = (sporni.zastarjelo ?? []).filter((x) => znanje.some((k) => k.id === x.zapis));
+  const vrijedi = (redak) => {
+    const tekst = JSON.stringify(redak);
+    const razlog = zastarjelo.find((x) => tekst.includes(x.izraz));
+    if (razlog) izostavljeno.zastarjelo.push(`${razlog.zapis}: ${tekst}`);
+    return !razlog;
+  };
 
   // Postavke: kontakti i radno vrijeme (bez koordinata i pravnih podataka)
   const postavke = citajJson(join(sadrzaj, 'postavke', 'postavke.json'))[0];
@@ -85,9 +106,9 @@ export function izgradiZnanje({ korijen = KORIJEN, danas = new Date().toISOStrin
   const lokacije = postavke.lokacije.map((l) => ({
     naziv: l.naziv,
     adresa: l.adresa,
-    telefoni: l.telefoni ?? [],
+    telefoni: (l.telefoni ?? []).filter(vrijedi),
     ...(l.email ? { email: l.email } : {}),
-    radnoVrijeme: (l.radnoVrijeme ?? []).map((r) => `${r.dani}: ${r.vrijeme}`),
+    radnoVrijeme: (l.radnoVrijeme ?? []).map((r) => `${r.dani}: ${r.vrijeme}`).filter(vrijedi),
   }));
 
   const dvorane = citajJson(join(sadrzaj, 'dvorane', 'dvorane.json'))
@@ -114,7 +135,7 @@ export function izgradiZnanje({ korijen = KORIJEN, danas = new Date().toISOStrin
       ...(s.odlomci?.length ? { odlomci: s.odlomci } : {}),
       ...(s.stavke?.length
         ? {
-            stavke: s.stavke.map((st) => ({
+            stavke: s.stavke.filter(vrijedi).map((st) => ({
               naslov: st.naslov,
               ...(st.opis ? { opis: st.opis } : {}),
               ...(st.oznaka ? { nepotvrdeno: true } : {}),
@@ -127,7 +148,7 @@ export function izgradiZnanje({ korijen = KORIJEN, danas = new Date().toISOStrin
   const stranice = datoteke(join(sadrzaj, 'stranice'), '.json').map((d) => {
     const s = citajJson(join(sadrzaj, 'stranice', d));
     // file() loader: niz s jednim zapisom na korijenu
-    return { id: basename(d, '.json'), tekstovi: izravnaj(Array.isArray(s) && s.length === 1 ? s[0] : s) };
+    return { id: basename(d, '.json'), tekstovi: izravnaj(Array.isArray(s) && s.length === 1 ? s[0] : s).filter(vrijedi) };
   });
 
   // FAQ, paketi i recenzije: samo potvrđeni i bez primjera
@@ -137,7 +158,7 @@ export function izgradiZnanje({ korijen = KORIJEN, danas = new Date().toISOStrin
       if (!z.potvrdeno) return izostavljeno.nepotvrdeno.push(`${ime}/${z.id}`), [];
       return [mapiraj(z)];
     });
-  const faq = samoPotvrdeni('faq', (z) => ({ pitanje: z.pitanje, odgovor: z.odgovor }));
+  const faq = samoPotvrdeni('faq', (z) => ({ pitanje: z.pitanje, odgovor: z.odgovor })).filter(vrijedi);
   const paketi = samoPotvrdeni('paketi', (z) => ({ naziv: z.naziv, cijenaOd: z.cijenaOd, jedinica: z.jedinica, stavke: z.stavke }));
   const recenzije = samoPotvrdeni('recenzije', (z) => ({ citat: z.citat, imena: z.imena }));
 
@@ -155,17 +176,6 @@ export function izgradiZnanje({ korijen = KORIJEN, danas = new Date().toISOStrin
     })
     .sort((a, b) => b.datum.localeCompare(a.datum))
     .slice(0, brojNovosti);
-
-  // Zaključano znanje (src/content/chatbot)
-  const znanje = datoteke(join(sadrzaj, 'chatbot'), '.md').flatMap((d) => {
-    const { podaci, tijelo } = procitajMd(readFileSync(join(sadrzaj, 'chatbot', d), 'utf8'));
-    const id = basename(d, '.md');
-    if (podaci.potvrdeno !== true) return izostavljeno.nepotvrdeno.push(`chatbot/${id}`), [];
-    if (podaci.vrijediDo && String(podaci.vrijediDo) < danas) return izostavljeno.istekao.push(`chatbot/${id}`), [];
-    return [{ id, naslov: podaci.naslov, kategorija: podaci.kategorija, ...(podaci.lokacija ? { lokacija: podaci.lokacija } : {}), vrsta: podaci.vrsta ?? 'cinjenica', azurirano: String(podaci.azurirano), tekst: cistiMarkdown(tijelo) }];
-  });
-
-  const sporni = citajJson(join(korijen, 'chatbot', 'znanje', 'sporni-podaci.json'));
 
   return {
     generirano: danas,
@@ -198,10 +208,10 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const baza = izgradiZnanje({ danas: arg('--danas') });
   mkdirSync(dirname(izlaz), { recursive: true });
   writeFileSync(izlaz, JSON.stringify(baza, null, 2) + '\n');
-  const { primjer, nepotvrdeno, istekao } = baza.izostavljeno;
+  const { primjer, nepotvrdeno, istekao, zastarjelo } = baza.izostavljeno;
   console.log(`Baza znanja: ${izlaz}`);
   console.log(`  procjena: ~${procjenaTokena(baza)} tokena (${JSON.stringify(baza).length} znakova)`);
   console.log(`  znanje (chatbot/): ${baza.znanje.length} potvrđenih; FAQ ${baza.faq.length}, paketi ${baza.paketi.length}, recenzije ${baza.recenzije.length}, novosti ${baza.novosti.length}`);
-  console.log(`  izostavljeno: primjer ${primjer.length}, nepotvrđeno ${nepotvrdeno.length}, isteklo ${istekao.length}`);
+  console.log(`  izostavljeno: primjer ${primjer.length}, nepotvrđeno ${nepotvrdeno.length}, isteklo ${istekao.length}, zastarjelo ${zastarjelo.length}`);
   console.log(`  sporni podaci: ${baza.sporniPodaci.length}`);
 }

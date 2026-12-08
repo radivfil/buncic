@@ -1,16 +1,21 @@
 {
-  "opis": "Podaci na stranici koji se ne slažu s upitnikom za chatbot. Dok vlasnik ne odgovori, chatbot ih ne navodi kao činjenicu: kaže da se podatak provjerava i nudi upit ili telefon. Brojevi pitanja odnose se na docs/napomene-za-kasnije.md, 'Pitanja za vlasnika'. Kad vlasnik odgovori: ispraviti sadržaj stranice i ukloniti stavku odavde.",
-  "azurirano": "2026-11-30",
+  "opis": "stavke = teme na koje Matko u docxu nije izričito odgovorio: chatbot ih ne navodi kao činjenicu, nego kaže da se podatak provjerava i nudi upit ili telefon. zastarjelo = podaci sa stranice koji su drukčiji od Matkova potvrđenog odgovora: retci s tim izrazom ne ulaze u bazu znanja dok je zapis iz src/content/chatbot potvrđen (stranica se ne mijenja). Brojevi pitanja odnose se na docs/napomene-za-kasnije.md, 'Pitanja za vlasnika'. Kad vlasnik odgovori na temu: dodati potvrđeni zapis i ukloniti stavku. Kad se stranica uskladi: ukloniti redak iz zastarjelo.",
+  "azurirano": "2026-12-08",
   "stavke": [
-    { "pitanje": 1, "tema": "Godina osnutka i početak rada (na stranici 1994.; Klet, Konoba Barba i Ribarska koliba otvarane su u različitim godinama)" },
-    { "pitanje": 3, "tema": "Kapacitet Ribarske kolibe za svečanosti (na stranici 80 i 90 osoba; terasa, ostakljeni dio i unutrašnji prostor imaju različite kapacitete)" },
-    { "pitanje": 6, "tema": "Broj soba (na stranici 40 soba)" },
-    { "pitanje": 7, "tema": "Rad Kleti za blagdane (Božić, Uskrs, Nova godina)" },
-    { "pitanje": 8, "tema": "Do kada traje svadba i glazba (na stranici od 7 do 6 sati ujutro)" },
-    { "pitanje": 9, "tema": "Radno vrijeme Konobe Barba i njezine kuhinje" },
-    { "pitanje": 10, "tema": "Dodatni telefonski brojevi (svi osim 01 2781-133 za Klet, 01 2753-393 za Ribarsku kolibu i 01 2753-947 za Konobu Barba)" },
-    { "pitanje": 11, "tema": "Podzemna garaža i nadzor parkirališta" },
-    { "pitanje": 17, "tema": "Poslužuje li se predjelo nedjeljom za stolom ili na švedskom stolu" },
-    { "pitanje": 18, "tema": "Je li igralište kod Ribarske kolibe ograđeno" }
+    { "pitanje": 6, "tema": "Broj soba (na stranici 40 soba). Smije se reći da smještaj prima do 80 gostiju i koje su vrste soba" },
+    { "pitanje": 11, "tema": "Podzemna garaža i nadzor parkirališta. Smije se reći da parking postoji i koliko vozila prima" },
+    { "pitanje": 17, "tema": "Poslužuje li se predjelo nedjeljom za stolom ili na švedskom stolu. Smije se reći da su u ponudi i predjela" },
+    { "pitanje": 18, "tema": "Je li igralište kod Ribarske kolibe ograđeno. Smije se reći da je pokraj restorana mali park za djecu" }
+  ],
+  "zastarjelo": [
+    { "pitanje": 1, "izraz": "1994", "zapis": "objekti-i-tradicija" },
+    { "pitanje": 3, "izraz": "do 80 osoba", "zapis": "ribarska-koliba" },
+    { "pitanje": 8, "izraz": "7 - 6 h", "zapis": "vjencanja-organizacija" },
+    { "pitanje": 8, "izraz": "od 7 do 6 sati", "zapis": "vjencanja-organizacija" },
+    { "pitanje": 9, "izraz": "06:00 - 23:00", "zapis": "radno-vrijeme" },
+    { "pitanje": 10, "izraz": "2781-132", "zapis": "adrese-i-kontakti" },
+    { "pitanje": 10, "izraz": "4450-654", "zapis": "adrese-i-kontakti" },
+    { "pitanje": 10, "izraz": "4450-659", "zapis": "adrese-i-kontakti" },
+    { "pitanje": 10, "izraz": "2754-938", "zapis": "adrese-i-kontakti" }
   ]
 }

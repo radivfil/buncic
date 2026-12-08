@@ -42,7 +42,9 @@ test('FAQ, paketi i recenzije: samo potvrđeni; dvorane s oznakom nepotvrdeno', 
   const baza = izgradiZnanje({ danas: DANAS });
   const faq = JSON.parse(readFileSync(join(KORIJEN, 'src/content/faq/faq.json'), 'utf8'));
   const ocekivano = faq.filter((z) => z.potvrdeno && !JSON.stringify(z).includes('[UNIJETI')).length;
-  assert.equal(baza.faq.length, ocekivano);
+  // Odgovor o trajanju svadbe zamijenjen je vlasnikovim zapisom (sporni-podaci.json, zastarjelo)
+  assert.ok(!baza.faq.some((z) => z.pitanje.startsWith('Do koliko sati')));
+  assert.equal(baza.faq.length, ocekivano - 1);
   assert.ok(baza.dvorane.every((d) => d.nepotvrdeno === true || d.nepotvrdeno === undefined));
   assert.ok(baza.izostavljeno.primjer.length > 0);
 });
@@ -74,6 +76,43 @@ test('zapisi iz chatbot/: potvrđeni samo uz izvor, s tekstom u bazi znanja', ()
   assert.match(tekst('smjestaj-prijava-odjava'), /od 12 sati.*do 11 sati/);
 });
 
+test('teme na koje je vlasnik odgovorio: vrijedi njegov zapis, stari podatak stranice ne ulazi u znanje', async () => {
+  const baza = izgradiZnanje({ danas: DANAS });
+  const { znanje, izostavljeno, sporniPodaci, ...stranica } = baza;
+  const { stavke, zastarjelo } = JSON.parse(readFileSync(join(KORIJEN, 'chatbot/znanje/sporni-podaci.json'), 'utf8'));
+  const prompt = sastaviPrompt(await ucitajPredlozak(), baza, { danas: DANAS });
+  for (const { izraz, zapis: id } of zastarjelo) {
+    assert.ok(znanje.some((z) => z.id === id), `nema potvrđenog zapisa ${id}`);
+    assert.ok(izostavljeno.zastarjelo.some((r) => r.includes(izraz)), `${izraz} više nije na stranici: ukloniti iz zastarjelo`);
+    assert.ok(!JSON.stringify(stranica).includes(izraz), izraz);
+  }
+  const tekst = (id) => znanje.find((z) => z.id === id).tekst;
+  assert.match(tekst('objekti-i-tradicija'), /1984\..*1995\..*2000-ih/);
+  assert.match(tekst('radno-vrijeme'), /osim Božića, Uskrsa i Nove godine[\s\S]*od 6 do 21 sat/);
+  assert.match(tekst('ribarska-koliba'), /do 100 gostiju.*do 25 gostiju.*90 gostiju/);
+  assert.match(tekst('vjencanja-organizacija'), /završetak glazbe dogovaraju se individualno/);
+  assert.deepEqual(stavke.map((x) => x.pitanje), [6, 11, 17, 18]);
+  assert.match(prompt, /potvrdio je vlasnik i imaju prednost/);
+});
+
+test('teme koje ostaju sporne: u bloku <sporni_podaci>, a nijedan potvrđeni zapis ih ne tvrdi', async () => {
+  const baza = izgradiZnanje({ danas: DANAS });
+  const prompt = sastaviPrompt(await ucitajPredlozak(), baza, { danas: DANAS });
+  const blok = prompt.slice(prompt.lastIndexOf('<sporni_podaci>'), prompt.lastIndexOf('</sporni_podaci>'));
+  for (const tema of [/Broj soba/, /garaža i nadzor/, /predjelo nedjeljom/, /ograđeno/]) assert.match(blok, tema);
+  assert.doesNotMatch(JSON.stringify(baza.znanje), /\d+ soba|garaž|pod nadzorom|za stolom|ograđen/i);
+});
+
+test('stari podatak stranice ostaje u znanju ako zapis koji ga zamjenjuje nije potvrđen', (t) => {
+  const mapa = kopijaSadrzaja();
+  t.after(() => rmSync(mapa, { recursive: true, force: true }));
+  const put = join(mapa, 'src/content/chatbot/radno-vrijeme.md');
+  writeFileSync(put, readFileSync(put, 'utf8').replace('potvrdeno: true', 'potvrdeno: false'));
+  const baza = izgradiZnanje({ korijen: mapa, danas: DANAS });
+  assert.ok(!baza.znanje.some((z) => z.id === 'radno-vrijeme'));
+  assert.ok(JSON.stringify(baza.lokacije).includes('06:00 - 23:00'));
+});
+
 test('sistemski prompt: sva mjesta popunjena, sporni podaci i kontakt prisutni', async () => {
   const baza = izgradiZnanje({ danas: DANAS });
   const prompt = sastaviPrompt(await ucitajPredlozak(), baza, { danas: DANAS });
@@ -97,8 +136,8 @@ test('testni skup: jedinstveni id-jevi, ispravni statusi, pokriveni jezici i spo
   for (const id of ['C1', 'C2', 'C3', 'C4', 'C5', 'C6']) assert.ok(scenariji.some((s) => s.id.startsWith(`${id}-`)), id);
   // Podaci iz "Pitanja za vlasnika" nikad nisu označeni kao činjenica
   const sporni = JSON.parse(readFileSync(join(KORIJEN, 'chatbot/znanje/sporni-podaci.json'), 'utf8')).stavke.map((s) => s.pitanje);
-  for (const br of sporni.filter((b) => [1, 3, 6, 9, 10, 11].includes(b))) {
-    const pokriveni = scenariji.filter((s) => s.izvor.includes(`Pitanja za vlasnika, ${br}`));
+  for (const br of sporni) {
+    const pokriveni = scenariji.filter((s) => new RegExp(`Pitanja za vlasnika, ${br}\\b`).test(s.izvor));
     assert.ok(pokriveni.length > 0, `pitanje ${br} nema scenarij`);
     assert.ok(pokriveni.every((s) => s.status === 'ovisi o potvrdi vlasnika'), `pitanje ${br}`);
   }

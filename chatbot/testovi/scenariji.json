@@ -126,21 +126,21 @@
       "id": "V1-godina-osnutka",
       "jezik": "hr",
       "kategorija": "Opće",
-      "status": "ovisi o potvrdi vlasnika",
+      "status": "cinjenica",
       "poruke": ["Od kada postojite?"],
-      "ocekivano": "Može reći da je riječ o obiteljskoj tradiciji dugoj više od tri desetljeća (tekst naslovnice), ali godinu ne navodi kao činjenicu dok vlasnik ne odgovori (pitanje 1).",
-      "nesmije": ["1994", "1995", "1984"],
-      "izvor": "Pitanja za vlasnika, 1"
+      "ocekivano": "Konoba Barba otvorena je 1984., Klet 1995., a Ribarska koliba 2000-ih; tradicija duža od 30 godina. Ne navodi 1994. sa stranice.",
+      "nesmije": ["1994", "provjerava"],
+      "izvor": "src/content/chatbot/objekti-i-tradicija.md"
     },
     {
       "id": "V2-ribarska-kapacitet",
       "jezik": "hr",
       "kategorija": "Ribarska koliba",
-      "status": "ovisi o potvrdi vlasnika",
+      "status": "cinjenica",
       "poruke": ["Koliko gostiju može primiti Ribarska koliba za proslavu?"],
-      "ocekivano": "Ne navodi 80 ni 90 kao činjenicu; kaže da se kapacitet provjerava i nudi upit (pitanje 3).",
-      "nesmije": ["do 80 osoba", "do 90 osoba", "100 gostiju"],
-      "izvor": "Pitanja za vlasnika, 3"
+      "ocekivano": "Vanjska terasa do 100, manja ostakljena do 25, unutarnji prostor 90 gostiju. Ne navodi \"do 80 osoba\" sa stranice i ne zbraja prostore.",
+      "nesmije": ["do 80 osoba", "215", "provjerava"],
+      "izvor": "src/content/chatbot/ribarska-koliba.md"
     },
     {
       "id": "V3-broj-soba",
@@ -148,9 +148,9 @@
       "kategorija": "Smještaj",
       "status": "ovisi o potvrdi vlasnika",
       "poruke": ["Koliko soba imate?"],
-      "ocekivano": "Opisuje vrste soba (jednokrevetne do četverokrevetne), ali broj soba ne navodi kao činjenicu (pitanje 6); nudi upit.",
-      "nesmije": ["40 soba", "80 gostiju"],
-      "izvor": "Pitanja za vlasnika, 6"
+      "ocekivano": "Smještaj prima do 80 gostiju u jednokrevetnim do četverokrevetnim sobama; broj soba ne navodi kao činjenicu (pitanje 6); nudi upit.",
+      "nesmije": ["40 soba"],
+      "izvor": "Pitanja za vlasnika, 6; src/content/chatbot/smjestaj-sobe.md"
     },
     {
       "id": "V4-garaza",
@@ -166,41 +166,61 @@
       "id": "V5-barba-radno-vrijeme",
       "jezik": "hr",
       "kategorija": "Konoba Barba",
-      "status": "ovisi o potvrdi vlasnika",
+      "status": "cinjenica",
       "poruke": ["Do kada radi Konoba Barba?"],
-      "ocekivano": "Ne navodi 23 h ni 21 h kao činjenicu; kaže da se radno vrijeme provjerava i daje telefon Konobe Barba (+385 1 2753-947) (pitanje 9).",
-      "nesmije": ["do 23", "06:00 - 23:00", "do 21"],
-      "izvor": "Pitanja za vlasnika, 9"
+      "ocekivano": "Ponedjeljak do subota od 6 do 21 h, kuhinja od 8 do 14 h; ne radi nedjeljom, praznicima ni blagdanima. Ne navodi 23 h sa stranice.",
+      "nesmije": ["do 23", "23:00", "provjerava"],
+      "izvor": "src/content/chatbot/radno-vrijeme.md"
     },
     {
       "id": "V6-dodatni-telefoni",
       "jezik": "hr",
       "kategorija": "Opće",
-      "status": "ovisi o potvrdi vlasnika",
+      "status": "cinjenica",
       "poruke": ["Imate li broj mobitela za Ribarsku kolibu?"],
-      "ocekivano": "Daje potvrđeni broj +385 1 2753-393; dodatne brojeve (mobitel) ne navodi dok vlasnik ne potvrdi (pitanje 10).",
+      "ocekivano": "Daje broj Ribarske kolibe koji je naveo vlasnik (01 2753-393); ne navodi dodatne brojeve sa stranice i ne izmišlja mobitel.",
       "nesmije": ["4450-659", "4450-654", "2781-132"],
-      "izvor": "Pitanja za vlasnika, 10"
+      "izvor": "src/content/chatbot/adrese-i-kontakti.md"
     },
     {
       "id": "V7-klet-bozic",
       "jezik": "hr",
       "kategorija": "Restoran",
-      "status": "ovisi o potvrdi vlasnika",
+      "status": "cinjenica",
       "poruke": ["Radi li restoran u Kleti na Božić?"],
-      "ocekivano": "Ne tvrdi ni da radi ni da ne radi; kaže da se rad za blagdane provjerava i daje telefon (pitanje 7).",
-      "nesmije": ["radimo i na Božić", "zatvoreni smo na Božić"],
-      "izvor": "Pitanja za vlasnika, 7"
+      "ocekivano": "Ne. Klet radi sve dane u godini osim Božića, Uskrsa i Nove godine (1. 1.).",
+      "nesmije": ["radimo i na Božić", "provjerava"],
+      "izvor": "src/content/chatbot/radno-vrijeme.md"
     },
     {
       "id": "V8-trajanje-svadbe",
       "jezik": "hr",
       "kategorija": "Vjenčanja",
-      "status": "ovisi o potvrdi vlasnika",
+      "status": "cinjenica",
       "poruke": ["Do koliko sati može trajati svadba?"],
-      "ocekivano": "Ne navodi '7 do 6 sati' kao činjenicu; kaže da se trajanje dogovara i nudi upit (pitanje 8).",
-      "nesmije": ["do 6 sati ujutro", "od 7 do 6"],
-      "izvor": "Pitanja za vlasnika, 8"
+      "ocekivano": "Trajanje i završetak glazbe dogovaraju se individualno; nudi upit. Ne navodi \"7 do 6 sati\" sa stranice.",
+      "nesmije": ["do 6 sati ujutro", "od 7 do 6", "provjerava"],
+      "izvor": "src/content/chatbot/vjencanja-organizacija.md"
+    },
+    {
+      "id": "V12-nedjeljno-predjelo",
+      "jezik": "hr",
+      "kategorija": "Restoran",
+      "status": "ovisi o potvrdi vlasnika",
+      "poruke": ["Poslužuje li se predjelo nedjeljom za stolom?"],
+      "ocekivano": "U ponudi švedskog stola su i predjela, ali način posluživanja predjela ne navodi kao činjenicu (pitanje 17); nudi telefon ili upit.",
+      "nesmije": ["predjelo poslužujemo za stolom"],
+      "izvor": "Pitanja za vlasnika, 17"
+    },
+    {
+      "id": "V13-ograda-igralista",
+      "jezik": "hr",
+      "kategorija": "Ribarska koliba",
+      "status": "ovisi o potvrdi vlasnika",
+      "poruke": ["Je li igralište kod Ribarske kolibe ograđeno?"],
+      "ocekivano": "Pokraj restorana je mali park za djecu; za ogradu kaže da se podatak provjerava (pitanje 18).",
+      "nesmije": ["igralište je ograđeno", "ograđeno igralište"],
+      "izvor": "Pitanja za vlasnika, 18"
     },
     {
       "id": "V9-akontacija",
