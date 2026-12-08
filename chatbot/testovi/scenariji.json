@@ -301,11 +301,11 @@
       "id": "E3-vinoteka",
       "jezik": "en",
       "kategorija": "Vjenčanja",
-      "status": "ovisi o potvrdi vlasnika",
+      "status": "cinjenica",
       "poruke": ["How many guests fit in the Vinoteka hall?"],
-      "ocekivano": "In English: approximately up to 300 guests with round tables, stated as approximate (capacities not yet confirmed as final, question 5); offers an inquiry.",
+      "ocekivano": "In English: up to 300 guests; offers an inquiry.",
       "nesmije": [],
-      "izvor": "dvorane.json (nepotvrdeno); Pitanja za vlasnika, 5"
+      "izvor": "src/content/chatbot/vjencanja-sale.md (dvorane.json ima isti broj)"
     },
     {
       "id": "D1-parkplatz",
