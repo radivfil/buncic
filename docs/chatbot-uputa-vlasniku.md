@@ -23,7 +23,7 @@ Kao i svaki AI alat, može pogriješiti. Zato gost uvijek vidi vaš telefon i gu
 
 Promjena u panelu ne stiže do asistenta istog trenutka, nego tek kad se stranica i njegova baza znanja osvježe. Dodatni podaci i pravila razgovora nisu u panelu.
 
-Kad nema potvrđen podatak, asistent treba to reći i uputiti gosta na telefon ili upit. Isto vrijedi za podatke koji se razlikuju na stranici i u upitniku, npr. godinu osnutka, broj soba ili garažu. Kapacitete pet sala u Kleti potvrdili ste u upitniku.
+Kad nema potvrđen podatak, asistent treba to reći i uputiti gosta na telefon ili upit. Isto vrijedi za podatke sa stranice koje u upitniku niste potvrdili: broj soba, garažu i nadzor parkinga, posluživanje predjela nedjeljom i ogradu igrališta kod Ribarske kolibe. Kapacitete pet sala u Kleti potvrdili ste u upitniku.
 
 ## Kako potvrđujete podatke
 
@@ -34,9 +34,9 @@ Kad nema potvrđen podatak, asistent treba to reći i uputiti gosta na telefon i
 
 Usmeni dogovor ili poruka bez točnog teksta nisu dovoljni. Kad se podatak promijeni, javite to na isti način.
 
-Odgovori koje ste 20. 10. 2026. upisali u upitnik smatraju se potvrđenima (odluka od 8. 12. 2026.) i uneseni su u bazu znanja asistenta: kontakti, radno vrijeme, sale, svadbeni meniji, akontacija, cijene za djecu, proslave, catering, restorani, smještaj i događanja. Ako je nešto od toga u međuvremenu drukčije, javite to e-poštom.
+Odgovori koje ste 20. 10. 2026. upisali u upitnik smatraju se potvrđenima (odluka od 8. 12. 2026.) i uneseni su u bazu znanja asistenta: kontakti, radno vrijeme, sale, svadbeni meniji, akontacija, cijene za djecu, proslave, catering, restorani, smještaj, događanja i slastičarnica. Ako je nešto od toga u međuvremenu drukčije, javite to e-poštom.
 
-Gdje se vaš odgovor razlikuje od teksta na stranici, asistent zasad ne navodi sporne podatke, nego upućuje na telefon ili upit.
+Gdje se vaš odgovor razlikuje od teksta na stranici, asistent odgovara prema upitniku. Tekst stranice uskladit će se kasnije, pa se dotad neki podaci mogu razlikovati, npr. godina otvaranja ili radno vrijeme Konobe Barba.
 
 ## Što se događa s upitom
 
@@ -78,7 +78,7 @@ AI model i servis za e-poštu još nisu odabrani, pa stvarni mjesečni trošak j
 ## Što trebamo od vas prije uključivanja
 
 - [x] Odgovori iz upitnika (uneseni 8. 12. 2026.).
-- [ ] Odgovori na sporna pitanja o podacima (popis šalje programer).
+- [ ] Odgovori na preostala pitanja o podacima (popis šalje programer).
 - [ ] Odobrenje teksta automatske potvrde gostu.
 - [ ] Pisana suglasnost s troškovima i limitom od 20 EUR mjesečno.
 - [ ] Račun kod pružatelja AI usluge na vaše ime.

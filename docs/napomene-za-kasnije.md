@@ -192,7 +192,7 @@ Sučelje (`Chatbot.astro`, logika u `src/lib/chatbot-klijent.mjs`) razgovara s W
 - Razgovor živi samo u memoriji stranice i nestaje pri prelasku na drugu stranicu.
 - Turnstile se učitava tek kad gost otvori upit. U produkciji build pada ako je chatbot uključen s testnim ključem.
 - Obrazac na stranicama (`Obrazac.astro`) nije diran; slanje je i dalje simulacija.
-- Zapisi u `src/content/chatbot/`: od 8. 12. 2026. potvrđena su 23 zapisa (vidi "Chatbot znanje, faza 5").
+- Zapisi u `src/content/chatbot/`: od 8. 12. 2026. potvrđeno je 26 zapisa (vidi "Chatbot znanje, faza 5" i "faza 6").
 
 **Provjeriti u pregledniku** (u ovoj fazi preglednik nije bio dostupan; logika je pokrivena testovima, a prikaz nije):
 
@@ -209,7 +209,7 @@ Sučelje (`Chatbot.astro`, logika u `src/lib/chatbot-klijent.mjs`) razgovara s W
 
 - Preneseni su samo odgovori pod "UPISATI:". Ispravljeni su pravopis i dijakritici, a broj pitanja iz docxa je u komentaru svakog zapisa.
 - Potvrđenih zapisa: prije 0, sada 23 (4 postojeća i 19 novih). Znanje je i dalje zaključano: nije u CMS panelu i ne prikazuje se na stranici.
-- Sistemski prompt i `sporni-podaci.json` nisu mijenjani (pitanje za Filipa 25).
+- Sistemski prompt i `sporni-podaci.json` u fazi 5 nisu mijenjani; to je napravljeno u fazi 6.
 
 **Ispravci postojećih zapisa prema docxu:**
 
@@ -272,6 +272,48 @@ Nijedno polje "UPISATI:" nije prazno. Nedostaje sljedeće i ništa od toga nije 
 - **Upućuju na raniji odgovor:** 6.2, 7.2 i dio 7.6.
 - **Dio B (za programera):** svih 10 redaka "Dogovorena implementacija" je prazno.
 
+## Chatbot znanje, faza 6 (8. 12. 2026., grana `faza-6-znanje-sve`)
+
+**Filipova odluka (8. 12. 2026.):** tekstovi stranice sada se ne mijenjaju, a chatbot dobiva sve što je Matko odgovorio u docxu.
+
+- Dodan je odjeljak 13 (Slastičarnica) kao tri zapisa. Potvrđenih zapisa sada je 26 (prije 23).
+- Sistemski prompt: potvrđeni zapisi imaju prednost pred svim podacima sa stranice. Chatbot pritom ne spominje stariji podatak i ne govori da se provjerava.
+- `sporni-podaci.json`, polje `zastarjelo`: 10 redaka sa stranice koji se razlikuju od Matkova odgovora ne ulazi u znanje, dok god je njegov zapis potvrđen. Na stranici ti podaci ostaju.
+- Ponašanje pravog AI modela nije ispitano. Testovi provjeravaju sadržaj znanja, prompt i lažni model.
+
+| Pitanje | Tema | Stanje | Odgovor u docxu |
+|---|---|---|---|
+| 1 | Godina osnutka | otključano | 1.2: "Konoba Barba otvorena 1984., Klet obitelji Bunčić 1995., Ribarska 2000-ih" |
+| 3 | Kapacitet Ribarske kolibe | otključano | 7.5: "Vanjska terasa prima do 100 gostiju, manja ostakljena zatvorena do 25 gostiju te unutarnji kapacitet restorana je 90 gostiju." |
+| 7 | Klet na blagdane | otključano | 1.5: "radi doslovno sve dane u godini osim Božića, Uskrsa I Nove Godine (1.1.)" |
+| 8 | Kraj svadbe i glazbe | otključano | 2.5: "sve individualno po dogovoru." |
+| 9 | Konoba Barba | otključano | 1.5: "pon-sub 06-21h, kuhinja 08-14h, konoba ne radi praznicima, blagdanima ni nedjeljama" |
+| 10 | Telefoni | otključano | 1.4: "Klet – 01/2781-133", "Konoba – 01/2753-947", "Ribarska – 01/2753-393". Chatbot daje samo te brojeve; vrijede li dodatni brojevi sa stranice, i dalje je pitanje za Matka. |
+| 6 | Broj soba | ostaje sporno | 8.1 navodi samo: "Primamo do 80 gostiju u jednokrevetne, dvokrevetne, trokrevetne i cetverokrevetne sobe." |
+| 11 | Garaža i nadzor parkinga | ostaje sporno | 1.6 govori samo o parkingu: "Klet može primiti oko 350 automobila." |
+| 17 | Nedjeljno predjelo za stolom | ostaje sporno | 6.4: "oko 30 vrsta raznih jela (predjela, priloga, glavnih jela, slastica)"; način posluživanja nije naveden |
+| 18 | Ograda igrališta | ostaje sporno | 1.7: "pored restorana je mali parkic gdje se djeca mogu igrati"; ograda se ne spominje |
+
+Za teme koje ostaju sporne chatbot smije reći ono što je Matko napisao, npr. "do 80 gostiju", ali ne i sporni dio.
+
+### PAZITI: chatbot može reći drukčije nego stranica
+
+Dok se stranica ne uskladi (pitanje za Filipa 28), gost na stranici i u razgovoru može dobiti različit podatak. To se odnosi na:
+
+- godinu početka i broj objekata (tri, a ne dvije lokacije);
+- kapacitet Ribarske kolibe;
+- broj i naziv sala ("Terasa", pet sala u Kleti);
+- rad Kleti na blagdane;
+- trajanje svadbe;
+- radno vrijeme Konobe Barba;
+- telefone (bez dodatnih brojeva);
+- nedjeljni švedski stol (tradicija duža od 20 godina);
+- događanja (repriza dočeka);
+- rok odgovora na poslovne upite;
+- sadržaj svadbenih menija (soba za mladence i dekoracija stolova u svakom meniju).
+
+Chatbot je u produkciji skriven dok se ne spoji, pa gosti te razlike zasad ne vide. Kad se neki podatak na stranici uskladi, ukloniti njegov redak iz `zastarjelo`; test na to upozorava.
+
 ## Pitanja za Filipa
 
 | # | Pitanje | Stanje i preporuka |
@@ -300,10 +342,10 @@ Nijedno polje "UPISATI:" nije prazno. Nedostaje sljedeće i ništa od toga nije 
 | 22 | Obrazac: koji servis za e-poštu i kada ga spojiti? | Worker već prima `/api/upit`, ali `Obrazac.astro` samo glumi slanje i javlja uspjeh. Preporuka: potvrditi servis (privremeno Brevo), zatim obrazac spojiti na Worker s Turnstileom kao zaseban zadatak prije objave. |
 | 23 | DNS: ostaju li nameserveri kod Kuhadija i nakon objave? | Plan objave polazi od toga da se nameserveri i MX ne diraju. To je u sukobu s ranijom preporukom u "DNS i domena" i utječe na pitanje 11. Preporuka: ostaviti ih i koristiti www kao glavnu adresu, ako Kuhada može preusmjeriti buncic.hr. |
 | 24 | Koje adrese stare stranice treba preusmjeriti (301)? | Popis ne postoji. Preporuka: izvući ga sa stare stranice i iz Search Consolea prije prelaska. |
-| 25 | Chatbot: smije li sada navoditi Matkove odgovore o temama s popisa `sporni-podaci.json`? | Popis i sistemski prompt nisu mijenjani. Zato chatbot za te teme i dalje kaže da se podatak provjerava, iako je Matkov odgovor u znanju (godine otvaranja, kapacitet Ribarske kolibe, blagdani, trajanje svadbe, Konoba Barba). Stari podaci sa stranice također su u znanju. Preporuka: prvo uskladiti stranicu, zatim ukloniti riješene teme s popisa. |
-| 26 | Chatbot: ulazi li u znanje i odjeljak 13 docxa (Slastičarnica)? | Nije prenesen: odgovori postoje, ali nemaju oznaku "UPISATI:", a uputa je tražila samo takve. Preporuka: da, kao zasebni zapisi. |
-| 27 | Chatbot: što znači Matkov odgovor "potvrđujem" na pitanje 10.4 (R1 račun, način plaćanja, ponude za pravne osobe)? | Nije preneseno jer način plaćanja nije naveden. Preporuka: pitati Matka izdaje li se R1 račun i kako se plaća. |
-| 28 | Treba li tekst stranice uskladiti s Matkovim odgovorima iz docxa? | Stranica nije mijenjana. Razlike su u "Proturječja docxa i stranice". Preporuka: da, uz Matkov pregled prije objave. |
+| 25 | Chatbot: smije li sada navoditi Matkove odgovore o temama s popisa `sporni-podaci.json`? | RIJEŠENO, odluka Filipa 8. 12. 2026.: da, sve što je Matko izričito odgovorio, i prije usklađivanja stranice (vidi "Chatbot znanje, faza 6"). |
+| 26 | Chatbot: ulazi li u znanje i odjeljak 13 docxa (Slastičarnica)? | RIJEŠENO, odluka Filipa 8. 12. 2026.: da, dodana su tri zapisa. |
+| 27 | Chatbot: što znači Matkov odgovor "potvrđujem" na pitanje 10.4 (R1 račun, način plaćanja, ponude za pravne osobe)? | Otvoreno i nakon faze 6. Uz pitanje nema ponuđene tvrdnje ("POZNATO / POTVRDITI") koju bi "potvrđujem" potvrdilo, a način plaćanja nije naveden. Preporuka: pitati Matka izdaje li se R1 račun, kako se plaća i šalju li se ponude pravnim osobama. |
+| 28 | Treba li tekst stranice uskladiti s Matkovim odgovorima iz docxa? | OTVORENO ZA KASNIJE: Filip je 8. 12. 2026. odlučio da se tekstovi stranice sada ne mijenjaju, a usklađivanje dolazi kasnije. Razlike su u "Proturječja docxa i stranice". Preporuka: uskladiti prije objave chatbota, uz Matkov pregled. |
 
 ## DNS i domena (Kuhada)
 
@@ -318,7 +360,7 @@ Domena buncic.hr i DNS su kod Kuhadija; tamo je i e-pošta. **Nameservere i MX z
 
 ## Pitanja za vlasnika: stranica nasuprot upitniku za chatbot (30. 11. 2026.)
 
-Usporedba sadržaja stranice s ispunjenim upitnikom `Buncic_AI_chatbot_baza_znanja_za_ispunjavanje.docx`. Ništa nije ispravljeno; dok vlasnik ne odgovori, chatbot ne smije koristiti sporne podatke. Za svako pitanje zapisati odgovor i datum.
+Usporedba sadržaja stranice s ispunjenim upitnikom `Buncic_AI_chatbot_baza_znanja_za_ispunjavanje.docx`. Ništa nije ispravljeno; dok vlasnik ne odgovori, chatbot ne smije koristiti sporne podatke (koje su teme još sporne: "Chatbot znanje, faza 6"). Za svako pitanje zapisati odgovor i datum.
 
 | # | Pitanje za vlasnika | Na stranici | U upitniku |
 |---|---|---|---|
