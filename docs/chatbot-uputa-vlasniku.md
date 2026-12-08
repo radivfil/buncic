@@ -1,6 +1,6 @@
 # AI asistent (chatbot): uputa za vlasnika
 
-Za: Matko, Klet obitelji Bunčić. Stanje: 7. 12. 2026.
+Za: Matko, Klet obitelji Bunčić. Stanje: 8. 12. 2026.
 
 > **Asistent još nije uključen.** Na stranici piše "U pripremi". Zasad je isproban samo na računalu programera, bez pravog AI modela i bez slanja e-pošte. Prije uključivanja trebaju vaše pisane potvrde, navedene na kraju.
 
@@ -23,7 +23,7 @@ Kao i svaki AI alat, može pogriješiti. Zato gost uvijek vidi vaš telefon i gu
 
 Promjena u panelu ne stiže do asistenta istog trenutka, nego tek kad se stranica i njegova baza znanja osvježe. Dodatni podaci i pravila razgovora nisu u panelu.
 
-Kad nema potvrđen podatak, asistent treba to reći i uputiti gosta na telefon ili upit. Isto vrijedi za podatke koji se razlikuju na stranici i u upitniku, npr. godinu osnutka, broj soba ili garažu. Kapacitete dvorana, dok ih ne potvrdite, smije navesti samo kao okvirne.
+Kad nema potvrđen podatak, asistent treba to reći i uputiti gosta na telefon ili upit. Isto vrijedi za podatke koji se razlikuju na stranici i u upitniku, npr. godinu osnutka, broj soba ili garažu. Kapacitete pet sala u Kleti potvrdili ste u upitniku.
 
 ## Kako potvrđujete podatke
 
@@ -34,14 +34,9 @@ Kad nema potvrđen podatak, asistent treba to reći i uputiti gosta na telefon i
 
 Usmeni dogovor ili poruka bez točnog teksta nisu dovoljni. Kad se podatak promijeni, javite to na isti način.
 
-Na potvrdu sada čekaju četiri teksta iz vašeg upitnika. **Asistent ih dotad ne koristi:**
+Odgovori koje ste 20. 10. 2026. upisali u upitnik smatraju se potvrđenima (odluka od 8. 12. 2026.) i uneseni su u bazu znanja asistenta: kontakti, radno vrijeme, sale, svadbeni meniji, akontacija, cijene za djecu, proslave, catering, restorani, smještaj i događanja. Ako je nešto od toga u međuvremenu drukčije, javite to e-poštom.
 
-| Tema | Tekst za potvrdu |
-|---|---|
-| Akontacija za vjenčanje | Akontacija za vjenčanje iznosi 1.000 EUR. Broj gostiju može se mijenjati do tjedan dana prije svadbe; u izvanrednim slučajevima pojedinaca i kasnije. |
-| Cijene za djecu | Djeca do 3 godine su besplatna, a djeca od 3 do 10 godina imaju 50 % popusta. Vrijedi za svadbene menije i za nedjeljni švedski stol (djeca od 3 do 10 godina plaćaju pola cijene). |
-| Piće na proslavama | Uz meni za proslave uključena je neograničena konzumacija pića 6 sati od dolaska: bijelo i crno stolno vino vinarije TRS, pivo (Ožujsko, Karlovačko, Pan), sokovi (Coca-Cola, Fanta, jabuka, naranča), gazirana i negazirana voda te kava. Nakon 6 sati piće se naplaćuje po potrošnji, a žestoko piće uvijek po potrošnji. Proslava ne mora završiti nakon 6 sati. |
-| Prijava, odjava i plaćanje smještaja | Prijava (check-in) je od 12 sati, odjava (check-out) do 11 sati. Plaćanje je na licu mjesta. Turistička pristojba uračunata je u cijenu; doručak, ručak i večera mogući su uz nadoplatu. Cijene i raspoloživost provjeravaju se na info@buncic.hr ili 01 2781-133. |
+Gdje se vaš odgovor razlikuje od teksta na stranici, asistent zasad ne navodi sporne podatke, nego upućuje na telefon ili upit.
 
 ## Što se događa s upitom
 
@@ -82,7 +77,7 @@ AI model i servis za e-poštu još nisu odabrani, pa stvarni mjesečni trošak j
 
 ## Što trebamo od vas prije uključivanja
 
-- [ ] Potvrda ili ispravak četiriju tekstova iz tablice.
+- [x] Odgovori iz upitnika (uneseni 8. 12. 2026.).
 - [ ] Odgovori na sporna pitanja o podacima (popis šalje programer).
 - [ ] Odobrenje teksta automatske potvrde gostu.
 - [ ] Pisana suglasnost s troškovima i limitom od 20 EUR mjesečno.

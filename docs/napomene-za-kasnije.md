@@ -192,7 +192,7 @@ Sučelje (`Chatbot.astro`, logika u `src/lib/chatbot-klijent.mjs`) razgovara s W
 - Razgovor živi samo u memoriji stranice i nestaje pri prelasku na drugu stranicu.
 - Turnstile se učitava tek kad gost otvori upit. U produkciji build pada ako je chatbot uključen s testnim ključem.
 - Obrazac na stranicama (`Obrazac.astro`) nije diran; slanje je i dalje simulacija.
-- Zapisi u `src/content/chatbot/` ostaju `potvrdeno: false`.
+- Zapisi u `src/content/chatbot/`: od 8. 12. 2026. potvrđena su 23 zapisa (vidi "Chatbot znanje, faza 5").
 
 **Provjeriti u pregledniku** (u ovoj fazi preglednik nije bio dostupan; logika je pokrivena testovima, a prikaz nije):
 
@@ -202,6 +202,75 @@ Sučelje (`Chatbot.astro`, logika u `src/lib/chatbot-klijent.mjs`) razgovara s W
 4. Turnstile s testnim ključem: prikaz i uspješno slanje upita.
 
 **Uvjeti za uključivanje:** potvrde vlasnika, odabran model s upisanim cijenama i test na scenarijima, servis za e-poštu, dopunjena Pravila privatnosti, pravi Turnstile ključevi, trajna pohrana brojača i limit potrošnje kod pružatelja.
+
+## Chatbot znanje, faza 5 (8. 12. 2026., grana `faza-5-znanje`)
+
+**Filipova odluka (8. 12. 2026.):** odgovori koje je Matko Bunčić upisao u `Buncic_AI_chatbot_baza_znanja_za_ispunjavanje.docx` (20. 10. 2026., nije u gitu) smatraju se potvrđenima od naručitelja i ulaze u znanje chatbota.
+
+- Preneseni su samo odgovori pod "UPISATI:". Ispravljeni su pravopis i dijakritici, a broj pitanja iz docxa je u komentaru svakog zapisa.
+- Potvrđenih zapisa: prije 0, sada 23 (4 postojeća i 19 novih). Znanje je i dalje zaključano: nije u CMS panelu i ne prikazuje se na stranici.
+- Sistemski prompt i `sporni-podaci.json` nisu mijenjani (pitanje za Filipa 25).
+
+**Ispravci postojećih zapisa prema docxu:**
+
+| Zapis | Razlika |
+|---|---|
+| `akontacija-vjencanje` | iznos i rok isti; "i kasnije" sada glasi "i manje od tjedan dana prije" (docx: "i manje") |
+| `djecji-popusti` | besplatno do 3 godine sada vrijedi samo za svadbene menije; za nedjeljni švedski stol docx navodi samo pola cijene od 3 do 10 godina |
+| `pice-proslave` | sadržaj isti; uklonjeno ograničenje na Klet i riječ "uvijek" uz žestoko piće, jer ih u docxu nema |
+| `smjestaj-prijava-odjava` | sadržaj isti; dodan ulaz u sobe od 0 do 24 sata (docx 1.5) |
+
+**Jezici:** Matko traži hrvatski, engleski i njemački (docx 1.8 i 11.5). Sistemski prompt to već propisuje, a za druge jezike odgovara na engleskom. Ništa nije mijenjano; jezik poruka o ograničenjima i dalje je pitanje za Filipa 17.
+
+**Stil i analitika:** Matko prihvaća predloženi stil (11.1) i traži analitiku i statistiku (12.6). To nisu podaci za goste, pa nisu preneseni. Stil je već u promptu, a Worker broji razgovore, poruke i upite bez sadržaja.
+
+### Proturječja docxa i stranice
+
+Stranica nije ispravljana. Broj pitanja odnosi se na tablicu "Pitanja za vlasnika".
+
+| Tema | Na stranici | U docxu | Pitanje |
+|---|---|---|---|
+| Godina početka | "Otvoreno od 1994." | Konoba Barba 1984., Klet 1995., Ribarska koliba 2000-ih | 1 |
+| Broj lokacija | 2 | tri objekta | 2 |
+| Kapacitet Ribarske kolibe | "do 80 osoba" i kartica 90 | terasa 100, ostakljeni dio 25, unutra 90 | 3 |
+| Sale | šest kartica, "Sala Terasa" | pet sala, "Terasa"; kapaciteti su isti | 4, 5 |
+| Blagdani u Kleti | bez iznimki | zatvoreno na Božić, Uskrs i 1. 1. | 7 |
+| Trajanje svadbe | od 7 do 6 sati | individualno po dogovoru | 8 |
+| Konoba Barba | 06–23 h, nedjeljom zatvoreno | 06–21 h, kuhinja 08–14 h, zatvoreno i praznicima i blagdanima | 9 |
+| Telefoni | i dodatni brojevi | samo jedan broj po objektu | 10 |
+| Garaža i nadzor parkinga | navedeni | ne spominju se | 11 |
+| Nedjeljni ručak, posluživanje | predjelo, juha i desert za stolom | predjela i slastice dio su oko 30 jela švedskog stola | 17 |
+| Nedjeljni ručak, tradicija | "već generacijama" | više od 20 godina | novo |
+| Igralište kod Ribarske kolibe | "Ograđeno igralište" | mali park, ograda se ne spominje | 18 |
+| Događanja kroz godinu | "Od kotla do stola"; nema reprize dočeka | repriza dočeka; "Od kotla do stola" se ne spominje | 19 |
+| Smještaj od 0 do 24 sata | "Recepcija od 0 do 24 h" | u sobe se može ući i izaći 0–24; recepcija se ne spominje | 24 |
+| Rok odgovora na upit | unutar jednog radnog dana | u što kraćem roku (poslovni upiti) | 22 |
+| Svadbeni paketi (oznaka "Primjer") | soba za mladence i dekoracija stolova samo u Svečanom paketu; cijene 55 i 75 EUR | soba i dekoracija stolova uzvanika u svakom meniju; meniji na upit | novo |
+
+Broj soba nije izravno proturječje: stranica navodi 40 soba, a docx samo "do 80 gostiju" (pitanje 6).
+
+### Stanje pitanja za vlasnika nakon docxa
+
+| Stanje | Pitanja |
+|---|---|
+| Odgovoreno; ostaje uskladiti stranicu (pitanje za Filipa 28) | 1, 2, 3, 5, 7, 8, 9, 12, 13, 14, 16 i 20 |
+| Djelomično odgovoreno | 17 (nije rečeno što se poslužuje za stolom), 18 (ograda), 19 ("Od kotla do stola"), 24 (recepcija) |
+| I dalje otvoreno | 4, 6, 10, 11, 15, 21, 22, 23, 25 i 26 |
+
+### Praznine u docxu
+
+Nijedno polje "UPISATI:" nije prazno. Nedostaje sljedeće i ništa od toga nije dopunjavano:
+
+- **Brojevi pitanja kojih nema u dokumentu:** 4.2, 5.3 i 5.7 te u odjeljku 13 brojevi 11 i 19.
+- **Dijelovi pitanja bez odgovora:**
+  - opće: odgovorna osoba po vrsti upita (1.4), Wi-Fi i kućni ljubimci u Kleti i Konobi Barba (1.7);
+  - vjenčanja: najmanji i preporučeni broj gostiju po sali (2.1), zamjenski plan za kišu (2.3), ugovor i otkazivanje (2.6), obroci za izvođače (3.3), vanjski dobavljači hrane (3.6);
+  - catering: područje i cijena dostave (5.4), promjena broja osoba i otkazivanje (5.6);
+  - restoran: pravila za grupe (6.3), cijena nedjeljnog švedskog stola (6.5), otkazivanje (6.7);
+  - smještaj: broj soba (8.1), cijene (8.2), otkazivanje (8.3);
+  - ostalo: način plaćanja (10.4), rok čuvanja podataka (11.6).
+- **Upućuju na raniji odgovor:** 6.2, 7.2 i dio 7.6.
+- **Dio B (za programera):** svih 10 redaka "Dogovorena implementacija" je prazno.
 
 ## Pitanja za Filipa
 
@@ -222,7 +291,7 @@ Sučelje (`Chatbot.astro`, logika u `src/lib/chatbot-klijent.mjs`) razgovara s W
 | 13 | Chatbot: koji tečaj koristiti za limit od 20 EUR? | Ostaje 1 USD = 1 EUR (`usdZaEur: 1`). Oprezno je dok EUR vrijedi više od USD, jer se bot tada gasi prije 20 EUR. Preporuka: zadržati i provjeriti tečaj pri aktivaciji. |
 | 14 | Chatbot: koje su cijene modela? | Ostaju 0 jer model nije odabran. Uz cijenu 0 limit ne bi radio, pa se Worker s pravim modelom ne pokreće dok cijene ulaza i izlaza nisu upisane. Cijene provjeriti na službenoj stranici pri odabiru, uključujući cache ako se koristi. |
 | 15 | Chatbot: treba li Turnstile i na `/api/chat`? | Sada štiti samo slanje upita. Razgovor štite limit poruka, dnevna granica po IP-u i mjesečni limit, ali skripta bi mogla potrošiti mjesečni limit. Preporuka: uključiti prije javnog puštanja; tada se Turnstile učitava već pri prvoj poruci. |
-| 16 | Chatbot: smiju li akontacija (1.000 EUR) i popusti za djecu dobiti `potvrdeno: true`? | Ostaje `false`, pa ih bot ne zna. Odluka 3 iz "AI chatbot i obrazac za upit" dopušta te podatke, ali nema zapisane pisane potvrde točnog teksta. Preporuka: poslati vlasniku tekstove iz `docs/chatbot-uputa-vlasniku.md`. |
+| 16 | Chatbot: smiju li akontacija (1.000 EUR) i popusti za djecu dobiti `potvrdeno: true`? | RIJEŠENO 8. 12. 2026.: da. Filip je odlučio da su Matkovi odgovori u docxu potvrđeni (vidi "Chatbot znanje, faza 5"). |
 | 17 | Chatbot: kako odrediti jezik poruka o ograničenjima i potvrde gostu? | Worker ih ima na HR, EN i DE, ali sučelje jezik ne šalje, pa su na hrvatskom. Jezik preglednika nije pouzdan jer ga mnogi gosti iz Hrvatske imaju na engleskom. Preporuka: odlučiti pri testu pravog modela. |
 | 18 | Koja je privremena adresa za pregled stranice? | Mogućnosti su u `docs/plan-objave.md`, korak 1. Preporuka: zaštićena adresa na Cloudflareu, u preview načinu. |
 | 19 | Što s lokalnim `main` (`af4f07c`, nije pushan) i `deploy.yml`? | Svaki push na `main` pokreće objavu na GitHub Pages. Preporuka: prije pusha isključiti workflow, zatim `faza-4-priprema` spojiti jednim squash commitom (`docs/plan-objave.md`, korak 3). |
@@ -231,6 +300,10 @@ Sučelje (`Chatbot.astro`, logika u `src/lib/chatbot-klijent.mjs`) razgovara s W
 | 22 | Obrazac: koji servis za e-poštu i kada ga spojiti? | Worker već prima `/api/upit`, ali `Obrazac.astro` samo glumi slanje i javlja uspjeh. Preporuka: potvrditi servis (privremeno Brevo), zatim obrazac spojiti na Worker s Turnstileom kao zaseban zadatak prije objave. |
 | 23 | DNS: ostaju li nameserveri kod Kuhadija i nakon objave? | Plan objave polazi od toga da se nameserveri i MX ne diraju. To je u sukobu s ranijom preporukom u "DNS i domena" i utječe na pitanje 11. Preporuka: ostaviti ih i koristiti www kao glavnu adresu, ako Kuhada može preusmjeriti buncic.hr. |
 | 24 | Koje adrese stare stranice treba preusmjeriti (301)? | Popis ne postoji. Preporuka: izvući ga sa stare stranice i iz Search Consolea prije prelaska. |
+| 25 | Chatbot: smije li sada navoditi Matkove odgovore o temama s popisa `sporni-podaci.json`? | Popis i sistemski prompt nisu mijenjani. Zato chatbot za te teme i dalje kaže da se podatak provjerava, iako je Matkov odgovor u znanju (godine otvaranja, kapacitet Ribarske kolibe, blagdani, trajanje svadbe, Konoba Barba). Stari podaci sa stranice također su u znanju. Preporuka: prvo uskladiti stranicu, zatim ukloniti riješene teme s popisa. |
+| 26 | Chatbot: ulazi li u znanje i odjeljak 13 docxa (Slastičarnica)? | Nije prenesen: odgovori postoje, ali nemaju oznaku "UPISATI:", a uputa je tražila samo takve. Preporuka: da, kao zasebni zapisi. |
+| 27 | Chatbot: što znači Matkov odgovor "potvrđujem" na pitanje 10.4 (R1 račun, način plaćanja, ponude za pravne osobe)? | Nije preneseno jer način plaćanja nije naveden. Preporuka: pitati Matka izdaje li se R1 račun i kako se plaća. |
+| 28 | Treba li tekst stranice uskladiti s Matkovim odgovorima iz docxa? | Stranica nije mijenjana. Razlike su u "Proturječja docxa i stranice". Preporuka: da, uz Matkov pregled prije objave. |
 
 ## DNS i domena (Kuhada)
 
