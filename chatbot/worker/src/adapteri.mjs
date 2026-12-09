@@ -27,6 +27,45 @@ export function lazniModel({ odgovor } = {}) {
   };
 }
 
+/**
+ * Claude preko Anthropic Messages API-ja. Ključ dolazi iz okoline Workera (secret), nikad iz datoteke.
+ * Sistemski prompt se kešira (cache_control ephemeral): stabilan je i mijenja se jednom dnevno.
+ * Greška HTTP-a ili mreže baca grešku; aplikacija tada vraća 503 s telefonom.
+ */
+export function anthropicModel({ kljuc, model, dohvati = fetch, rokMs = 25_000 }) {
+  if (!kljuc) throw new Error('anthropicModel: nedostaje ključ');
+  if (!model) throw new Error('anthropicModel: nedostaje model');
+  return {
+    async odgovori({ sustav, poruke, maxIzlaz }) {
+      const odgovor = await dohvati('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: { 'x-api-key': kljuc, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
+        body: JSON.stringify({
+          model,
+          max_tokens: maxIzlaz,
+          system: [{ type: 'text', text: sustav, cache_control: { type: 'ephemeral' } }],
+          messages: poruke.map(({ role, content }) => ({ role, content })),
+        }),
+        signal: AbortSignal.timeout(rokMs),
+      });
+      if (!odgovor.ok) {
+        // Samo status i vrsta greške; ključ i sadržaj razgovora ne ulaze u poruku
+        const vrsta = await odgovor.json().then((t) => t?.error?.type, () => undefined);
+        throw new Error(`Anthropic API: HTTP ${odgovor.status}${vrsta ? ` (${vrsta})` : ''}`);
+      }
+      const podaci = await odgovor.json();
+      const u = podaci.usage ?? {};
+      return {
+        tekst: (podaci.content ?? []).filter((b) => b.type === 'text').map((b) => b.text).join(''),
+        ulazniTokeni: u.input_tokens ?? 0,
+        izlazniTokeni: u.output_tokens ?? 0,
+        cacheCitanjeTokeni: u.cache_read_input_tokens ?? 0,
+        cacheZapisTokeni: u.cache_creation_input_tokens ?? 0,
+      };
+    },
+  };
+}
+
 /** Lažna e-pošta: poruke se samo pamte (za testove i lokalni rad). */
 export function laznaEposta({ neuspjeh = false } = {}) {
   const poslano = [];

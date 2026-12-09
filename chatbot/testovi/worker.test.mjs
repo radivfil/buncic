@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { izgradiZnanje } from '../znanje/izgradi-znanje.mjs';
 import { ucitajPredlozak } from '../prompt/sastavi-prompt.mjs';
 import { napraviAplikaciju, izdvojiUpit, hashIp } from '../worker/src/aplikacija.mjs';
-import { lazniModel, laznaEposta, lazniTurnstile, memorijskaPohrana } from '../worker/src/adapteri.mjs';
+import { lazniModel, laznaEposta, lazniTurnstile, memorijskaPohrana, anthropicModel } from '../worker/src/adapteri.mjs';
 
 const ZNANJE = izgradiZnanje({ danas: '2026-11-30' });
 const PREDLOZAK = await ucitajPredlozak();
@@ -184,4 +184,45 @@ test('ostale adrese i metode', async () => {
   const pre = await app.fetch(new Request('http://worker/api/chat', { method: 'OPTIONS', headers: { origin: IZVOR } }));
   assert.equal(pre.status, 204);
   assert.equal(pre.headers.get('access-control-allow-origin'), IZVOR);
+});
+
+test('anthropicModel: zahtjev prema Messages API-ju i čitanje odgovora (lažni dohvati, bez mreže)', async () => {
+  const pozivi = [];
+  const dohvati = async (url, opcije) => {
+    pozivi.push({ url, opcije, tijelo: JSON.parse(opcije.body) });
+    return Response.json({
+      content: [{ type: 'text', text: 'Dobar ' }, { type: 'tool_use', id: 'x' }, { type: 'text', text: 'dan.' }],
+      usage: { input_tokens: 12, output_tokens: 5, cache_read_input_tokens: 3000, cache_creation_input_tokens: 0 },
+    });
+  };
+  const model = anthropicModel({ kljuc: 'testni-kljuc', model: 'claude-haiku-5-5', dohvati });
+  assert.equal(model.lazni, undefined, 'pravi model traži upisane cijene');
+  const r = await model.odgovori({ sustav: 'Upute', poruke: [{ role: 'user', content: 'Bok' }], maxIzlaz: 400 });
+  assert.deepEqual(r, { tekst: 'Dobar dan.', ulazniTokeni: 12, izlazniTokeni: 5, cacheCitanjeTokeni: 3000, cacheZapisTokeni: 0 });
+  const [{ url, opcije, tijelo }] = pozivi;
+  assert.equal(url, 'https://api.anthropic.com/v1/messages');
+  assert.equal(opcije.method, 'POST');
+  assert.deepEqual(opcije.headers, { 'x-api-key': 'testni-kljuc', 'anthropic-version': '2023-06-01', 'content-type': 'application/json' });
+  assert.deepEqual(tijelo, {
+    model: 'claude-haiku-5-5',
+    max_tokens: 400,
+    system: [{ type: 'text', text: 'Upute', cache_control: { type: 'ephemeral' } }],
+    messages: [{ role: 'user', content: 'Bok' }],
+  });
+  assert.equal('thinking' in tijelo, false);
+});
+
+test('anthropicModel: HTTP greška baca grešku bez ključa, aplikacija vraća 503 s telefonom', async () => {
+  const dohvati = async () => Response.json({ type: 'error', error: { type: 'overloaded_error', message: 'Overloaded' } }, { status: 529 });
+  const model = anthropicModel({ kljuc: 'tajni-testni-kljuc', model: 'claude-haiku-5-5', dohvati });
+  await assert.rejects(model.odgovori({ sustav: 'U', poruke: [{ role: 'user', content: 'Bok' }], maxIzlaz: 10 }), (g) => {
+    assert.match(g.message, /HTTP 529 \(overloaded_error\)/);
+    assert.ok(!g.message.includes('tajni-testni-kljuc'));
+    return true;
+  });
+  assert.throws(() => anthropicModel({ kljuc: '', model: 'claude-haiku-5-5' }), /ključ/);
+  const app = napraviAplikaciju({ znanje: ZNANJE, predlozak: PREDLOZAK, model, eposta: laznaEposta(), turnstile: lazniTurnstile(), pohrana: memorijskaPohrana(), solIp: 's', postavke: { cijene: { ulaz: 0.1, izlaz: 0.5 } } });
+  const r = await chat(app, [{ uloga: 'posjetitelj', tekst: 'Bok' }]);
+  assert.equal(r.status, 503);
+  assert.match((await r.json()).odgovor, /\+385 1 2781-133/);
 });
