@@ -4,7 +4,8 @@
   istog sučelja, bez izmjene logike.
 
   Model:      odgovori({ sustav, poruke: [{ role: 'user'|'assistant', content }], maxIzlaz })
-              -> { tekst, ulazniTokeni, izlazniTokeni, cacheCitanjeTokeni?, cacheZapisTokeni? }
+              -> { tekst, ulazniTokeni, izlazniTokeni, cacheCitanjeTokeni?, cacheZapisTokeni?, razlogZavrsetka? }
+              (izlazniTokeni uključuju i razmišljanje modela, pa ih limit troška računa)
   E-pošta:    posalji({ prima, predmet, tekst, odgovorNa? }) -> void (baca grešku ako slanje ne uspije)
   Turnstile:  provjeri(token, ip) -> boolean
   Pohrana:    dohvati(kljuc) -> string | null;  spremi(kljuc, vrijednost, { ttlSekundi? }) -> void
@@ -32,7 +33,9 @@ export function lazniModel({ odgovor } = {}) {
  * Sistemski prompt se kešira (cache_control ephemeral): stabilan je i mijenja se jednom dnevno.
  * Greška HTTP-a ili mreže baca grešku; aplikacija tada vraća 503 s telefonom.
  */
-export function anthropicModel({ kljuc, model, dohvati = fetch, rokMs = 25_000 }) {
+// Haiku 5.5 uvijek razmišlja (adaptivno) i to troši max_tokens; extended thinking (budget_tokens) novi modeli odbijaju.
+// effort 'low' je najniža razina ("Claude minimizes thinking"), Anthropic docs, Adaptive thinking, provjereno 9. 12. 2026.
+export function anthropicModel({ kljuc, model, dohvati = fetch, rokMs = 25_000, effort = 'low' }) {
   if (!kljuc) throw new Error('anthropicModel: nedostaje ključ');
   if (!model) throw new Error('anthropicModel: nedostaje model');
   return {
@@ -43,6 +46,7 @@ export function anthropicModel({ kljuc, model, dohvati = fetch, rokMs = 25_000 }
         body: JSON.stringify({
           model,
           max_tokens: maxIzlaz,
+          output_config: { effort },
           system: [{ type: 'text', text: sustav, cache_control: { type: 'ephemeral' } }],
           messages: poruke.map(({ role, content }) => ({ role, content })),
         }),
@@ -61,6 +65,8 @@ export function anthropicModel({ kljuc, model, dohvati = fetch, rokMs = 25_000 }
         izlazniTokeni: u.output_tokens ?? 0,
         cacheCitanjeTokeni: u.cache_read_input_tokens ?? 0,
         cacheZapisTokeni: u.cache_creation_input_tokens ?? 0,
+        // npr. 'end_turn' ili 'max_tokens' (odrezan odgovor); aplikacija ga samo zapisuje u log
+        razlogZavrsetka: podaci.stop_reason,
       };
     },
   };

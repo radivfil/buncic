@@ -24,7 +24,8 @@ export const ZADANE_POSTAVKE = {
   maxZnakovaPoruke: 1000,
   // Gornja granica duljine povijesti (15 pitanja + 15 odgovora + zalihost), da 16. poruka dobije poruku o limitu, a ne grešku
   maxStavkiPovijesti: 40,
-  maxIzlaznihTokena: 400,
+  // Uključuje i razmišljanje modela (Haiku 5.5 ga ne može potpuno isključiti); 400 je rezalo odgovore usred rečenice (9. 12. 2026.)
+  maxIzlaznihTokena: 800,
   // Meka zaštita; broj nije odlučen (prijedlog, vidi pregled koraka 4)
   dnevnoPoIp: 60,
   mjesecniLimitEUR: 20,
@@ -224,6 +225,12 @@ export function napraviAplikaciju({ znanje, predlozak, model, eposta, turnstile,
       return json({ greska: 'model', odgovor: PORUKE.limit[jezik](telefon) }, 503);
     }
     await povecaj(`trosak:${mjesec}`, trosakMikroUsd(rezultat));
+    // Zapis za Cloudflare Worker logs: samo razlog završetka i broj tokena, bez sadržaja i ključa
+    if (rezultat.razlogZavrsetka) {
+      const zapis = JSON.stringify({ dogadaj: 'model', razlogZavrsetka: rezultat.razlogZavrsetka, izlazniTokeni: rezultat.izlazniTokeni });
+      if (rezultat.razlogZavrsetka === 'max_tokens') console.warn(`${zapis} odgovor je odrezan (maxIzlaznihTokena)`);
+      else console.log(zapis);
+    }
     // Statistika bez sadržaja
     if (brojPosjetitelja === 1) await povecaj(`stat:${mjesec}:razgovori`);
     await povecaj(`stat:${mjesec}:poruke`);

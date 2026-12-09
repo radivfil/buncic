@@ -48,7 +48,7 @@ test('chat: odgovor lažnog modela, sistemski prompt sa znanjem i datumom', asyn
   assert.equal(model.pozivi.length, 1);
   assert.match(model.pozivi[0].sustav, /Danas je 2026-11-30\./);
   assert.deepEqual(model.pozivi[0].poruke, [{ role: 'user', content: 'Kad radi Ribarska koliba?' }]);
-  assert.equal(model.pozivi[0].maxIzlaz, 400);
+  assert.equal(model.pozivi[0].maxIzlaz, 800);
   assert.equal(r.headers.get('access-control-allow-origin'), IZVOR);
 });
 
@@ -192,24 +192,49 @@ test('anthropicModel: zahtjev prema Messages API-ju i čitanje odgovora (lažni 
     pozivi.push({ url, opcije, tijelo: JSON.parse(opcije.body) });
     return Response.json({
       content: [{ type: 'text', text: 'Dobar ' }, { type: 'tool_use', id: 'x' }, { type: 'text', text: 'dan.' }],
+      stop_reason: 'end_turn',
       usage: { input_tokens: 12, output_tokens: 5, cache_read_input_tokens: 3000, cache_creation_input_tokens: 0 },
     });
   };
   const model = anthropicModel({ kljuc: 'testni-kljuc', model: 'claude-haiku-5-5', dohvati });
   assert.equal(model.lazni, undefined, 'pravi model traži upisane cijene');
-  const r = await model.odgovori({ sustav: 'Upute', poruke: [{ role: 'user', content: 'Bok' }], maxIzlaz: 400 });
-  assert.deepEqual(r, { tekst: 'Dobar dan.', ulazniTokeni: 12, izlazniTokeni: 5, cacheCitanjeTokeni: 3000, cacheZapisTokeni: 0 });
+  const r = await model.odgovori({ sustav: 'Upute', poruke: [{ role: 'user', content: 'Bok' }], maxIzlaz: 800 });
+  assert.deepEqual(r, { tekst: 'Dobar dan.', ulazniTokeni: 12, izlazniTokeni: 5, cacheCitanjeTokeni: 3000, cacheZapisTokeni: 0, razlogZavrsetka: 'end_turn' });
   const [{ url, opcije, tijelo }] = pozivi;
   assert.equal(url, 'https://api.anthropic.com/v1/messages');
   assert.equal(opcije.method, 'POST');
   assert.deepEqual(opcije.headers, { 'x-api-key': 'testni-kljuc', 'anthropic-version': '2023-06-01', 'content-type': 'application/json' });
   assert.deepEqual(tijelo, {
     model: 'claude-haiku-5-5',
-    max_tokens: 400,
+    max_tokens: 800,
+    output_config: { effort: 'low' },
     system: [{ type: 'text', text: 'Upute', cache_control: { type: 'ephemeral' } }],
     messages: [{ role: 'user', content: 'Bok' }],
   });
   assert.equal('thinking' in tijelo, false);
+});
+
+test('anthropicModel kroz aplikaciju: max_tokens 800, effort low, trošak s razmišljanjem, odrezan odgovor u logu bez sadržaja', async (t) => {
+  const tijela = [];
+  const dohvati = async (_url, opcije) => {
+    tijela.push(JSON.parse(opcije.body));
+    // output_tokens uključuje i blok razmišljanja, koji se ne prikazuje posjetitelju
+    return Response.json({ content: [{ type: 'thinking', thinking: 'Tajno razmišljanje' }, { type: 'text', text: 'Radimo od ponedjeljka do' }], stop_reason: 'max_tokens', usage: { input_tokens: 1000, output_tokens: 800 } });
+  };
+  const upozorenja = t.mock.method(console, 'warn', () => {});
+  const pohrana = memorijskaPohrana();
+  const app = napraviAplikaciju({ znanje: ZNANJE, predlozak: PREDLOZAK, model: anthropicModel({ kljuc: 'tajni-testni-kljuc', model: 'claude-haiku-5-5', dohvati }), eposta: laznaEposta(), turnstile: lazniTurnstile(), pohrana, solIp: 's', postavke: { cijene: { ulaz: 0.1, izlaz: 0.5 } }, sada: () => new Date('2026-12-09T10:00:00Z') });
+  const t1 = await (await chat(app, [{ uloga: 'posjetitelj', tekst: 'Moje ime je Ana, kad radite?' }])).json();
+  assert.equal(t1.odgovor, 'Radimo od ponedjeljka do');
+  assert.equal(tijela[0].max_tokens, 800);
+  assert.deepEqual(tijela[0].output_config, { effort: 'low' });
+  // 1000 x 0,10 + 800 x 0,50 = 500 milijuntinki USD
+  assert.equal(pohrana.zapisi.get('trosak:2026-12').vrijednost, '500');
+  assert.equal(upozorenja.mock.callCount(), 1);
+  const zapis = upozorenja.mock.calls[0].arguments.join(' ');
+  assert.match(zapis, /"razlogZavrsetka":"max_tokens"/);
+  assert.match(zapis, /"izlazniTokeni":800/);
+  assert.doesNotMatch(zapis, /Ana|Radimo|Tajno|tajni-testni-kljuc/);
 });
 
 test('anthropicModel: HTTP greška baca grešku bez ključa, aplikacija vraća 503 s telefonom', async () => {
