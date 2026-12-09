@@ -29,6 +29,10 @@ const seoOpis = t.seo.opis
   .replace('{adresa}', postavke.lokacije[0].adresa)
   .replace('{telefon}', formatTelefona(postavke.lokacije[0].telefoni[0], { nbsp: false }))
   .replace('{email}', postavke.email);
+
+import { shemaKleti, shemaRibarske } from '../lib/shema';
+// schema.org dviju lokacija s vlastitom adresom iz postavke.json (src/lib/shema.ts)
+const shema = [await shemaKleti(Astro.site!), await shemaRibarske(Astro.site!)];
 ---
 
 <Osnovni
@@ -36,6 +40,7 @@ const seoOpis = t.seo.opis
   opis={seoOpis}
   slika={zgrada.slika}
   slikaAlt={zgrada.alt}
+  shema={shema}
 >
   <section class="okvir grid gap-10 pb-16 pt-16 lg:grid-cols-12 lg:pt-24">
     <div class="lg:col-span-7" data-hero>

@@ -6,6 +6,7 @@
 import { getCollection, getEntry } from 'astro:content';
 import Ikona from './Ikona.astro';
 import DemoOznaka from './DemoOznaka.astro';
+import { jsonLd } from '../lib/shema';
 
 // Naslov sekcije: faq u src/content/stranice/vjencanja.json
 const t = (await getEntry('stranicaVjencanja', 'vjencanja'))!.data.faq;
@@ -47,7 +48,7 @@ const shema = {
       }
     </div>
   </div>
-  {shema.mainEntity.length > 0 && <script type="application/ld+json" set:html={JSON.stringify(shema)} />}
+  {shema.mainEntity.length > 0 && <script type="application/ld+json" set:html={jsonLd(shema)} />}
 </section>
 
 <style>

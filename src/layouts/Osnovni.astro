@@ -9,6 +9,7 @@ import { getImage } from 'astro:assets';
 import { getEntry } from 'astro:content';
 import { preview } from '../siteMode.mjs';
 import { slika as slikaMjesta } from '../lib/slike';
+import { jsonLd } from '../lib/shema';
 import displayUrl from '@fontsource-variable/brygada-1918/files/brygada-1918-latin-wght-normal.woff2?url';
 // latin-ext nosi č, ć, š, ž, đ, koji su u gotovo svakom naslovu
 import displayExtUrl from '@fontsource-variable/brygada-1918/files/brygada-1918-latin-ext-wght-normal.woff2?url';
@@ -106,7 +107,7 @@ const prikaziChatbot = preview || Boolean(import.meta.env.PUBLIC_CHATBOT_URL);
     <meta name="twitter:card" content="summary_large_image" />
 
     <Analitika />
-    {shema && <script type="application/ld+json" set:html={JSON.stringify(shema)} />}
+    {shema && <script type="application/ld+json" set:html={jsonLd(shema)} />}
     <slot name="head" />
   </head>
   <body class:list={['zrno min-h-dvh', tema === 'podrum' && 'tema-podrum bg-podrum text-krem']}>

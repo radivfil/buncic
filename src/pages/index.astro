@@ -1,16 +1,16 @@
 ---
-import { Picture, getImage } from 'astro:assets';
+import { Picture } from 'astro:assets';
 import { getCollection, getEntry } from 'astro:content';
 import Osnovni from '../layouts/Osnovni.astro';
 import Ikona from '../components/Ikona.astro';
 import KarticaNovosti from '../components/KarticaNovosti.astro';
 import RedakRadnogVremena from '../components/RedakRadnogVremena.astro';
-import { glavnoRadnoVrijeme, shemaRadnogVremena } from '../lib/radnoVrijeme';
-import { formatTelefona, kartaAria, kartaHref, shemaAdrese, telHref } from '../lib/kontakt';
+import { glavnoRadnoVrijeme } from '../lib/radnoVrijeme';
+import { kartaAria, kartaHref, telHref } from '../lib/kontakt';
+import { shemaKleti } from '../lib/shema';
 import Telefon from '../components/Telefon.astro';
 
 import { slika } from '../lib/slike';
-import { preview } from '../siteMode.mjs';
 // Fotografije naslovnice: src/content/slike/slike.json (ZAMIJENITI PRIJE LAUNCHA: snimke mobitelom, vidi FOTOGRAFIJE.md)
 const [hero, zgrada, park, imanje] = await Promise.all(['pocetna-hero', 'pocetna-zgrada', 'pocetna-park', 'pocetna-imanje'].map(slika));
 
@@ -21,24 +21,8 @@ const ponuda = (await getCollection('ponuda')).sort((a, b) => a.data.redoslijed 
 const p = Object.fromEntries(ponuda.map((e) => [e.id, e]));
 const novosti = (await getCollection('novosti')).sort((a, b) => +b.data.datum - +a.data.datum).slice(0, 3);
 
-// Slika za schema.org: ista datoteka kao zadana og:image (Osnovni.astro)
-const slikaSheme = await getImage({ src: (await slika('zadana-og')).slika, width: 1200, height: 630, fit: 'cover', format: 'jpg' });
-
-const shema = {
-  '@context': 'https://schema.org',
-  '@type': ['Restaurant', 'LodgingBusiness'],
-  name: 'Klet obitelji Bunčić',
-  alternateName: 'Obitelj Bunčić',
-  // Adrese na produkcijsku domenu samo u produkciji (src/siteMode.mjs)
-  ...(!preview && { url: 'https://buncic.hr/', logo: 'https://buncic.hr/logo.svg', image: new URL(slikaSheme.src, Astro.site).href }),
-  telephone: formatTelefona(postavke.lokacije[0].telefoni[0], { nbsp: false }),
-  email: postavke.email,
-  // foundingDate i numberOfRooms tek kad vlasnik potvrdi godinu i broj soba (docs/napomene-za-kasnije.md, pitanja 1 i 6)
-  servesCuisine: ['Domaća kuhinja', 'Lovački specijaliteti', 'Jela ispod peke'],
-  sameAs: postavke.drustveneMreze.map((m) => m.url),
-  address: shemaAdrese(postavke.lokacije[0]),
-  openingHoursSpecification: shemaRadnogVremena(postavke.lokacije[0]),
-};
+// schema.org Kleti iz postavke.json (src/lib/shema.ts); foundingDate i numberOfRooms ne postoje u sadržaju
+const shema = await shemaKleti(Astro.site!);
 ---
 
 <Osnovni

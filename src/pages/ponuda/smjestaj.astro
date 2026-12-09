@@ -22,9 +22,12 @@ const sadrzaji = (await getEntry('sekcije', 'smjestaj-sadrzaji'))!.data;
 // Tekstovi stranice: src/content/stranice/smjestaj.json
 const t = (await getEntry('stranicaSmjestaj', 'smjestaj'))!.data;
 
+import { shemaKleti } from '../../lib/shema';
+// schema.org Kleti (restoran i smještaj) iz postavke.json (src/lib/shema.ts); broj soba ne postoji u potvrđenom sadržaju
+const shema = await shemaKleti(Astro.site!);
 ---
 
-<Osnovni naslov={d.seoNaslov} opis={d.seoOpis} slika={d.naslovnica} slikaAlt={d.naslovnicaAlt} zaglavljePreko>
+<Osnovni naslov={d.seoNaslov} opis={d.seoOpis} slika={d.naslovnica} slikaAlt={d.naslovnicaAlt} zaglavljePreko shema={shema}>
   <!-- HERO: fotografija preko cijele širine s trakom za upit (ref. rustikalni boutique hotel) -->
   <section class="relative isolate overflow-hidden bg-podrum text-krem">
     <div class="absolute inset-0 -z-10" data-hero-slika>
