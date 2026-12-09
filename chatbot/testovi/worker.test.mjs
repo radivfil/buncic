@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { izgradiZnanje } from '../znanje/izgradi-znanje.mjs';
 import { ucitajPredlozak } from '../prompt/sastavi-prompt.mjs';
-import { napraviAplikaciju, izdvojiUpit, hashIp } from '../worker/src/aplikacija.mjs';
+import { napraviAplikaciju, izdvojiUpit, hashIp, ocistiMarkdown } from '../worker/src/aplikacija.mjs';
 import { lazniModel, laznaEposta, lazniTurnstile, memorijskaPohrana, anthropicModel } from '../worker/src/adapteri.mjs';
 
 const ZNANJE = izgradiZnanje({ danas: '2026-11-30' });
@@ -116,6 +116,29 @@ test('chat: blok <upit> se izdvaja iz odgovora i vraća kao prijedlog', async ()
   assert.equal(t.prijedlogUpita.visak, undefined);
   assert.deepEqual(izdvojiUpit('Bez bloka.'), { odgovor: 'Bez bloka.', prijedlogUpita: null });
   assert.equal(izdvojiUpit('A <upit>nije json</upit>').prijedlogUpita, null);
+});
+
+test('chat: markdown se uklanja iz odgovora, podaci i blok <upit> ostaju netaknuti', async () => {
+  const markdown = '## Dvorane\nZa 300 gostiju predlažem **Salu Terasu** ili __Vinoteku__.\n* Stara sala\n+ Plava sala\n  * Nova sala\n- Terasa\nNazovite +385 1 2781-133 ili pišite na info@buncic.hr (2*3 = 6, a_b).';
+  assert.equal(
+    ocistiMarkdown(markdown),
+    'Dvorane\nZa 300 gostiju predlažem Salu Terasu ili Vinoteku.\n- Stara sala\n- Plava sala\n  - Nova sala\n- Terasa\nNazovite +385 1 2781-133 ili pišite na info@buncic.hr (2*3 = 6, a_b).',
+  );
+  const model = lazniModel({ odgovor: () => '**Hvala!** Upit pošaljite gumbom ispod razgovora.\n<upit>{"vrsta":"proslava","ime":"Ana **Horvat**","email":"ana__h@primjer.hr","mobitel":"091 234 5678","datum":"","gosti":"40","lokacija":"","poruka":"# torta"}</upit>' });
+  const t = await (await chat(okolina({ model }).app, [{ uloga: 'posjetitelj', tekst: 'Da, sve je točno.' }])).json();
+  assert.equal(t.odgovor, 'Hvala! Upit pošaljite gumbom ispod razgovora.');
+  assert.equal(t.prijedlogUpita.ime, 'Ana **Horvat**');
+  assert.equal(t.prijedlogUpita.email, 'ana__h@primjer.hr');
+  assert.equal(t.prijedlogUpita.poruka, '# torta');
+  const samoOznake = lazniModel({ odgovor: () => '** **' });
+  assert.match((await (await chat(okolina({ model: samoOznake }).app, [{ uloga: 'posjetitelj', tekst: 'Bok' }])).json()).odgovor, /nemam potvrđen podatak/);
+});
+
+test('sistemski prompt: običan tekst bez markdowna, standardni hrvatski i obraćanje s "Vi"', () => {
+  assert.match(PREDLOZAK, /bez ikakvog markdowna/);
+  assert.match(PREDLOZAK, /crticom "- "/);
+  assert.match(PREDLOZAK, /ispravnom standardnom hrvatskom/);
+  assert.match(PREDLOZAK, /formalno, s "Vi"/);
 });
 
 test('chat: neispravni zahtjevi', async () => {

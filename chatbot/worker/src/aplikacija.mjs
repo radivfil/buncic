@@ -94,6 +94,17 @@ export function izdvojiUpit(tekst) {
   }
 }
 
+/**
+ * Rezerva uz pravilo u promptu: widget prikazuje običan tekst, pa se uklanjaju oznake markdowna
+ * (** i __, # na početku retka; "* " i "+ " na početku retka postaju "- "). Ostali znakovi ostaju.
+ * Poziva se nakon izdvojiUpit, pa blok <upit> nije zahvaćen.
+ */
+export const ocistiMarkdown = (tekst) =>
+  tekst
+    .replace(/\*\*|__/g, '')
+    .replace(/^[ \t]*#{1,6}[ \t]+/gm, '')
+    .replace(/^([ \t]*)[*+][ \t]+/gm, '$1- ');
+
 /** Provjera polja upita; vraća { podaci, greske } */
 export function provjeriUpit(ulaz) {
   const v = (k) => String(ulaz[k] ?? '').trim();
@@ -235,7 +246,8 @@ export function napraviAplikaciju({ znanje, predlozak, model, eposta, turnstile,
     if (brojPosjetitelja === 1) await povecaj(`stat:${mjesec}:razgovori`);
     await povecaj(`stat:${mjesec}:poruke`);
 
-    const { odgovor: tekst, prijedlogUpita } = izdvojiUpit(rezultat.tekst ?? '');
+    const { odgovor: sirovo, prijedlogUpita } = izdvojiUpit(rezultat.tekst ?? '');
+    const tekst = ocistiMarkdown(sirovo).trim();
     const odgovor = tekst || PORUKE[prijedlogUpita ? 'upitSpreman' : 'nemaPodatka'][jezik](telefon);
     return json({ odgovor, ...(prijedlogUpita ? { prijedlogUpita } : {}), preostaloPoruka: p.maxPorukaPoRazgovoru - brojPosjetitelja });
   }
