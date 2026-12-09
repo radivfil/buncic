@@ -35,8 +35,8 @@ const shema = {
   publisher: {
     '@type': 'Organization',
     name: 'Obitelj Bunčić',
-    // Adresa na produkcijsku domenu samo u produkciji (src/siteMode.mjs)
-    ...(!preview && { logo: { '@type': 'ImageObject', url: 'https://buncic.hr/logo.svg' } }),
+    // Adresa na produkcijsku domenu (site u astro.config.mjs) samo u produkciji (src/siteMode.mjs)
+    ...(!preview && { logo: { '@type': 'ImageObject', url: new URL('logo.svg', Astro.site).href } }),
   },
 };
 const telefon = (await getEntry('postavke', 'opce'))!.data.lokacije[0].telefoni[0];

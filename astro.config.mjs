@@ -14,6 +14,8 @@ const bezPanela = {
 
 // Statički build za Cloudflare Pages (build naredba: npm run build, izlaz: dist)
 export default defineConfig({
+  // Produkcijska domena: JEDINO mjesto (canonical, og:url, sitemap, robots.txt i schema.org čitaju je preko Astro.site).
+  // Odluka www ili bez www je otvorena (docs/napomene-za-kasnije.md, pitanje za Filipa 11).
   site: 'https://buncic.hr',
   trailingSlash: 'ignore',
   // CSS se ugrađuje u HTML: nema zasebnog render-blocking zahtjeva (bolji FCP/LCP na mobitelu)
