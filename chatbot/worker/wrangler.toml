@@ -11,8 +11,12 @@ type = "Text"
 globs = ["**/*.md"]
 fallthrough = true
 
+# Claude (Anthropic): ANTHROPIC_API_KEY postavlja se SAMO kao secret (wrangler secret put ANTHROPIC_API_KEY),
+# nikad u ovu ni u bilo koju drugu datoteku. Bez njega Worker koristi lažni model.
+# ANTHROPIC_MODEL nije obavezan (zadano claude-haiku-5-5; za drugi model u worker.mjs upisati i njegove cijene).
+
 [vars]
-DOPUSTENI_IZVORI = "http://localhost:4321,http://localhost:4323"
+DOPUSTENI_IZVORI = "http://localhost:4321,http://localhost:4323,https://buncic-pregled.pages.dev"
 PRIMATELJ_UPITA = "info@buncic.hr"
 # Cloudflare Turnstile TESTNI tajni ključ (javno dokumentiran, uvijek prolazi). Pravi ključ kao secret.
 TURNSTILE_TAJNI = "1x0000000000000000000000000000000AA"
