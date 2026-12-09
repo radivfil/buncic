@@ -8,7 +8,7 @@ import { ucitajPredlozak } from '../prompt/sastavi-prompt.mjs';
 import { napraviAplikaciju, ZADANE_POSTAVKE } from '../worker/src/aplikacija.mjs';
 import { lazniModel, laznaEposta, lazniTurnstile, memorijskaPohrana } from '../worker/src/adapteri.mjs';
 import { napraviLokalniPosluzitelj, probniOdgovor } from '../worker/lokalno.mjs';
-import { MAX_ZNAKOVA, napraviRazgovor, posaljiUpit } from '../../src/lib/chatbot-klijent.mjs';
+import { MAX_ZNAKOVA, napraviRazgovor, posaljiUpit, procitajStanje, sesijskoSpremiste, spremiStanje } from '../../src/lib/chatbot-klijent.mjs';
 
 const ZNANJE = izgradiZnanje({ danas: '2026-12-07' });
 const PREDLOZAK = await ucitajPredlozak();
@@ -24,6 +24,54 @@ function okolina({ odgovor = probniOdgovor(ZNANJE), postavke } = {}) {
   const dohvati = (url, opcije) => (poziva++, app.fetch(new Request(url, { ...opcije, headers: { ...opcije.headers, origin: IZVOR } })));
   return { model, eposta, dohvati, pozivi: () => poziva, razgovor: napraviRazgovor({ url: URL_WORKERA, telefon: TELEFON, dohvati }) };
 }
+
+/** Lažni sessionStorage (Node ga nema) */
+function laznoSpremiste() {
+  const m = new Map();
+  return { m, getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k) };
+}
+
+test('stanje widgeta preživljava prelazak na drugu podstranicu i razgovor se nastavlja s istom poviješću', async () => {
+  const spremiste = laznoSpremiste();
+  const prva = okolina();
+  const prvi = await prva.razgovor.posalji('Koja je adresa Kleti?');
+  const prijedlog = { vrsta: 'proslava', ime: 'Ana', email: '', mobitel: '', datum: '2027-03-14', gosti: '40', lokacija: '', poruka: '' };
+  spremiStanje(spremiste, URL_WORKERA, { otvoren: false, prikaz: [{ tekst: 'Koja je adresa Kleti?', od: 'gost' }, { tekst: prvi.tekst, od: 'bot' }], povijest: prva.razgovor.povijest, zavrsen: false, preostalo: prvi.preostalo, prijedlog });
+  // Nova podstranica: isti spremnik, novi razgovor iz spremljenog stanja
+  const stanje = procitajStanje(spremiste, URL_WORKERA);
+  assert.equal(stanje.otvoren, false, 'smanjen widget ostaje smanjen');
+  assert.equal(stanje.prikaz.length, 2);
+  assert.equal(stanje.preostalo, 14);
+  assert.deepEqual(stanje.prijedlog, prijedlog);
+  const druga = okolina();
+  const nastavak = napraviRazgovor({ url: URL_WORKERA, telefon: TELEFON, dohvati: druga.dohvati, pocetno: stanje });
+  const r = await nastavak.posalji('Kad radi Ribarska koliba?');
+  assert.equal(r.preostalo, 13);
+  assert.deepEqual(druga.model.pozivi[0].poruke.map((p) => p.role), ['user', 'assistant', 'user']);
+  spremiStanje(spremiste, URL_WORKERA, { ...stanje, otvoren: true });
+  assert.equal(procitajStanje(spremiste, URL_WORKERA).otvoren, true, 'otvoren widget ostaje otvoren');
+});
+
+test('stanje widgeta: završen razgovor ostaje završen, tuđe i neispravno stanje se zanemaruje, bez spremišta sve radi', async () => {
+  const spremiste = laznoSpremiste();
+  spremiStanje(spremiste, URL_WORKERA, { otvoren: true, prikaz: [], povijest: [{ uloga: 'posjetitelj', tekst: 'A' }, { uloga: 'asistent', tekst: 'B' }], zavrsen: true });
+  const { dohvati, pozivi } = okolina();
+  const zavrsen = napraviRazgovor({ url: URL_WORKERA, telefon: TELEFON, dohvati, pocetno: procitajStanje(spremiste, URL_WORKERA) });
+  assert.equal(zavrsen.zavrsen, true);
+  assert.equal(await zavrsen.posalji('Još jedno'), null);
+  assert.equal(pozivi(), 0);
+  assert.equal(procitajStanje(spremiste, 'http://drugi-worker/'), null, 'stanje drugog Workera se ne koristi');
+  spremiste.setItem('buncic-chatbot', '{nije json');
+  assert.equal(procitajStanje(spremiste, URL_WORKERA), null);
+  spremiste.setItem('buncic-chatbot', JSON.stringify({ verzija: 1, url: URL_WORKERA, otvoren: 'da', povijest: [{ uloga: 'sustav', tekst: 'X' }, { uloga: 'posjetitelj', tekst: 'Bok' }], prikaz: [{ od: 'html', tekst: '<b>' }], prijedlog: { ime: {} }, preostalo: 'puno' }));
+  assert.deepEqual(procitajStanje(spremiste, URL_WORKERA), { otvoren: false, prikaz: [], povijest: [{ uloga: 'posjetitelj', tekst: 'Bok' }], zavrsen: false });
+  // Privatni način: spremište baca grešku ili ne postoji
+  const baca = { getItem: () => { throw new Error('SecurityError'); }, setItem: () => { throw new Error('QuotaExceededError'); } };
+  assert.equal(procitajStanje(baca, URL_WORKERA), null);
+  assert.doesNotThrow(() => spremiStanje(baca, URL_WORKERA, { otvoren: true, prikaz: [], povijest: [], zavrsen: false }));
+  assert.equal(procitajStanje(null, URL_WORKERA), null);
+  assert.equal(sesijskoSpremiste(), null, 'Node nema sessionStorage');
+});
 
 const UPIT = { vrsta: 'proslava', ime: 'Ana Primjer', email: 'ana@primjer.hr', mobitel: '091 234 5678', datum: '', gosti: '30', lokacija: '', poruka: 'Krštenje' };
 

@@ -5,6 +5,7 @@
   - PUBLIC_CHATBOT_URL zadan: pravi razgovor i upit s privolom. Lokalno: npm run chatbot, zatim
     PUBLIC_CHATBOT_URL=http://localhost:8787 u .env i npm run dev (lažni model, ništa se ne šalje).
   Jedina vanjska skripta je Turnstile (zaštita od neželjenih poruka), a učitava se tek kad gost otvori upit.
+  Otvoren ili smanjen prozor i razgovor čuvaju se u sessionStorage do zatvaranja kartice (chatbot-klijent.mjs).
 */
 import { getEntry } from 'astro:content';
 import Ikona from './Ikona.astro';
@@ -67,7 +68,7 @@ const polja = [
         {
           url && (
             <p class="text-sm leading-relaxed text-tekst-meki">
-              Poruke obrađuje AI usluga, a razgovor ne spremamo. Ne upisujte osjetljive podatke.{' '}
+              Poruke obrađuje AI usluga, a razgovor ne spremamo; preglednik ga pamti samo dok je kartica otvorena. Ne upisujte osjetljive podatke.{' '}
               <a href="/pravila-privatnosti" class="underline underline-offset-4">Pravila privatnosti</a>
             </p>
           )
@@ -184,7 +185,7 @@ const polja = [
 
 <script>
   import { animate } from 'motion';
-  import { napraviRazgovor, posaljiUpit } from '../lib/chatbot-klijent.mjs';
+  import { napraviRazgovor, posaljiUpit, procitajStanje, sesijskoSpremiste, spremiStanje } from '../lib/chatbot-klijent.mjs';
 
   const smanjeno = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const korijen = document.getElementById('chatbot')!;
@@ -201,17 +202,40 @@ const polja = [
   const upit = korijen.querySelector<HTMLFormElement>('[data-chat-upit]');
   const otvoriUpitGumb = korijen.querySelector<HTMLButtonElement>('[data-chat-otvori-upit]');
 
-  const otvori = () => {
+  // Stanje iz prethodne podstranice (sessionStorage; bez njega widget kreće ispočetka)
+  const spremiste = sesijskoSpremiste();
+  const spremljeno = procitajStanje(spremiste, url);
+  const prikaz: { tekst: string; od: 'gost' | 'bot' }[] = [];
+  const razgovor = url ? napraviRazgovor({ url, telefon, pocetno: spremljeno ?? {} }) : null;
+  let prijedlog: Record<string, string> | undefined = spremljeno?.prijedlog;
+  let preostalo: number | undefined = spremljeno?.preostalo;
+  const spremi = () =>
+    spremiStanje(spremiste, url, {
+      otvoren: gumb.getAttribute('aria-expanded') === 'true',
+      prikaz: prikaz.slice(-60),
+      povijest: razgovor?.povijest ?? [],
+      zavrsen: razgovor?.zavrsen ?? false,
+      preostalo,
+      prijedlog,
+    });
+
+  const pokaziProzor = (fokus: boolean) => {
     prozor.hidden = false;
     gumb.setAttribute('aria-expanded', 'true');
     gumb.setAttribute('aria-label', 'Zatvori razgovor s asistentom');
-    if (!smanjeno) animate(prozor, { opacity: [0, 1], scale: [0.94, 1], y: [12, 0] }, { type: 'spring', stiffness: 260, damping: 26 });
+    if (!fokus) return;
     if (upit && !upit.hidden) document.getElementById('chat-upit-naslov')!.focus();
     else (unos.disabled ? poruke : unos).focus();
+  };
+  const otvori = () => {
+    pokaziProzor(true);
+    if (!smanjeno) animate(prozor, { opacity: [0, 1], scale: [0.94, 1], y: [12, 0] }, { type: 'spring', stiffness: 260, damping: 26 });
+    spremi();
   };
   const zatvori = async () => {
     gumb.setAttribute('aria-expanded', 'false');
     gumb.setAttribute('aria-label', 'Otvori razgovor s asistentom');
+    spremi();
     if (!smanjeno) await animate(prozor, { opacity: 0, scale: 0.96, y: 8 }, { duration: 0.18 });
     // Ako je gost u međuvremenu ponovno otvorio prozor, ostaje otvoren
     if (gumb.getAttribute('aria-expanded') === 'false') prozor.hidden = true;
@@ -229,7 +253,8 @@ const polja = [
     }
   });
 
-  const dodaj = (tekst: string, od: 'gost' | 'bot') => {
+  const dodaj = (tekst: string, od: 'gost' | 'bot', { obnova = false } = {}) => {
+    prikaz.push({ tekst, od });
     const el = document.createElement('div');
     el.className =
       od === 'gost'
@@ -241,12 +266,13 @@ const polja = [
     // Samo tekst: odgovor modela nikad se ne tumači kao HTML
     el.append(tko, tekst);
     poruke.appendChild(el);
-    if (!smanjeno) animate(el, { opacity: [0, 1], y: [8, 0] }, { duration: 0.3 });
+    if (!smanjeno && !obnova) animate(el, { opacity: [0, 1], y: [8, 0] }, { duration: 0.3 });
     poruke.scrollTop = poruke.scrollHeight;
   };
 
-  const razgovor = url ? napraviRazgovor({ url, telefon }) : null;
-  let prijedlog: Record<string, string> | undefined;
+  const pokaziPreostalo = () => {
+    if (preostalo !== undefined && preostalo > 0 && preostalo <= 3) status.textContent = `Preostalo poruka u ovom razgovoru: ${preostalo}.`;
+  };
   let ceka = false;
 
   const zavrsi = () => {
@@ -281,11 +307,12 @@ const polja = [
           prijedlog = ishod.prijedlogUpita;
           otvoriUpitGumb!.textContent = 'Pregledajte i pošaljite upit';
         }
-        const n = ishod.preostalo;
-        if (n !== undefined && n > 0 && n <= 3) status.textContent = `Preostalo poruka u ovom razgovoru: ${n}.`;
+        if (ishod.preostalo !== undefined) preostalo = ishod.preostalo;
+        pokaziPreostalo();
       }
       if (razgovor.zavrsen) zavrsi();
     }
+    spremi();
     posaljiGumb.removeAttribute('aria-disabled');
     ceka = false;
   };
@@ -296,6 +323,15 @@ const polja = [
     if (tekst) posaljiPoruku(tekst);
   });
   brza.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => posaljiPoruku(b.textContent!.trim())));
+
+  // Obnova s prethodne podstranice: poruke bez animacije, prozor otvoren ako je bio otvoren (bez krađe fokusa)
+  if (spremljeno) {
+    spremljeno.prikaz.forEach((p) => dodaj(p.tekst, p.od, { obnova: true }));
+    if (prijedlog && otvoriUpitGumb) otvoriUpitGumb.textContent = 'Pregledajte i pošaljite upit';
+    pokaziPreostalo();
+    if (razgovor?.zavrsen) zavrsi();
+    if (spremljeno.otvoren) pokaziProzor(false);
+  }
 
   if (url && upit) {
     type Turnstile = { render: (el: HTMLElement, o: Record<string, unknown>) => string; reset: (id: string) => void };
@@ -364,6 +400,7 @@ const polja = [
         if (p && v) p.value = v;
       }
       prijedlog = undefined;
+      spremi();
       pogled.hidden = true;
       upit.hidden = false;
       upit.scrollTop = 0;
@@ -402,6 +439,7 @@ const polja = [
         const jeOtvoren = !upit.hidden;
         if (jeOtvoren) natrag();
         dodaj('Hvala, primili smo vaš upit. Upit nije rezervacija; javit ćemo vam se.', 'bot');
+        spremi();
       } else if (ishod.greska) {
         greska.textContent = ishod.greska;
         // Token vrijedi samo jednom

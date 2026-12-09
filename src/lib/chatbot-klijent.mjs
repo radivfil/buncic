@@ -2,7 +2,9 @@
 /*
   Razgovor s Workerom (chatbot/worker/src/aplikacija.mjs), bez DOM-a, da se može testirati u Node.js
   (chatbot/testovi/sucelje.test.mjs). Sučelje je u src/components/Chatbot.astro.
-  Razgovor živi samo u memoriji stranice: ne sprema se u preglednik i nestaje pri prelasku na drugu stranicu.
+  Stanje widgeta (otvoren ili smanjen) i razgovor čuvaju se u sessionStorage, pa prežive prelazak na drugu
+  podstranicu, a nestaju kad se kartica zatvori. Bez sessionStorage-a (privatni način, iznimka) sve radi kao
+  prije, samo bez pamćenja.
 */
 
 /** Kao maxZnakovaPoruke u aplikacija.mjs */
@@ -30,12 +32,71 @@ async function post(url, put, tijelo, dohvati, rokMs) {
   return { ok: odgovor.ok, podaci: await odgovor.json() };
 }
 
-/** @param {{ url: string, telefon: string, dohvati?: Dohvati, rokMs?: number }} o */
-export function napraviRazgovor({ url, telefon, dohvati = mreza, rokMs = 30_000 }) {
+const KLJUC = 'buncic-chatbot';
+const ULOGE = ['posjetitelj', 'asistent'];
+const OD = ['gost', 'bot'];
+
+/**
+ * @typedef {{ tekst: string, od: 'gost' | 'bot' }} Prikazano
+ * @typedef {{ otvoren: boolean, prikaz: Prikazano[], povijest: Poruka[], zavrsen: boolean, preostalo?: number, prijedlog?: Record<string, string> }} Stanje
+ * @typedef {{ getItem(k: string): string | null, setItem(k: string, v: string): void }} Spremiste
+ */
+
+/** sessionStorage ako postoji i radi, inače null */
+export function sesijskoSpremiste() {
+  try {
+    const s = globalThis.sessionStorage;
+    s.setItem(`${KLJUC}-proba`, '1');
+    s.removeItem(`${KLJUC}-proba`);
+    return s;
+  } catch {
+    return null;
+  }
+}
+
+/** @param {unknown} o @returns {o is Record<string, string>} */
+const tekstovi = (o) => Boolean(o) && typeof o === 'object' && Object.values(/** @type {object} */ (o)).every((v) => typeof v === 'string');
+
+/**
+ * Spremljeno stanje za ovaj Worker. Neispravan ili tuđi zapis (druga adresa Workera) se zanemaruje.
+ * @param {Spremiste | null} spremiste @param {string | undefined} url @returns {Stanje | null}
+ */
+export function procitajStanje(spremiste, url) {
+  try {
+    const s = JSON.parse(spremiste?.getItem(KLJUC) ?? 'null');
+    if (!s || s.verzija !== 1 || s.url !== (url ?? '')) return null;
+    /** @type {Poruka[]} */
+    const povijest = Array.isArray(s.povijest) ? s.povijest.filter((/** @type {any} */ p) => ULOGE.includes(p?.uloga) && typeof p.tekst === 'string' && p.tekst) : [];
+    /** @type {Prikazano[]} */
+    const prikaz = Array.isArray(s.prikaz) ? s.prikaz.filter((/** @type {any} */ p) => OD.includes(p?.od) && typeof p.tekst === 'string') : [];
+    return {
+      otvoren: s.otvoren === true,
+      prikaz,
+      povijest,
+      zavrsen: s.zavrsen === true,
+      ...(Number.isInteger(s.preostalo) ? { preostalo: s.preostalo } : {}),
+      ...(tekstovi(s.prijedlog) ? { prijedlog: s.prijedlog } : {}),
+    };
+  } catch {
+    return null;
+  }
+}
+
+/** @param {Spremiste | null} spremiste @param {string | undefined} url @param {Stanje} stanje */
+export function spremiStanje(spremiste, url, stanje) {
+  try {
+    spremiste?.setItem(KLJUC, JSON.stringify({ verzija: 1, url: url ?? '', ...stanje }));
+  } catch {
+    // Puno ili zabranjeno spremište: widget radi dalje, samo bez pamćenja
+  }
+}
+
+/** @param {{ url: string, telefon: string, dohvati?: Dohvati, rokMs?: number, pocetno?: { povijest?: Poruka[], zavrsen?: boolean } }} o */
+export function napraviRazgovor({ url, telefon, dohvati = mreza, rokMs = 30_000, pocetno = {} }) {
   /** @type {Poruka[]} */
-  let povijest = [];
+  let povijest = [...(pocetno.povijest ?? [])];
   let ceka = false;
-  let zavrsen = false;
+  let zavrsen = pocetno.zavrsen === true;
   const greska = `Asistent trenutačno nije dostupan. Pokušajte ponovno ili nas nazovite na ${telefon}.`;
 
   return {
