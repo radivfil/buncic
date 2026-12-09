@@ -207,7 +207,9 @@ const polja = [
   const spremljeno = procitajStanje(spremiste, url);
   const prikaz: { tekst: string; od: 'gost' | 'bot' }[] = [];
   const razgovor = url ? napraviRazgovor({ url, telefon, pocetno: spremljeno ?? {} }) : null;
+  // Prijedlog upita vrijedi do uspješnog slanja; u obrazac se upisuje samo jednom, da ne prepiše gostove ispravke
   let prijedlog: Record<string, string> | undefined = spremljeno?.prijedlog;
+  let prijedlogUpisan = false;
   let preostalo: number | undefined = spremljeno?.preostalo;
   const spremi = () =>
     spremiStanje(spremiste, url, {
@@ -305,6 +307,7 @@ const polja = [
         if (ishod.vrsta === 'greska' && !unos.value) unos.value = tekst;
         if (ishod.prijedlogUpita) {
           prijedlog = ishod.prijedlogUpita;
+          prijedlogUpisan = false;
           otvoriUpitGumb!.textContent = 'Pregledajte i pošaljite upit';
         }
         if (ishod.preostalo !== undefined) preostalo = ishod.preostalo;
@@ -395,12 +398,13 @@ const polja = [
     };
 
     otvoriUpitGumb!.addEventListener('click', () => {
-      for (const [ime, v] of Object.entries(prijedlog ?? {})) {
-        const p = polje(ime);
-        if (p && v) p.value = v;
+      if (!prijedlogUpisan) {
+        for (const [ime, v] of Object.entries(prijedlog ?? {})) {
+          const p = polje(ime);
+          if (p && v) p.value = v;
+        }
+        prijedlogUpisan = true;
       }
-      prijedlog = undefined;
-      spremi();
       pogled.hidden = true;
       upit.hidden = false;
       upit.scrollTop = 0;
@@ -430,10 +434,15 @@ const polja = [
       slanje.removeAttribute('aria-disabled');
       slanje.textContent = 'Pošaljite upit';
       pokaziGreske(ishod.greske ?? {});
+      // Greška za polje kojeg nema u obrascu (npr. vrsta) inače se ne bi nigdje vidjela
+      const imena = [...upit.querySelectorAll<HTMLInputElement>('.polje input, .polje textarea')].map((p) => p.name);
+      const ostale = Object.entries(ishod.greske ?? {}).filter(([k]) => !imena.includes(k));
+      if (ostale.length) greska.textContent = `${ostale.map(([, v]) => v).join(' ')} Pokušajte ponovno ili nas nazovite na ${telefon}.`;
       if (ishod.ok) {
         upit.reset();
         // reset() ne vraća skrivena polja
         polje('vrsta')!.value = 'opci';
+        prijedlog = undefined;
         novaProvjera();
         otvoriUpitGumb!.textContent = 'Pošaljite upit';
         const jeOtvoren = !upit.hidden;
