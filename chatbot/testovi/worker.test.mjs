@@ -134,6 +134,13 @@ test('chat: markdown se uklanja iz odgovora, podaci i blok <upit> ostaju netaknu
   assert.match((await (await chat(okolina({ model: samoOznake }).app, [{ uloga: 'posjetitelj', tekst: 'Bok' }])).json()).odgovor, /nemam potvrđen podatak/);
 });
 
+test('sistemski prompt: sporne teme doslovno "Taj podatak trenutno provjeravamo." s kontaktom, bez obećanog roka', () => {
+  assert.match(PREDLOZAK, /doslovno rečenicu "Taj podatak trenutno provjeravamo\." i odmah uputi na telefon \{\{TELEFON\}\} ili e-poštu \{\{EMAIL\}\}/);
+  assert.match(PREDLOZAK, /ne spominji vlasnika/);
+  assert.doesNotMatch(PREDLOZAK, /provjeravaju s vlasnikom|upravo provjerava/);
+  assert.match(PREDLOZAK, /Ne obećavaj da će se netko javiti u određenom roku/);
+});
+
 test('sistemski prompt: običan tekst bez markdowna, standardni hrvatski i obraćanje s "Vi"', () => {
   assert.match(PREDLOZAK, /bez ikakvog markdowna/);
   assert.match(PREDLOZAK, /crticom "- "/);
