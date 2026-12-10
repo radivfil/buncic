@@ -189,8 +189,10 @@ U panelu su: novosti i događanja (ista kolekcija), tekstovi stranica (`stranice
 Plan Filipa, još se ne radi:
 
 - Postojeći panel (`/admin/`) ostaje Filipov i ima sve, uključujući tekstove na stranici.
-- Matko dobiva zaseban panel na adresi `/urednik`, gdje je urednik. Taj panel je **podskup** postojećeg: bez mogućnosti mijenjanja tekstova na stranici.
-- Nije odlučeno: što točno ulazi u podskup, kako se Matko prijavljuje (vidi "Pitanja za Filipa", pitanje 1) i kako se `/urednik` isključuje iz builda dok nije spreman (kao `/admin/`, `8489b0d`).
+- Matko dobiva zaseban panel na adresi `/urednik`, gdje je urednik. Taj panel je **podskup** postojećeg:
+  - smije: novosti i događanja (dodavanje i uređivanje, s tekstom objave) i fotografije;
+  - ne smije: tekstove na stranici (`stranice/*.json`) ni SEO naslove i opise (SEO polja ionako nisu ni u postojećem panelu, stavka 11).
+- Nije odlučeno: dvorane i dokumenti (PDF), kako se Matko prijavljuje (vidi "Pitanja za Filipa", pitanje 1) i kako se `/urednik` isključuje iz builda dok nije spreman (kao `/admin/`, `8489b0d`).
 
 ## Chatbot, faza 3 (7. 12. 2026., grana `faza-3-chatbot`)
 
