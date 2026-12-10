@@ -1,8 +1,10 @@
 # Uputa za uređivanje stranice
 
-Za: Matko, Klet obitelji Bunčić. Stanje: 7. 12. 2026.
+Za: Matko, Klet obitelji Bunčić. Stanje: 10. 12. 2026.
 
-U panelu sami mijenjate novosti i događanja, tekstove, fotografije, podatke o dvoranama i dokumente (PDF). Izgled stranice pritom ostaje isti.
+U panelu sami mijenjate novosti i događanja, fotografije, podatke o dvoranama i dokumente (PDF). Izgled stranice pritom ostaje isti.
+
+Tekstove stranica (naslove, uvode i gumbe) i tekstove za tražilice mijenja programer: javite mu što treba promijeniti.
 
 > **Panel još nije pušten u rad.** Zasad radi samo na računalu programera. Adresu panela i način prijave dobit ćete prije obuke i bit će upisani ovdje.
 
@@ -46,20 +48,7 @@ Događanje se objavljuje kao i novost, samo s kategorijom **Događanja** ili **B
 
 **Brisanje:** otvorite objavu i odaberite **Delete**. S objavom nestaje i njezina adresa, pa poveznice koje ste podijelili (npr. na Facebooku) više neće raditi. Prošla događanja zato možete i ostaviti.
 
-## 2. Tekstovi stranica
-
-1. Lijevo odaberite **Tekstovi stranica**, zatim stranicu, npr. **Vjenčanja**.
-2. Otvorite dio stranice, npr. "Obrazac na dnu stranice".
-3. Promijenite tekst i kliknite **Save**.
-
-Dobro je znati:
-
-- Stranice se ne mogu dodavati ni brisati. Popisi imaju stalan broj stavki, a mijenja se njihov tekst.
-- Stalna događanja iz dijela "Klet kroz godinu" nalaze se pod **Početna**.
-- Godina otvaranja, broj soba i nazivi stranica pišu na više mjesta. Prije takve promjene javite se programeru da svugdje piše isto.
-- Ovdje su naslovi, kratki uvodi i gumbi. Duži tekstovi stranica ponude, jela, paketi, recenzije, česta pitanja, telefoni i radno vrijeme zasad nisu u panelu. Za njih se javite programeru.
-
-## 3. Fotografije na stranicama
+## 2. Fotografije na stranicama
 
 1. Lijevo odaberite **Fotografije na stranicama**, zatim **Fotografije po mjestima**.
 2. Pronađite mjesto, npr. "Početna: Hero, fotografija preko cijelog ekrana" ("hero" je velika fotografija na vrhu stranice).
@@ -71,7 +60,7 @@ Mjesta su stalna: fotografija se zamjenjuje, ali se mjesto ne može dodati ni is
 
 **Kakva fotografija je dobra:** JPG, široka barem 2000 piksela, do 5 MB, s glavnim motivom u sredini i bez teksta na slici.
 
-## 4. Dvorane
+## 3. Dvorane
 
 1. Lijevo odaberite **Dvorane**, zatim **Sve dvorane**, i otvorite dvoranu.
 2. Promijenite **Naziv**, **Opis** ili **Napomenu uz kapacitet** (nije obavezna).
@@ -86,7 +75,7 @@ Ako dvorana još nema fotografiju, u opisu piše "TODO-slika". Dodajte fotografi
 
 Dvorane se ne dodaju i ne brišu. Broj gostiju (kapacitet) mijenja programer jer o njemu ovisi odabir dvorane na stranici.
 
-## 5. Dokumenti (jelovnici i brošura)
+## 4. Dokumenti (jelovnici i brošura)
 
 1. Novi PDF na računalu nazovite novim imenom, npr. `jelovnik-2027.pdf`.
 2. Lijevo odaberite **Dokumenti**, zatim **Svi dokumenti**, i otvorite dokument.
@@ -119,11 +108,10 @@ Ako ste spremili pogrešan tekst, ispravite ga i ponovno spremite. Obrisani sadr
 |---|---|---|
 | 0–5 min | Prijava i snalaženje | Matko se sam prijavi |
 | 5–20 min | Novosti i događanja | Nova probna objava s fotografijom, izmjena, brisanje |
-| 20–28 min | Tekstovi stranica | Promjena jedne rečenice i vraćanje |
-| 28–36 min | Fotografije | Zamjena fotografije i opisa |
-| 36–44 min | Dvorane | Dodavanje i uklanjanje fotografije |
-| 44–50 min | Dokumenti | Zamjena jednog PDF-a |
-| 50–55 min | Pogrešan unos | Namjerno prazno polje i predug tekst |
-| 55–60 min | Pitanja | Kome se javiti i što panel ne mijenja |
+| 20–30 min | Fotografije | Zamjena fotografije i opisa |
+| 30–40 min | Dvorane | Dodavanje i uklanjanje fotografije |
+| 40–48 min | Dokumenti | Zamjena jednog PDF-a |
+| 48–54 min | Pogrešan unos | Namjerno prazno polje i predug tekst |
+| 54–60 min | Pitanja | Kome se javiti i što panel ne mijenja (tekstovi stranica) |
 
 Za obuku pripremite: dvije fotografije, jedan PDF i tekst jedne stvarne objave.
