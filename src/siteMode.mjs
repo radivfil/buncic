@@ -13,5 +13,5 @@ export const siteMode = 'preview';
 
 export const preview = siteMode === 'preview';
 
-/** CMS panel (/admin/) u produkcijskom buildu: true tek kad je riješena prijava (docs/napomene-za-kasnije.md, pitanje za Filipa 1) */
+/** CMS paneli (/admin/ i /urednik/) u produkcijskom buildu: true tek kad je riješena prijava (docs/napomene-za-kasnije.md, pitanje za Filipa 1) */
 export const panelUProdukciji = false;
