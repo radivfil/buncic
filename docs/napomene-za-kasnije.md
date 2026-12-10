@@ -184,6 +184,14 @@ U panelu su: novosti i događanja (ista kolekcija), tekstovi stranica (`stranice
 5. Što se događa pri učitavanju PDF-a istog naziva. Uputa zasad traži novi naziv.
 6. Poruke o pogrešnom unosu i nazivi gumba odgovaraju onima u `docs/uputa-cms.md`.
 
+### Kasnije: zaseban panel za Matka (`/urednik`), u pripremi (10. 12. 2026.)
+
+Plan Filipa, još se ne radi:
+
+- Postojeći panel (`/admin/`) ostaje Filipov i ima sve, uključujući tekstove na stranici.
+- Matko dobiva zaseban panel na adresi `/urednik`, gdje je urednik. Taj panel je **podskup** postojećeg: bez mogućnosti mijenjanja tekstova na stranici.
+- Nije odlučeno: što točno ulazi u podskup, kako se Matko prijavljuje (vidi "Pitanja za Filipa", pitanje 1) i kako se `/urednik` isključuje iz builda dok nije spreman (kao `/admin/`, `8489b0d`).
+
 ## Chatbot, faza 3 (7. 12. 2026., grana `faza-3-chatbot`)
 
 Sučelje (`Chatbot.astro`, logika u `src/lib/chatbot-klijent.mjs`) razgovara s Workerom. Worker radi lokalno s lažnim modelom, e-poštom i Turnstileom (`npm run chatbot`). Testovi: `npm test`. Uputa za vlasnika: `docs/chatbot-uputa-vlasniku.md`.
