@@ -173,7 +173,7 @@ Izvor: odgovori vlasnika projekta i ispunjeni upitnik `Buncic_AI_chatbot_baza_zn
 
 ## CMS panel, faza 1 (7. 12. 2026., grana `faza-1-panel`)
 
-U panelu su: novosti i događanja (ista kolekcija), tekstovi stranica (`stranice/*.json`), fotografije (`slike.json`), dvorane i dokumenti. Uputa za vlasnika: `docs/uputa-cms.md`.
+U panelu su: novosti i događanja (ista kolekcija), tekstovi stranica (`stranice/*.json`), fotografije (`slike.json`), dvorane i dokumenti. Uputa za Matka (panel `/urednik/`): `docs/uputa-cms.md`; za administratora (panel `/admin/`): `docs/uputa-cms-admin.md`.
 
 **Provjeriti u pregledniku, na kopiji projekta** (Sveltia 0.266.0):
 
@@ -182,7 +182,7 @@ U panelu su: novosti i događanja (ista kolekcija), tekstovi stranica (`stranice
 3. Nova slika u `slike.json` i `dvorane.json` dobiva putanju `../../assets/images/uploads/<datoteka>` i prolazi build.
 4. Rade `allow_add`, `allow_remove`, `allow_reorder`, `readonly`, `accept: .pdf`, `max_file_size` (10 MB), `slugify_filename`, `omit_empty_optional_fields` i `editor_components: []`.
 5. Što se događa pri učitavanju PDF-a istog naziva. Uputa zasad traži novi naziv.
-6. Poruke o pogrešnom unosu i nazivi gumba odgovaraju onima u `docs/uputa-cms.md`.
+6. Poruke o pogrešnom unosu i nazivi gumba odgovaraju onima u `docs/uputa-cms.md` i `docs/uputa-cms-admin.md`.
 
 ### Zaseban panel za Matka (`/urednik/`) (10. 12. 2026.)
 
@@ -195,7 +195,7 @@ Održavanje: `public/urednik/config.yml` je kopija `public/admin/config.yml` bez
 
 **PAZITI: ograničenje je samo u sučelju.** Panel urednika ne prikazuje tekstove stranica, ali tko ima pristup repozitoriju (lokalni način ili GitHub backend) može otvoriti i `/admin/` ili izravno mijenjati datoteke. Stvarno ograničenje traži prijavu i prava na poslužitelju; to je dio otvorenog pitanja prijave (vidi "Pitanja za Filipa", pitanje 1).
 
-Otvoreno: `docs/uputa-cms.md` (uputa za Matka) još opisuje i "Tekstove stranica" (odjeljak 2 i plan obuke); uskladiti kad se odluči što Matko dobiva u ruke.
+Upute: `docs/uputa-cms.md` za Matka (bez tekstova stranica, plan obuke prilagođen) i `docs/uputa-cms-admin.md` za administratora (cijeli panel).
 
 ## Chatbot, faza 3 (7. 12. 2026., grana `faza-3-chatbot`)
 
