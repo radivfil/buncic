@@ -1,4 +1,4 @@
-# Sveltia CMS: panel za vlasnika (grana faza-1-panel). Uputa za vlasnika: docs/uputa-cms.md.
+# Sveltia CMS: panel za administratora (grana faza-1-panel). Uputa: docs/uputa-cms-admin.md. Matko ima podskup: public/urednik/.
 # Lokalni način: http://localhost:<port>/admin/index.html -> "Work with Local Repository" -> odabrati korijen projekta.
 # Backend se u lokalnom načinu ne kontaktira (repo služi samo za odvajanje pohrane u pregledniku).
 # Prijava i hosting panela još nisu riješeni: docs/struktura-sadrzaja.md, "CMS panel: prijava za vlasnika".

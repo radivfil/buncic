@@ -1,4 +1,5 @@
 # Sveltia CMS: panel za UREDNIKA (Matko). Podskup panela /admin/ (Filip, administrator): sve kolekcije osim "Tekstovi stranica".
+# Uputa za Matka: docs/uputa-cms.md.
 # NE UREĐIVATI RUČNO ispod ovog zaglavlja: tijelo je kopija public/admin/config.yml bez kolekcije "stranice";
 # test chatbot/testovi/panel-urednik.test.mjs pada ako se kopije razilaze. Izmjenu napraviti u admin/config.yml i ponoviti kopiju.
 # Lokalni način: http://localhost:<port>/urednik/index.html -> "Work with Local Repository" -> odabrati korijen projekta.
