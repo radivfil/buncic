@@ -184,15 +184,18 @@ U panelu su: novosti i događanja (ista kolekcija), tekstovi stranica (`stranice
 5. Što se događa pri učitavanju PDF-a istog naziva. Uputa zasad traži novi naziv.
 6. Poruke o pogrešnom unosu i nazivi gumba odgovaraju onima u `docs/uputa-cms.md`.
 
-### Kasnije: zaseban panel za Matka (`/urednik`), u pripremi (10. 12. 2026.)
+### Zaseban panel za Matka (`/urednik/`) (10. 12. 2026.)
 
-Plan Filipa, još se ne radi:
+Dva panela, ista Sveltia CMS (0.266.0) i isti način rada (zasad samo lokalno):
 
-- Postojeći panel (`/admin/`) ostaje Filipov i ima sve, uključujući tekstove na stranici.
-- Matko dobiva zaseban panel na adresi `/urednik`, gdje je urednik. Taj panel je **podskup** postojećeg:
-  - smije: novosti i događanja (dodavanje i uređivanje, s tekstom objave) i fotografije;
-  - ne smije: tekstove na stranici (`stranice/*.json`) ni SEO naslove i opise (SEO polja ionako nisu ni u postojećem panelu, stavka 11).
-- Nije odlučeno: dvorane i dokumenti (PDF), kako se Matko prijavljuje (vidi "Pitanja za Filipa", pitanje 1) i kako se `/urednik` isključuje iz builda dok nije spreman (kao `/admin/`, `8489b0d`).
+- `/admin/` (`public/admin/`): Filip, administrator. Sve kolekcije.
+- `/urednik/` (`public/urednik/`): Matko, urednik. Podskup: novosti i događanja, fotografije na stranicama, dvorane i dokumenti (PDF). **Nema tekstova stranica** (`stranice/*.json`). SEO polja nisu ni u jednom panelu (stavka 11).
+
+Održavanje: `public/urednik/config.yml` je kopija `public/admin/config.yml` bez kolekcije `stranice` (i s vlastitim zaglavljem). Izmjena se radi u admin konfiguraciji i prenosi u urednikovu; test `chatbot/testovi/panel-urednik.test.mjs` pada ako se razilaze. Oba panela su izvan produkcijskog builda dok je `panelUProdukciji = false` (`astro.config.mjs`); u probnom (preview) buildu su oba.
+
+**PAZITI: ograničenje je samo u sučelju.** Panel urednika ne prikazuje tekstove stranica, ali tko ima pristup repozitoriju (lokalni način ili GitHub backend) može otvoriti i `/admin/` ili izravno mijenjati datoteke. Stvarno ograničenje traži prijavu i prava na poslužitelju; to je dio otvorenog pitanja prijave (vidi "Pitanja za Filipa", pitanje 1).
+
+Otvoreno: `docs/uputa-cms.md` (uputa za Matka) još opisuje i "Tekstove stranica" (odjeljak 2 i plan obuke); uskladiti kad se odluči što Matko dobiva u ruke.
 
 ## Chatbot, faza 3 (7. 12. 2026., grana `faza-3-chatbot`)
 
