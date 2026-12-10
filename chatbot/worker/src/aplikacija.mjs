@@ -172,6 +172,11 @@ function eposteUpita(podaci, primatelj) {
  */
 export function napraviAplikaciju({ znanje, predlozak, model, eposta, turnstile, pohrana, postavke = {}, solIp, sada = () => new Date() }) {
   const p = { ...ZADANE_POSTAVKE, ...postavke, cijene: { ...ZADANE_POSTAVKE.cijene, ...postavke.cijene } };
+  // Sistemski prompt se kešira, pa je većina ulaza cache čitanje ili zapis. Bez upisanih cijena cachea ti bi tokeni
+  // bili besplatni i limit troška ne bi vrijedio; zato se izvode iz cijene ulaza (Anthropic: zapis 5-min cachea
+  // 1,25 x ulaz, čitanje najviše 0,1 x ulaz, ovisno o modelu), što je jednako ili opreznije od stvarne cijene.
+  if (!(p.cijene.cacheCitanje > 0)) p.cijene.cacheCitanje = p.cijene.ulaz * 0.1;
+  if (!(p.cijene.cacheZapis > 0)) p.cijene.cacheZapis = p.cijene.ulaz * 1.25;
   if (!solIp) throw new Error('Nedostaje solIp (tajna za hash IP adrese)');
   // Uz cijene 0 mjesečni limit nikad ne bi proradio, pa pravi model bez upisanih cijena ne smije raditi
   if (!model.lazni && !(p.cijene.ulaz > 0 && p.cijene.izlaz > 0)) throw new Error('Pravi model traži upisane cijene (postavke.cijene), inače mjesečni limit ne radi');
