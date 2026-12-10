@@ -1,0 +1,222 @@
+# Sveltia CMS: panel za UREDNIKA (Matko). Podskup panela /admin/ (Filip, administrator): sve kolekcije osim "Tekstovi stranica".
+# NE UREĐIVATI RUČNO ispod ovog zaglavlja: tijelo je kopija public/admin/config.yml bez kolekcije "stranice";
+# test chatbot/testovi/panel-urednik.test.mjs pada ako se kopije razilaze. Izmjenu napraviti u admin/config.yml i ponoviti kopiju.
+# Lokalni način: http://localhost:<port>/urednik/index.html -> "Work with Local Repository" -> odabrati korijen projekta.
+# Ograničenje je samo u sučelju panela (vidi docs/napomene-za-kasnije.md, "Zaseban panel za Matka").
+
+backend:
+  name: github
+  repo: radivfil/buncic
+  branch: main
+
+# Zadano za cijeli panel; kolekcije postavljaju vlastite mape slika
+media_folder: /src/assets/images
+public_folder: /src/assets/images
+
+# Učitavanje: najviše 10 MB po datoteci, nazivi datoteka bez razmaka i dijakritika
+media_libraries:
+  default:
+    config:
+      max_file_size: 10000000
+      slugify_filename: true
+
+# Prazna neobavezna polja se ne zapisuju (npr. dvorana bez fotografije ostaje bez src)
+output:
+  omit_empty_optional_fields: true
+
+# Nazivi datoteka (= adresa objave) bez dijakritika: "Doček Nove 2026." -> docek-nove-2026
+slug:
+  encoding: ascii
+  clean_accents: true
+  sanitize_replacement: '-'
+
+collections:
+  # Shema: src/content.config.ts (novosti). Pravila za panel: docs/struktura-sadrzaja.md, "Novosti i događanja".
+  # Događanja nisu zasebna kolekcija: događanje je objava s kategorijom Događanja ili Blagdani.
+  - name: novosti
+    label: Novosti i događanja
+    label_singular: Objava
+    description: >-
+      Novosti i događanja na stranici /novosti. Događanje je objava s kategorijom "Događanja" ili "Blagdani".
+      Adresa objave nastaje iz naslova. Brisanjem objave nestaje i njezina adresa.
+    folder: src/content/novosti
+    extension: md
+    format: frontmatter
+    create: true
+    slug: '{{naslov}}'
+    identifier_field: naslov
+    summary: '{{datum}} · {{kategorija}} · {{naslov}}'
+    sortable_fields: [datum, naslov]
+    media_folder: /src/assets/images/novosti
+    public_folder: ../../assets/images/novosti
+    fields:
+      - name: naslov
+        label: Naslov
+        widget: string
+        maxlength: 100
+        hint: Obavezno, najviše 100 znakova.
+      - name: datum
+        label: Datum objave
+        widget: datetime
+        time_format: false
+        format: YYYY-MM-DD
+        hint: Datum objave, ne datum događanja. Najnovije objave su prve. Datum događanja napišite u tekstu.
+      - name: sazetak
+        label: Sažetak
+        widget: text
+        maxlength: 200
+        hint: Najviše 200 znakova. Prikazuje se na kartici objave i kao opis u tražilicama.
+      - name: naslovnica
+        label: Naslovna fotografija
+        widget: image
+        hint: Obavezna. Objava bez fotografije ne može se objaviti.
+      - name: naslovnicaAlt
+        label: Opis fotografije
+        widget: string
+        maxlength: 150
+        pattern: ['^.{10,150}$', 'Opišite fotografiju jednom rečenicom (od 10 do 150 znakova).']
+        hint: Obavezno. Kratko opišite što je na fotografiji (za slabovidne i tražilice).
+      - name: kategorija
+        label: Kategorija
+        widget: select
+        options: [Vjenčanja, Catering, Događanja, Blagdani]
+        hint: Za događanje odaberite "Događanja", a za blagdanski program "Blagdani".
+      - name: istaknuto
+        label: Istaknuta objava
+        widget: boolean
+        default: false
+        required: false
+        hint: Istaknuta objava prikazuje se velika na vrhu stranice Novosti.
+      - name: body
+        label: Tekst objave
+        widget: markdown
+        # Bez umetanja slika u tekst: slika bi mogla ostati bez opisa, a stranica je predviđena za jednu fotografiju
+        editor_components: []
+        hint: Obavezno. Za događanje napišite datum, vrijeme, mjesto i način rezervacije.
+
+  # Pojedinačne fotografije: src/content/slike/slike.json (id = mjesto na stranici, čita lib/slike.ts).
+  # Mjesta su fiksna: mijenja se samo fotografija i opis. Izvan panela (čuva se pri spremanju): id, napomena.
+  - name: slike
+    label: Fotografije na stranicama
+    description: Deset stalnih mjesta za fotografije. Fotografija se zamjenjuje, mjesto se ne može dodati ni obrisati.
+    media_folder: /src/assets/images/uploads
+    public_folder: ../../assets/images/uploads
+    files:
+      - name: slike
+        label: Fotografije po mjestima
+        file: src/content/slike/slike.json
+        fields:
+          - name: zapisi
+            label: Mjesta za fotografije
+            label_singular: Mjesto
+            widget: list
+            root: true
+            min: 10
+            max: 10
+            allow_add: false
+            allow_remove: false
+            allow_reorder: false
+            summary: '{{fields.stranica}}: {{fields.mjesto}}'
+            fields:
+              - { name: stranica, label: Stranica, widget: string, readonly: true, hint: 'Samo za snalaženje, ne mijenja se.' }
+              - { name: mjesto, label: Mjesto na stranici, widget: string, readonly: true, hint: 'Samo za snalaženje, ne mijenja se.' }
+              - name: slika
+                label: Fotografija
+                widget: image
+                hint: Obavezna. JPG, po mogućnosti širine barem 2000 piksela i do 5 MB. Glavni motiv neka bude u sredini jer se rubovi režu.
+              - name: alt
+                label: Opis fotografije
+                widget: string
+                maxlength: 150
+                pattern: ['^.{10,150}$', 'Opišite fotografiju jednom rečenicom (od 10 do 150 znakova).']
+                hint: Obavezno. Kad zamijenite fotografiju, promijenite i opis.
+
+  # Dvorane: src/content/dvorane/dvorane.json. Šest fiksnih dvorana, najviše 5 fotografija po dvorani (isto u shemi).
+  # Izvan panela (čuva se pri spremanju): id, kapacitet (određuje klizač gostiju), redoslijed, potvrdeno, napomena.
+  - name: dvorane
+    label: Dvorane
+    description: Naziv, opis i fotografije dvorana na stranicama Vjenčanja i Proslave. Za promjenu kapaciteta javite se programeru.
+    media_folder: /src/assets/images/uploads
+    public_folder: ../../assets/images/uploads
+    files:
+      - name: dvorane
+        label: Sve dvorane
+        file: src/content/dvorane/dvorane.json
+        fields:
+          - name: zapisi
+            label: Dvorane
+            label_singular: Dvorana
+            widget: list
+            root: true
+            min: 6
+            max: 6
+            allow_add: false
+            allow_remove: false
+            allow_reorder: false
+            summary: '{{fields.naziv}}'
+            fields:
+              - { name: naziv, label: Naziv, widget: string, maxlength: 40 }
+              - { name: opis, label: Opis, widget: text, maxlength: 200, hint: 'Jedna do dvije rečenice, najviše 200 znakova.' }
+              - { name: oznakaKapaciteta, label: Napomena uz kapacitet, widget: string, required: false, maxlength: 60, hint: 'Nije obavezno. Npr. Kapacitet s okruglim stolovima.' }
+              - name: images
+                label: Fotografije
+                label_singular: Fotografija
+                widget: list
+                min: 1
+                max: 5
+                summary: '{{fields.alt}}'
+                hint: Od 1 do 5 fotografija. Prva je na kartici dvorane, ostale se vide nakon klika na nju.
+                fields:
+                  - name: src
+                    label: Fotografija
+                    widget: image
+                    # Nije obavezna: dvorana bez dostavljene fotografije prikazuje okvir TODO-slika
+                    required: false
+                    hint: JPG, vodoravna, širine barem 1600 piksela i do 5 MB. Prazno samo dok dvorana nema nijednu fotografiju.
+                  - name: alt
+                    label: Opis fotografije
+                    widget: string
+                    maxlength: 150
+                    pattern: ['^.{10,150}$', 'Opišite fotografiju jednom rečenicom (od 10 do 150 znakova).']
+                    hint: Obavezno. Ako piše "TODO-slika", uz novu fotografiju upišite pravi opis.
+
+  # Dokumenti: src/content/dokumenti/dokumenti.json, datoteke u public/dokumenti/. Zamjena PDF-a i teksta, bez dodavanja i brisanja zapisa.
+  # Izvan panela (čuva se pri spremanju): id, velicina (stranica je računa iz datoteke), izvor.
+  - name: dokumenti
+    label: Dokumenti (jelovnici i brošura)
+    description: PDF-ovi koje gosti otvaraju gumbom na stranici. PDF se zamjenjuje novim; stari PDF ne brišite.
+    media_folder: /public/dokumenti
+    public_folder: /dokumenti
+    files:
+      - name: dokumenti
+        label: Svi dokumenti
+        file: src/content/dokumenti/dokumenti.json
+        fields:
+          - name: zapisi
+            label: Dokumenti
+            label_singular: Dokument
+            widget: list
+            root: true
+            min: 4
+            max: 4
+            allow_add: false
+            allow_remove: false
+            allow_reorder: false
+            summary: '{{fields.naziv}}'
+            fields:
+              - { name: naziv, label: Naziv dokumenta, widget: string, maxlength: 80 }
+              - name: putanja
+                label: PDF datoteka
+                widget: file
+                accept: .pdf
+                hint: Obavezno, samo PDF do 10 MB. Novoj datoteci dajte novi naziv, npr. jelovnik-2027.pdf.
+              - name: stranica
+                label: Stranica na kojoj je gumb
+                widget: select
+                options:
+                  - { label: Vjenčanja, value: vjencanja }
+                  - { label: Proslave i svečanosti, value: proslave }
+                  - { label: À la carte restoran, value: restoran }
+                  - { label: Ribarska koliba, value: ribarska-koliba }
+              - { name: tekstGumba, label: Tekst gumba, widget: string, maxlength: 40, hint: 'Npr. Cijeli jelovnik. Veličina datoteke dopisuje se sama.' }
+              - { name: opis, label: Kratki opis, widget: text, required: false, maxlength: 150, hint: 'Nije obavezno. Vidi se na stranicama Restoran i Ribarska koliba.' }
