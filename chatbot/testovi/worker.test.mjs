@@ -281,3 +281,55 @@ test('anthropicModel: HTTP greška baca grešku bez ključa, aplikacija vraća 5
   assert.equal(r.status, 503);
   assert.match((await r.json()).odgovor, /\+385 1 2781-133/);
 });
+
+test('prompt caching: upute i baza znanja u keširanom system bloku, povijest i pitanje iza njega, prefiks isti kroz razgovor', async () => {
+  const tijela = [];
+  const dohvati = async (_url, opcije) => {
+    tijela.push(JSON.parse(opcije.body));
+    return Response.json({ content: [{ type: 'text', text: 'Odgovor.' }], stop_reason: 'end_turn', usage: { input_tokens: 20, output_tokens: 10 } });
+  };
+  const app = napraviAplikaciju({ znanje: ZNANJE, predlozak: PREDLOZAK, model: anthropicModel({ kljuc: 'k', model: 'claude-haiku-5-5', dohvati }), eposta: laznaEposta(), turnstile: lazniTurnstile(), pohrana: memorijskaPohrana(), solIp: 's', postavke: { cijene: { ulaz: 0.1, izlaz: 0.5 } }, sada: () => new Date('2026-12-10T10:00:00Z') });
+  await chat(app, [{ uloga: 'posjetitelj', tekst: 'Kad radite?' }]);
+  await chat(app, [{ uloga: 'posjetitelj', tekst: 'Kad radite?' }, { uloga: 'asistent', tekst: 'Odgovor.' }, { uloga: 'posjetitelj', tekst: 'A nedjeljom?' }]);
+  const [prvi, drugi] = tijela;
+  assert.equal(prvi.system.length, 1);
+  assert.deepEqual(prvi.system[0].cache_control, { type: 'ephemeral' });
+  // Stabilni dio (upute, sporni podaci, baza znanja) je u system bloku, a ne u porukama
+  assert.match(prvi.system[0].text, /Taj podatak trenutno provjeravamo\./);
+  assert.match(prvi.system[0].text, /<znanje>[\s\S]+<\/znanje>/);
+  assert.ok(prvi.messages.every((m) => !m.content.includes('<znanje>')));
+  // Keširani prefiks je bajt po bajt isti u drugom zahtjevu; mijenja se samo povijest iza njega
+  assert.deepEqual(drugi.system, prvi.system);
+  assert.deepEqual(drugi.messages.map((m) => m.role), ['user', 'assistant', 'user']);
+  assert.equal(drugi.messages.at(-1).content, 'A nedjeljom?');
+  // Haiku 5.5 kešira prefiks od najmanje 512 tokena. Gruba donja procjena (oko 5 znakova po tokenu):
+  // stvarni broj tokena nije provjeren API-jem (messages/count_tokens), ovo samo upozorava ako se prompt jako skrati.
+  assert.ok(prvi.system[0].text.length / 5 > 512, `prompt prekratak za caching: ${prvi.system[0].text.length} znakova`);
+});
+
+test('prompt caching: trošak uključuje cache zapis i čitanje po cijenama Haiku 5.5, i izvedenim kad nisu upisane', async () => {
+  const usage = [
+    { input_tokens: 30, output_tokens: 100, cache_creation_input_tokens: 10_000, cache_read_input_tokens: 0 },
+    { input_tokens: 40, output_tokens: 100, cache_creation_input_tokens: 0, cache_read_input_tokens: 10_000 },
+  ];
+  const napravi = (cijene) => {
+    const pohrana = memorijskaPohrana();
+    let i = 0;
+    const dohvati = async () => Response.json({ content: [{ type: 'text', text: 'Odgovor.' }], stop_reason: 'end_turn', usage: usage[i++] });
+    const app = napraviAplikaciju({ znanje: ZNANJE, predlozak: PREDLOZAK, model: anthropicModel({ kljuc: 'k', model: 'claude-haiku-5-5', dohvati }), eposta: laznaEposta(), turnstile: lazniTurnstile(), pohrana, solIp: 's', postavke: { cijene }, sada: () => new Date('2026-12-10T10:00:00Z') });
+    return { app, pohrana };
+  };
+  // Cijene iz worker.mjs (CIJENE_HAIKU_5_5), USD po 1M tokena
+  const s = napravi({ ulaz: 0.1, izlaz: 0.5, cacheCitanje: 0.01, cacheZapis: 0.125 });
+  await chat(s.app, [{ uloga: 'posjetitelj', tekst: 'Bok' }]);
+  // 30 x 0,1 + 100 x 0,5 + 10.000 x 0,125 = 3 + 50 + 1250 = 1303 milijuntinke USD
+  assert.equal(s.pohrana.zapisi.get('trosak:2026-12').vrijednost, '1303');
+  await chat(s.app, [{ uloga: 'posjetitelj', tekst: 'Bok' }]);
+  // + 40 x 0,1 + 100 x 0,5 + 10.000 x 0,01 = 4 + 50 + 100 = 154
+  assert.equal(s.pohrana.zapisi.get('trosak:2026-12').vrijednost, '1457');
+  // Bez upisanih cijena cachea: izvedene iz ulaza (1,25 x i 0,1 x), isti rezultat za Haiku 5.5
+  const b = napravi({ ulaz: 0.1, izlaz: 0.5 });
+  await chat(b.app, [{ uloga: 'posjetitelj', tekst: 'Bok' }]);
+  await chat(b.app, [{ uloga: 'posjetitelj', tekst: 'Bok' }]);
+  assert.equal(b.pohrana.zapisi.get('trosak:2026-12').vrijednost, '1457');
+});
