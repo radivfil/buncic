@@ -6,10 +6,12 @@ import sitemap from '@astrojs/sitemap';
 import { rm } from 'node:fs/promises';
 import { panelUProdukciji, preview } from './src/siteMode.mjs';
 
-/** CMS panel nema prijavu, pa se iz produkcijskog builda izbacuje (public/admin ostaje za lokalni rad). @type {import('astro').AstroIntegration} */
+/** CMS paneli (admin i urednik) nemaju prijavu, pa se iz produkcijskog builda izbacuju (public/admin i public/urednik ostaju za lokalni rad). @type {import('astro').AstroIntegration} */
 const bezPanela = {
   name: 'bez-panela',
-  hooks: { 'astro:build:done': ({ dir }) => rm(new URL('admin/', dir), { recursive: true, force: true }) },
+  hooks: {
+    'astro:build:done': ({ dir }) => Promise.all(['admin/', 'urednik/'].map((mapa) => rm(new URL(mapa, dir), { recursive: true, force: true }))),
+  },
 };
 
 // Statički build za Cloudflare Pages (build naredba: npm run build, izlaz: dist)
